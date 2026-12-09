@@ -1,0 +1,132 @@
+// @vitest-environment jsdom
+/** TablePage 模式契约：房屋骨架（PageHeader + 筛选行卡片 + 视口填充内容卡）与表格透传（页面配方的基础设施）。 */
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { TableActions, TablePage } from './table-page';
+import type { TableColumnsType } from 'antd';
+
+interface Row {
+  id: string;
+  name: string;
+}
+
+// vitest 未开 globals，RTL 自动 cleanup 不生效，须手动清理避免跨用例 DOM 累积
+afterEach(cleanup);
+
+describe('TablePage', () => {
+  const columns: TableColumnsType<Row> = [{ title: '名称', dataIndex: 'name' }];
+  const rows = [{ id: '1', name: '落地页A' }];
+
+  it('渲染列数据、工具栏与行操作', () => {
+    render(
+      <TablePage<Row>
+        columns={columns}
+        dataSource={rows}
+        rowKey='id'
+        toolbar={<button type='button'>新建</button>}
+        actions={(record) => [<button key='edit'>{`编辑${record.name}`}</button>]}
+      />,
+    );
+    expect(screen.getByText('落地页A')).toBeTruthy();
+    expect(screen.getByText('新建')).toBeTruthy();
+    expect(screen.getByText('编辑落地页A')).toBeTruthy();
+    // scroll.y 固定表头结构下 antd 会渲染隐藏的标题测量节点，断言真实列表头
+    expect(screen.getByRole('columnheader', { name: '操作' })).toBeTruthy();
+  });
+
+  it('filter 插槽渲染在表格上方（卡片化）', () => {
+    render(<TablePage<Row> columns={columns} dataSource={rows} rowKey='id' filter={<div data-testid='filter-chips'>分类筛选</div>} />);
+    expect(screen.getByTestId('filter-chips')).toBeTruthy();
+    expect(screen.getByText('分类筛选')).toBeTruthy();
+  });
+
+  it('受控分页透传', () => {
+    const { container } = render(<TablePage<Row> columns={columns} dataSource={rows} rowKey='id' pagination={{ current: 2, pageSize: 20, total: 41, showSizeChanger: false }} />);
+    expect(container.querySelector('.ant-pagination')).toBeTruthy();
+  });
+
+  it('(a) title/subtitle 渲染 PageHeader 文本', () => {
+    render(<TablePage<Row> title='用户管理' subtitle='管理企业用户' columns={columns} dataSource={rows} rowKey='id' />);
+    expect(screen.getByText('用户管理')).toBeTruthy();
+    expect(screen.getByText('管理企业用户')).toBeTruthy();
+  });
+
+  it('(b) filter 与 filterToolbar 同行且左右分布', () => {
+    render(
+      <TablePage<Row>
+        columns={columns}
+        dataSource={rows}
+        rowKey='id'
+        filter={<div data-testid='filter-left'>筛选条件</div>}
+        filterToolbar={<button type='button'>新建用户</button>}
+      />,
+    );
+    const row = screen.getByTestId('filter-left').closest('.ant-flex-justify-space-between');
+    expect(row).toBeTruthy();
+    expect(row?.contains(screen.getByText('新建用户'))).toBe(true);
+  });
+
+  it('(c) dataSource 空 + empty prop → 用 empty 替代表格渲染', () => {
+    const { container } = render(<TablePage<Row> columns={columns} dataSource={[]} rowKey='id' empty={<div data-testid='panel-empty'>暂无会话</div>} />);
+    expect(container.querySelector('.ant-table')).toBeNull();
+    expect(screen.getByTestId('panel-empty')).toBeTruthy();
+    expect(screen.getByText('暂无会话')).toBeTruthy();
+  });
+
+  it('(c2) loading 中的空数据不触发 empty 替换（表格照常渲染）', () => {
+    const { container } = render(<TablePage<Row> columns={columns} dataSource={[]} rowKey='id' loading empty={<div data-testid='panel-empty'>暂无会话</div>} />);
+    expect(container.querySelector('.ant-table')).toBeTruthy();
+    expect(screen.queryByTestId('panel-empty')).toBeNull();
+  });
+
+  it('(d) tableProps.expandable 透传到 Table', () => {
+    render(
+      <TablePage<Row>
+        columns={columns}
+        dataSource={rows}
+        rowKey='id'
+        tableProps={{
+          expandable: {
+            expandedRowKeys: ['1'],
+            onExpandedRowsChange: () => {},
+            expandedRowRender: (record) => `详情-${record.name}`,
+          },
+        }}
+      />,
+    );
+    expect(screen.getByText('详情-落地页A')).toBeTruthy();
+  });
+
+  it('(e) actionsWidth=130 时操作列宽 130', () => {
+    const { container } = render(<TablePage<Row> columns={columns} dataSource={rows} rowKey='id' actions={() => <button type='button'>编辑</button>} actionsWidth={130} />);
+    const cols = container.querySelectorAll('col');
+    const lastCol = cols[cols.length - 1];
+    expect(lastCol.getAttribute('style')).toContain('130px');
+  });
+
+  it('(f) pagination=false 时 Table 无分页', () => {
+    const { container } = render(<TablePage<Row> columns={columns} dataSource={rows} rowKey='id' pagination={false} />);
+    expect(container.querySelector('.ant-pagination')).toBeNull();
+  });
+
+  it('(g) 缺省分页 pageSize 20 + showTotal 共 N 条', () => {
+    const data = Array.from({ length: 25 }, (_, index) => ({ id: String(index), name: `行${index}` }));
+    const { container } = render(<TablePage<Row> columns={columns} dataSource={data} rowKey='id' />);
+    expect(container.querySelectorAll('.ant-table-tbody tr.ant-table-row')).toHaveLength(20);
+    expect(screen.getByText('共 25 条')).toBeTruthy();
+  });
+
+  it('(h) TableActions 点击回调携带 record', () => {
+    const onClick = vi.fn();
+    const record = { id: '9', name: '目标行' };
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <TableActions<Row> record={record} actions={[{ key: 'edit', label: '编辑', onClick }]} />
+      </QueryClientProvider>,
+    );
+    fireEvent.click(screen.getByText('编辑'));
+    expect(onClick).toHaveBeenCalledWith(record);
+  });
+});

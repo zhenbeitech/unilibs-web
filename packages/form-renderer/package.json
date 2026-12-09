@@ -1,0 +1,46 @@
+{
+  "name": "@unilibs/form-renderer",
+  "version": "0.7.20",
+  "type": "module",
+  "main": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@unilibs/form-schema": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "*"
+  },
+  "devDependencies": {
+    "@testing-library/react": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "jsdom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "files": [
+    "src"
+  ],
+  "description": "React form renderer for FSML forms",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhenbeitech/unilibs-web.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zhenbeitech/unilibs-web/issues"
+  },
+  "homepage": "https://github.com/zhenbeitech/unilibs-web#readme",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "types": "./src/index.ts"
+}

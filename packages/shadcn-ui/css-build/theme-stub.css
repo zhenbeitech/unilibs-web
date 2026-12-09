@@ -1,0 +1,17 @@
+/* 编译期词汇表：只为让 token 类（bg-background 等）生成 var() 引用；
+   产物中的 :root 变量块会被 build 脚本剥除，运行期取值全部来自消费方主题。 */
+@theme {
+  --color-background: #000;
+  --color-foreground: #000;
+  --color-card: #000; --color-card-foreground: #000;
+  --color-popover: #000; --color-popover-foreground: #000;
+  --color-primary: #000; --color-primary-foreground: #000;
+  --color-secondary: #000; --color-secondary-foreground: #000;
+  --color-muted: #000; --color-muted-foreground: #000;
+  --color-accent: #000; --color-accent-foreground: #000;
+  --color-destructive: #000; --color-destructive-foreground: #000;
+  --color-border: #000; --color-input: #000; --color-ring: #000;
+  --color-sidebar: #000; --color-sidebar-foreground: #000; --color-sidebar-primary: #000;
+  --color-sidebar-primary-foreground: #000; --color-sidebar-accent: #000;
+  --color-sidebar-accent-foreground: #000; --color-sidebar-border: #000; --color-sidebar-ring: #000;
+}

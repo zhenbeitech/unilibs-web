@@ -1,0 +1,40 @@
+{
+  "name": "@unilibs/http-ky",
+  "version": "0.7.20",
+  "type": "module",
+  "main": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@unilibs/utils": "workspace:*",
+    "ky": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "jsdom": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "files": [
+    "src"
+  ],
+  "description": "ky v2 transport for HttpAdapter (KyHttpAdapter: automatic 5xx retry, hooks mapping, single-flight 401 refresh). Thin transport package — the @unilibs/http core has zero third-party transport dependencies",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhenbeitech/unilibs-web.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zhenbeitech/unilibs-web/issues"
+  },
+  "homepage": "https://github.com/zhenbeitech/unilibs-web#readme",
+  "types": "./src/index.ts"
+}

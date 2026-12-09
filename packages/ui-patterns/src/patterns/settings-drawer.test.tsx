@@ -1,0 +1,187 @@
+// @vitest-environment jsdom
+/** createSettingsDrawer 工厂契约：三段式结构、registry 驱动布局选项、无侧栏禁用、偏好回调透传。 */
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { createSettingsDrawer } from './settings-drawer';
+import type { SettingsDrawerContext } from './settings-drawer';
+
+import type { UiStylePreset } from '@unilibs/runtime-kit';
+
+// vitest 未开 globals，RTL 自动 cleanup 不生效，须手动清理避免跨用例 DOM 累积
+afterEach(cleanup);
+
+const LAYOUTS = [
+  { mode: 'mixed' as const, label: '混合', description: '顶栏 + 侧栏', supportsCollapse: true },
+  { mode: 'top' as const, label: '顶部', description: '纯顶栏' },
+];
+
+function makeContext(overrides: Partial<SettingsDrawerContext> = {}): SettingsDrawerContext {
+  return {
+    themePreferences: { themeMode: 'light', colorPrimary: '#1677ff', compactAlgorithm: false },
+    layoutPreferences: {
+      navTheme: 'light',
+      layout: 'side',
+      navLayout: 'mixed',
+      contentWidth: 'Fluid',
+      scrollMode: 'viewport',
+      fixedHeader: true,
+      fixSidebar: true,
+    },
+    displayPreferences: { grayMode: false, colorWeak: false },
+    updateThemePreferences: vi.fn(),
+    updateLayoutPreferences: vi.fn(),
+    updateDisplayPreferences: vi.fn(),
+    isDarkMode: false,
+    ...overrides,
+  };
+}
+
+function setup(overrides: Partial<SettingsDrawerContext> = {}, defaultNavLayout?: 'mixed' | 'top') {
+  const context = makeContext(overrides);
+  const SettingsDrawer = createSettingsDrawer({
+    useSettings: () => context,
+    navLayouts: { list: () => LAYOUTS, get: (mode) => LAYOUTS.find((item) => item.mode === mode) },
+    renderLayoutPreview: (mode) => <div data-testid={`preview-${mode}`} />,
+    renderThemePreview: (variant) => <div data-testid={`theme-preview-${variant}`} />,
+    defaultNavLayout,
+  });
+  render(<SettingsDrawer open onClose={() => {}} />);
+  return context;
+}
+
+describe('createSettingsDrawer', () => {
+  it('三段式结构渲染：风格 / 布局 / 显示（2026-10-12 术语：原「主题」段更名「风格」）', () => {
+    setup();
+    expect(screen.getByText('风格', { selector: 'h5' })).toBeTruthy();
+    expect(screen.getByText('布局', { selector: 'h5' })).toBeTruthy();
+    expect(screen.getByText('显示', { selector: 'h5' })).toBeTruthy();
+  });
+
+  it('布局模式选项由 registry 驱动，默认模式带标注', () => {
+    setup();
+    expect(screen.getByText('混合')).toBeTruthy();
+    expect(screen.getByText('顶部')).toBeTruthy();
+
+    cleanup();
+    setup({}, 'mixed');
+    expect(screen.getByText('混合（默认模式）')).toBeTruthy();
+  });
+
+  it('预览线框经渲染端口注入（布局跟随 siderTheme、导航主题双卡）', () => {
+    setup();
+    expect(screen.getByTestId('preview-mixed')).toBeTruthy();
+    expect(screen.getByTestId('theme-preview-light')).toBeTruthy();
+    expect(screen.getByTestId('theme-preview-dark')).toBeTruthy();
+  });
+
+  it('当前布局无侧栏（supportsCollapse 缺省）时固定侧边菜单禁用', () => {
+    setup(
+      {
+        layoutPreferences: {
+          navTheme: 'light',
+          layout: 'side',
+          navLayout: 'top',
+          contentWidth: 'Fluid',
+          scrollMode: 'viewport',
+          fixedHeader: true,
+          fixSidebar: false,
+        },
+      },
+    );
+    expect(screen.getByText('当前布局无侧边栏。')).toBeTruthy();
+  });
+
+  it('偏好写回调透传：主题模式切换与显示开关', () => {
+    const context = setup();
+    fireEvent.click(screen.getByText('深色'));
+    expect(context.updateThemePreferences).toHaveBeenCalledWith({ themeMode: 'dark' });
+
+    fireEvent.click(screen.getAllByRole('switch')[0]);
+    expect(context.updateThemePreferences).toHaveBeenCalledWith({ compactAlgorithm: true });
+  });
+
+  it('滚动模式切换透传 scrollMode 偏好（整页滚动/视口固定）', () => {
+    const context = setup();
+    expect(screen.getByText('滚动模式', { selector: 'strong' })).toBeTruthy();
+    fireEvent.click(screen.getByText('整页滚动'));
+    expect(context.updateLayoutPreferences).toHaveBeenCalledWith({ scrollMode: 'page' });
+
+    cleanup();
+    const context2 = setup({ layoutPreferences: { ...makeContext().layoutPreferences, scrollMode: 'page' } });
+    fireEvent.click(screen.getByText('视口固定'));
+    expect(context2.updateLayoutPreferences).toHaveBeenCalledWith({ scrollMode: 'viewport' });
+  });
+
+  it('主题色预设点击透传 colorPrimary（宿主色板注入）', () => {
+    const context = makeContext({ themePreferences: { themeMode: 'light', colorPrimary: '#1677ff', compactAlgorithm: false } });
+    const SettingsDrawer = createSettingsDrawer({
+      useSettings: () => context,
+      navLayouts: { list: () => LAYOUTS, get: (mode) => LAYOUTS.find((item) => item.mode === mode) },
+      renderLayoutPreview: (mode) => <div data-testid={`preview-${mode}`} />,
+      renderThemePreview: (variant) => <div data-testid={`theme-preview-${variant}`} />,
+      colorPresets: [{ key: '#1677ff', color: '#1677ff' }, { key: '#722ed1', color: '#722ed1' }],
+    });
+    render(<SettingsDrawer open onClose={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: '#1677ff' }));
+    expect(context.updateThemePreferences).toHaveBeenCalledWith({ colorPrimary: '#1677ff' });
+  });
+
+  it('renderExtraSections 扩展段渲染在抽屉最顶部（先于「风格」段），入参为完整偏好上下文', () => {
+    let received: SettingsDrawerContext | undefined;
+    const context = makeContext();
+    const SettingsDrawer = createSettingsDrawer({
+      useSettings: () => context,
+      navLayouts: { list: () => LAYOUTS, get: (mode) => LAYOUTS.find((item) => item.mode === mode) },
+      renderLayoutPreview: (mode) => <div data-testid={`preview-${mode}`} />,
+      renderThemePreview: (variant) => <div data-testid={`theme-preview-${variant}`} />,
+      renderExtraSections: (ctx) => {
+        received = ctx;
+        return <section data-testid='extra-section'>视觉风格</section>;
+      },
+    });
+    render(<SettingsDrawer open onClose={() => {}} />);
+    expect(screen.getByTestId('extra-section')).toBeTruthy();
+    // 上下文透传完整（useSettings() 原对象，含可选 uiStyle 族字段）：宿主段
+    // 可读写三类偏好与明暗态，且可选增字段不被丢弃
+    expect(received).toStrictEqual(context);
+    // 渲染顺序：扩展段位于「风格」段之前（DOM 序）
+    const themeHeading = screen.getByText('风格', { selector: 'h5' });
+    const extra = screen.getByTestId('extra-section');
+    expect(themeHeading.compareDocumentPosition(extra) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+  });
+
+  it('上下文带视觉风格字段：「主题」段渲染于「风格」段之前，点「明快」卡透传 applyUiStyle', () => {
+    // 预设自 context 注入（展示与行为同源，provider 工厂是唯一注入面）：卡片 =
+    // 名称 + seeds 迷你色点 + 选中勾，选中态由 uiStyle 驱动
+    const uiStylePresets: ReadonlyArray<UiStylePreset> = [
+      { id: 'classic', name: '经典' },
+      { id: 'airy', name: '明快', cssScope: 'airy', seeds: { colorPrimary: '#ff3b5c', compactAlgorithm: false } },
+    ];
+    const applyUiStyle = vi.fn();
+    setup({ uiStyle: 'airy', uiStylePresets, applyUiStyle });
+
+    // 「主题」段在「风格」段之前（DOM 序）
+    const styleHeading = screen.getByText('风格', { selector: 'h5' });
+    const uiStyleHeading = screen.getByText('主题', { selector: 'h5' });
+    expect(styleHeading.compareDocumentPosition(uiStyleHeading) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+
+    // 卡片：明快卡选中（勾）且携带 seeds 色点；经典卡未选中
+    const airyCard = screen.getByRole('button', { name: '明快' });
+    expect(airyCard.getAttribute('aria-pressed')).toBe('true');
+    expect(airyCard.querySelector('span[style*="rgb(255, 59, 92)"]')).toBeTruthy();
+    expect(screen.getByRole('button', { name: '经典' }).getAttribute('aria-pressed')).toBe('false');
+
+    // 点卡调 applyUiStyle（不直写偏好——机制在 provider 的 applyUiStyle）
+    fireEvent.click(airyCard);
+    expect(applyUiStyle).toHaveBeenCalledTimes(1);
+    expect(applyUiStyle).toHaveBeenCalledWith('airy');
+  });
+
+  it('上下文不带视觉风格字段：「主题」段整体不渲染（宿主未注入零破坏）', () => {
+    setup();
+    expect(screen.queryByText('主题', { selector: 'h5' })).toBeNull();
+    // 其余三段不受影响
+    expect(screen.getByText('风格', { selector: 'h5' })).toBeTruthy();
+  });
+});

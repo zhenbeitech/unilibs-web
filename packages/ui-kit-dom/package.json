@@ -1,0 +1,51 @@
+{
+  "name": "@unilibs/ui-kit-dom",
+  "version": "0.7.20",
+  "type": "module",
+  "main": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@unilibs/design-tokens": "workspace:*",
+    "@unilibs/ui-kit-core": "workspace:*"
+  },
+  "peerDependencies": {
+    "antd": "*",
+    "react": "*",
+    "react-dom": "*"
+  },
+  "devDependencies": {
+    "@testing-library/react": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "antd": "catalog:",
+    "jsdom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "files": [
+    "src"
+  ],
+  "description": "DOM-track shape layer",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhenbeitech/unilibs-web.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zhenbeitech/unilibs-web/issues"
+  },
+  "homepage": "https://github.com/zhenbeitech/unilibs-web#readme",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "types": "./src/index.ts"
+}

@@ -1,0 +1,70 @@
+{
+  "name": "@unilibs/ui-kit-antd",
+  "version": "0.7.20",
+  "type": "module",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./themes/airy.css": "./src/themes/airy.css",
+    "./tokens.css": "./src/tokens.css",
+    "./ui.css": "./dist/ui.css"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build:css": "node scripts/build-css.mjs"
+  },
+  "dependencies": {
+    "@unilibs/utils": "workspace:*",
+    "react-mockframe": "1.1.0"
+  },
+  "peerDependencies": {
+    "@ant-design/icons": "*",
+    "@react-querybuilder/antd": "*",
+    "@tanstack/react-query": "*",
+    "@tanstack/react-router": "*",
+    "antd": "*",
+    "echarts": "*",
+    "react": "*",
+    "react-dom": "*",
+    "react-icons": "*",
+    "react-querybuilder": "*"
+  },
+  "devDependencies": {
+    "@ant-design/icons": "catalog:",
+    "@react-querybuilder/antd": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "@testing-library/react": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "antd": "catalog:",
+    "echarts": "catalog:",
+    "jsdom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-icons": "catalog:",
+    "react-querybuilder": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "files": [
+    "src",
+    "dist"
+  ],
+  "description": "AntD-track desktop console top-level kit plus a prebuilt ui.css",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhenbeitech/unilibs-web.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zhenbeitech/unilibs-web/issues"
+  },
+  "homepage": "https://github.com/zhenbeitech/unilibs-web#readme",
+  "types": "./src/index.ts"
+}

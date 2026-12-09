@@ -1,0 +1,12 @@
+.tabLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* 页签说明小图标：悬停显示本页签功能说明 */
+.tipsIcon {
+  flex-shrink: 0;
+  cursor: help;
+  color: var(--ant-color-text-tertiary);
+}

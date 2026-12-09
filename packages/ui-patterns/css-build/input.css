@@ -1,0 +1,9 @@
+/*
+ * ui-patterns 预编译入口（2026-10-08 立）—— 只扫本包 src；页面树里混用的
+ * ui-kit-antd 组件类由其自己的 ui.css 提供，宿主两个 @import 都要加。
+ * 分层与范围判据见 unilibs-web CONVENTIONS.md「UI 包分层与发行物范围」。
+ */
+@import 'tailwindcss/theme.css' layer(theme);
+@import './theme-stub.css';
+@import 'tailwindcss/utilities.css' layer(utilities);
+@source '../src';

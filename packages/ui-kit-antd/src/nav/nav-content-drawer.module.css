@@ -1,0 +1,78 @@
+/* 停靠动效：产品定版「直接出现/消失」。antd 缺省自 translateX(±100%) 滑入会横穿菜单区；
+   面板过渡压到 0.01s——肉眼瞬时，但保留一次真实 transitionend 供 rc-motion 判定完成
+   （纯 transition:none 会让完成事件永不触发，面板滞留到兜底超时才消失，即「等一下再关」）。
+   层叠：-active 变体须压过基础变体（enter/leave 期间两组类并存，同为 (0,3,0) 会按书写
+   顺序误判），故 -active 组升 (0,4,0)。遮罩动效保持缺省淡入淡出。 */
+.root:global(.ant-drawer) :global(.ant-drawer-panel-motion-left-enter),
+.root:global(.ant-drawer) :global(.ant-drawer-panel-motion-left-appear),
+.root.root:global(.ant-drawer) :global(.ant-drawer-panel-motion-left-leave-active) {
+  opacity: 0;
+  transform: none;
+  transition: opacity 0.01s linear;
+}
+
+.root:global(.ant-drawer) :global(.ant-drawer-panel-motion-left-leave),
+.root.root:global(.ant-drawer) :global(.ant-drawer-panel-motion-left-enter-active),
+.root.root:global(.ant-drawer) :global(.ant-drawer-panel-motion-left-appear-active) {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.01s linear;
+}
+
+.root:global(.ant-drawer) :global(.ant-drawer-panel-motion-right-enter),
+.root:global(.ant-drawer) :global(.ant-drawer-panel-motion-right-appear),
+.root.root:global(.ant-drawer) :global(.ant-drawer-panel-motion-right-leave-active) {
+  opacity: 0;
+  transform: none;
+  transition: opacity 0.01s linear;
+}
+
+.root:global(.ant-drawer) :global(.ant-drawer-panel-motion-right-leave),
+.root.root:global(.ant-drawer) :global(.ant-drawer-panel-motion-right-enter-active),
+.root.root:global(.ant-drawer) :global(.ant-drawer-panel-motion-right-appear-active) {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.01s linear;
+}
+
+/* 遮罩：停靠抽屉要露出内容区上下文，比 antd 默认（45%）浅一档 */
+.root :global(.ant-drawer-mask) {
+  background: rgb(0 0 0 / 24%);
+}
+
+.dockedLeft :global(.ant-drawer-content-wrapper) {
+  box-shadow: 12px 0 32px -12px rgb(0 0 0 / 22%);
+}
+
+.dockedRight :global(.ant-drawer-content-wrapper) {
+  box-shadow: -12px 0 32px -12px rgb(0 0 0 / 22%);
+}
+
+/* 关闭钮：外凸耳 tab——停靠对侧的右上、外侧、0 边距（tab 内缘与面板缘齐平，
+   不重叠不留缝），垂直居中于标准 72px 头（72/2 - 30/2 = 21，头高由业务 CSS 保证）。
+   margin: 0 必须 (0,4,0)：antd 给 close 塞的 margin-inline-end(:not 变体,(0,3,0))
+   会把 tab 顶得重叠面板 4px、外凸缺 4px。 */
+.root.root:global(.ant-drawer) :global(.ant-drawer-close) {
+  position: absolute;
+  z-index: 1;
+  top: calc((72px - 30px) / 2);
+  width: 20px;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  background: var(--ant-color-bg-elevated);
+  font-size: 14px;
+  line-height: 30px;
+}
+
+.root.root:global(.ant-drawer).dockedLeft :global(.ant-drawer-close) {
+  right: -20px;
+  border-radius: 0 6px 6px 0;
+  box-shadow: 6px 0 8px rgb(0 0 0 / 15%);
+}
+
+.root.root:global(.ant-drawer).dockedRight :global(.ant-drawer-close) {
+  left: -20px;
+  border-radius: 6px 0 0 6px;
+  box-shadow: -6px 0 8px rgb(0 0 0 / 15%);
+}

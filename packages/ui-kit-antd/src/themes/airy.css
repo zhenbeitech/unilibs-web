@@ -1,0 +1,226 @@
+/**
+ * 声量风（airy）可选视觉主题层
+ *
+ * @description
+ * 产品 UI 名「明快」。选中后 console 与声量 Shengliang 的视觉语言对齐：
+ * 白卡片浮在浅灰画布上、大圆角、pill 标签、宽松密度、近黑大数字。
+ * 设计语法拆解与色值采样见 docs/shengliang-geo/theme.md（工作区根）。
+ *
+ * @note
+ * - **正交模型**（正本 docs/shengliang-geo/theme-tokens.md §〇）：主题（uiStyle）
+ *   与明暗（themeMode）两条轴正交，本文件 = 「明快」行的两份模式映射
+ *   （浅=实测 / 深=推导）+ 模式无关的几何密度；classic 行零 CSS（antd 算法即映射）。
+ *   组件消费规则：DOM 一律语义 token，禁止直写原语色值（原语只活在本文件与
+ *   components/display/palette.ts 兜底）。
+ * - **两层分离**：色阶（主色 #ff3b5c 及其派生 hover/浅底/边框）走主题配置持久化
+ *   （useThemeContext.updateThemePreferences → antd 算法派生），本文件只负责
+ *   形状/密度/纹理——CSS 里盖 --ant-color-primary 不会重派生色阶，切忌混用。
+ * - **作用域**：antd v6 cssVar（key 'app'）把 --ant-* 声明在 .app 作用域元素上，
+ *   覆盖必须打在同一元素（html[data-ui-style] .app 前缀抬高特异性，与 kit
+ *   tokens.css 的锚点手法一致）；kit 语义 token 声明在 :root，html 前缀即可压赢。
+ * - **双作用域**：全部选择器走 :is(html[data-ui-style='airy'] …, .theme-scope-airy)
+ *   双前缀——整站切换走 html[data-ui-style] 通道，样张页也可以在全局经典风格下
+ *   用一个 .theme-scope-airy 包裹层局部预览声量风，两通道样式完全一致。
+ * - **浅深双套**：浅色 = 声量实测值；暗色 = 按其设计语法推导（冷调灰黑族 +
+ *   深色真阴影分层；取值正本 docs/shengliang-geo/theme-tokens.md 深色列）。
+ *   形状/密度/几何明暗无关；颜色类分 `:not([data-theme='dark'])` 与
+ *   `[data-theme='dark']` 两个作用域各自锚定；主色派生阶双模式都交 antd 算法。
+ * - **success 色阶**：对齐声量图表绿（tailwind emerald-500），浅/深两组整段手工
+ *   锚定（antd 派生阶不会随 CSS 主值重算）；warning/error 保留产品现值——
+ *   红主色下 error 再用红会混淆。
+ */
+
+/* ============================================================================
+ * 形状与密度（模式无关）
+ * ========================================================================== */
+
+:is(html[data-ui-style='airy'] .app, .theme-scope-airy) {
+  /* 圆角：控件 4→10，卡片 6→16（ui-kit 语义 --radius-* 阶梯由 --ant-border-radius 派生，自动跟随） */
+  --ant-border-radius: 10px;
+  --ant-border-radius-xs: 4px;
+  --ant-border-radius-sm: 6px;
+  --ant-border-radius-lg: 16px;
+  --ant-border-radius-outer: 10px;
+
+  /* 密度：宽松来自间距与控件刻度。控件高度 32→36 抬到声量刻度（cssVar 模式下
+     Select/Input 的垂直内边距按 (controlHeight−fontHeight)/2 以 var 参与 calc，
+     抬高 var 即同步重算；compactAlgorithm 由预设一并关闭，见 ui-style-section） */
+  --ant-control-height: 36px;
+  --ant-control-height-sm: 28px;
+  --ant-control-height-lg: 44px;
+  --ant-control-height-xs: 20px;
+
+  /* 阴影：浅到近乎无，分层靠画布色差 */
+  --ant-box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 8px -2px rgba(16, 24, 40, 0.06);
+  --ant-box-shadow-secondary: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --ant-box-shadow-tertiary: 0 1px 2px rgba(16, 24, 40, 0.03);
+
+  /* 图表色板（供后续图表统一引用；1=主色系 2=绿 3=蓝 4=橙 5=紫，对齐声量趋势图） */
+  --chart-1: #ff3b5c;
+  --chart-2: #10b981;
+  --chart-3: #3b82f6;
+  --chart-4: #f59e0b;
+  --chart-5: #8b5cf6;
+
+  /* 数字排版：KPI 大数与表格数字对齐（声量的数字是主角） */
+  font-variant-numeric: tabular-nums;
+}
+
+/* 组件 token 作用域修正（2026-10-12 实测）：antd v6 把组件级 token 注册在组件
+   根元素作用域（--ant-menu-* 在 .ant-menu、--ant-table-cell-* 在 .ant-table-wrapper），
+   写在 .app 上会被更近的声明遮蔽、静默失效——必须打在组件根元素并压过其特异性 */
+:is(html[data-ui-style='airy'] .app, .theme-scope-airy) :is(.ant-menu, .ant-menu-submenu) {
+  --ant-menu-item-height: 40px;
+  --ant-menu-item-margin-block: 3px;
+  --ant-menu-item-margin-inline: 10px;
+  --ant-menu-item-border-radius: 10px;
+}
+
+:is(html[data-ui-style='airy'] .app, .theme-scope-airy) :is(.ant-table-wrapper, .ant-table) {
+  --ant-table-cell-padding-block: 14px;
+  --ant-table-cell-padding-inline: 16px;
+  --ant-table-cell-padding-block-md: 12px;
+  --ant-table-cell-padding-inline-md: 16px;
+  --ant-table-cell-padding-block-sm: 8px;
+  --ant-table-cell-padding-inline-sm: 10px;
+}
+
+/* ============================================================================
+ * 画布与描边（浅色——实测值；暗色配色见下方暗色套）
+ * ========================================================================== */
+
+:is(html[data-ui-style='airy']:not([data-theme='dark']) .app, .theme-scope-airy) {
+  --ant-color-bg-layout: #fafbfc;
+  --ant-color-border-secondary: #eff1f5;
+  --ant-color-border: #e6e8ed;
+  --ant-color-text-heading: #0b0f14;
+  --ant-menu-item-color: #2a2f38;
+  /* 分割线：比 antd 默认（6% 黑）实一档，浅灰画布上可见 */
+  --ant-color-split: #dfe4ec;
+
+  --ant-table-header-bg: transparent;
+  --ant-table-header-color: #6b7280;
+  --ant-table-row-hover-bg: #f7f8fa;
+}
+
+/* ============================================================================
+ * 暗色套（推导值，取值正本 docs/shengliang-geo/theme-tokens.md 深色列）
+ * ——声量无暗色可采样，按其设计语法推导：冷调灰黑族 + 深色真阴影分层 +
+ *   主色/几何/密度不变（主色派生阶交 antd 暗色算法）
+ * ========================================================================== */
+
+:is(html[data-ui-style='airy'][data-theme='dark'] .app) {
+  /* L1 画布 / L2 浮层：冷调蓝黑，与 antd 中性暗色拉开可感知差距——
+     声量浅色的"冷白"基因翻转为"冷黑"，卡片明显浅一档浮在画布上 */
+  --ant-color-bg-layout: #0b0d12;
+  --ant-color-bg-container: #151924;
+  --ant-color-bg-elevated: #1b2130;
+
+  /* L3 分隔 */
+  --ant-color-border-secondary: #252b39;
+  --ant-color-border: #2e3646;
+  /* 分割线：antd 暗色默认 12% 白在深底上几乎不可见（抽屉段线实测），提到实色一档 */
+  --ant-color-split: #333d4f;
+
+  /* L4 文字：近白大数（"数字是主角"的暗色翻转） */
+  --ant-color-text-heading: #f5f7fb;
+  --ant-menu-item-color: #cdd3e0;
+
+  /* 表头灰字 / 行悬停 */
+  --ant-table-header-bg: transparent;
+  --ant-table-header-color: #9aa1ad;
+  --ant-table-row-hover-bg: #1a2030;
+
+  /* 图表色板：绿线换 400 档保深底可读 */
+  --chart-2: #34d399;
+}
+
+/* ============================================================================
+ * success 色阶（对齐 #10b981，浅/深两组手工锚定——CSS 盖主值不重派生）
+ * ========================================================================== */
+
+:is(html[data-ui-style='airy']:not([data-theme='dark']) .app, .theme-scope-airy) {
+  --ant-color-success: #10b981;
+  --ant-color-success-hover: #34d399;
+  --ant-color-success-active: #059669;
+  --ant-color-success-text: #059669;
+  --ant-color-success-text-hover: #10b981;
+  --ant-color-success-text-active: #047857;
+  --ant-color-success-bg: #ecfdf5;
+  --ant-color-success-bg-hover: #d1fae5;
+  --ant-color-success-bg-active: #a7f3d0;
+  --ant-color-success-border: #a7f3d0;
+  --ant-color-success-border-hover: #6ee7b7;
+  --ant-color-success-border-active: #34d399;
+}
+
+/* 暗色组（emerald 暗阶推导：文字 400 档、底 950 邻域、border 800 档） */
+:is(html[data-ui-style='airy'][data-theme='dark'] .app) {
+  --ant-color-success: #10b981;
+  --ant-color-success-hover: #34d399;
+  --ant-color-success-active: #059669;
+  --ant-color-success-text: #34d399;
+  --ant-color-success-text-hover: #6ee7b7;
+  --ant-color-success-text-active: #10b981;
+  --ant-color-success-bg: #0c2a1f;
+  --ant-color-success-bg-hover: #12382a;
+  --ant-color-success-bg-active: #1a4f3a;
+  --ant-color-success-border: #1d4a38;
+  --ant-color-success-border-hover: #2a6b50;
+  --ant-color-success-border-active: #34d399;
+}
+
+/* ui-kit 语义阴影（:root 声明，html 前缀压赢；包裹层通道靠自定义属性继承到子元素） */
+:is(html[data-ui-style='airy'], .theme-scope-airy) {
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.03);
+  --shadow-md: 0 2px 8px -2px rgba(16, 24, 40, 0.08);
+  --shadow-lg: 0 8px 24px -6px rgba(16, 24, 40, 0.12);
+}
+
+/* ============================================================================
+ * 组件级配方
+ * ========================================================================== */
+
+/* 卡片：去边框浮影化（声量的分层=白卡浮在画布上，不画描边） */
+:is(html[data-ui-style='airy'] .app, .theme-scope-airy) .ant-card {
+  border: none;
+  box-shadow:
+    0 1px 2px rgba(16, 24, 40, 0.04),
+    0 1px 8px -2px rgba(16, 24, 40, 0.06);
+}
+
+/* 暗色下分层靠真阴影（深底色差弱，阴影才可见也才必要） */
+:is(html[data-ui-style='airy'][data-theme='dark'] .app) .ant-card {
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.4),
+    0 4px 16px -4px rgba(0, 0, 0, 0.5);
+}
+
+/* 抽屉：头部呼吸感（默认 16px 垂直内边距偏紧，头部分割线贴近顶） */
+:is(html[data-ui-style='airy'] .app, .theme-scope-airy) .ant-drawer-header {
+  padding-block: 20px;
+}
+
+/* 标签/徽标：pill 化（声量的分类 chip 全是胶囊形） */
+:is(html[data-ui-style='airy'] .app, .theme-scope-airy) .ant-tag {
+  border-radius: 999px;
+  border-inline-start-width: 0;
+  border-inline-end-width: 0;
+  padding-inline: 10px;
+  line-height: 20px;
+}
+
+/* 表头：无边框浅灰小字（声量的表格没有重表头） */
+:is(html[data-ui-style='airy'] .app, .theme-scope-airy) .ant-table-wrapper .ant-table-thead > tr > th {
+  font-weight: 500;
+}
+
+/* 侧栏菜单分组标题：灰小字（与声量的 品牌/监测/优化/交付 分组语法对齐） */
+:is(html[data-ui-style='airy'] .app, .theme-scope-airy) .ant-menu-item-group-title {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+:is(html[data-ui-style='airy'][data-theme='dark'] .app) .ant-menu-item-group-title {
+  color: #737a86;
+}

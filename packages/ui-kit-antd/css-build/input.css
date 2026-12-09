@@ -1,0 +1,69 @@
+/*
+ * ui-kit-antd 预编译入口（2026-10-08 立）—— AntD 阵营是单一「桌面 console」形态层，
+ * 全宿主形态一致，故整层预编译成 dist/ui.css，宿主 @import 即得全部库类，
+ * 取代旧的「各仓手写 @source 指库源码」契约（该契约已废止，见消费仓 AGENTS/CONVENTIONS）。
+ * 分层与范围判据见 unilibs-web CONVENTIONS.md「UI 包分层与发行物范围」。
+ */
+@import 'tailwindcss/theme.css' layer(theme);
+@import './theme-stub.css';
+@import 'tailwindcss/utilities.css' layer(utilities);
+@source '../src';
+
+/* 库自有 keyframes/类：原三宿主 base/animations.css 各自手写的 logo 动画收编归库
+   （2026-10-08；宿主同名定义与之逐字相同，共存无害，可在宿主侧择机删除）。 */
+@keyframes logo-draw {
+  0% {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+  }
+  50% {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dasharray: 100;
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes logo-pulse-dot {
+  0%,
+  100% {
+    transform: scale(0.8);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+}
+
+.animate-logo-draw {
+  animation: logo-draw 2s ease-in-out infinite;
+}
+
+.animate-logo-pulse {
+  animation: logo-pulse-dot 2s ease-in-out infinite;
+  transform-origin: 26px 6px;
+}
+
+/* 库自有标记类配套 CSS：启动画面（boot-splash.ts 渲染的 .splash-screen 标记类，
+   2026-10-11 自三宿主 base/splash.css 克隆收编；视觉规格与宿主 index.html 内联
+   #boot-splash 同规格——预绘制由内联样式承担，此处承接 CSS 就绪后的画面）。 */
+.splash-screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  background-color: #f5f5f5;
+}
+
+html[data-theme='dark'] .splash-screen {
+  background-color: #000000;
+}
+
+.splash-screen__text {
+  font-size: 14px;
+}

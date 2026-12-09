@@ -1,0 +1,9 @@
+/* 编译期词汇表（与 ui-kit-antd 的 token 契约 v1 同集）：只为让 token 类生成 var() 引用；
+   产物中的 :root 变量块会被 build 脚本剥除，运行期取值全部来自消费方主题。
+   新增引用先在这里登记（与 ui-kit-antd 同步），再同步消费方 tokens 与 CONVENTIONS.md。 */
+@theme {
+  --color-background: #000;
+  --color-primary: #000;
+  --color-accent: #000;
+  --color-border: #000;
+}

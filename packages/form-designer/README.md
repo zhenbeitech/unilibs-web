@@ -1,0 +1,17 @@
+# @unilibs/form-designer
+
+FSML 可选 AntD 表单设计器：可视化编排 FSML 表单 JSON（消费方按需安装）。
+
+## 核心导出
+
+- `FsmlFormDesigner`：设计器组件（产出/编辑 FSML 表单 JSON）。
+
+## 最小用法
+
+```tsx
+import { FsmlFormDesigner } from '@unilibs/form-designer';
+
+<FsmlFormDesigner value={formJson} onChange={setFormJson} />
+```
+
+表单协议见 `@unilibs/form-schema`，运行时渲染见 `@unilibs/form-renderer`。

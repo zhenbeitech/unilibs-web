@@ -1,0 +1,61 @@
+/**
+ * @unilibs/portal-kit 组件支撑样式（宿主样式入口 @import 本文件）。
+ *
+ * token 契约（宿主提供，缺省值仅兜底）：
+ * - --portal-btn-radius   按钮圆角（随主题换形态；缺省 0.625rem）
+ * - --portal-sheet-radius 弹层/抽屉圆角（缺省 1rem）
+ * 工具类契约（宿主 Tailwind @theme inline 生成，见包 README 的 @source inline 清单）：
+ * - portal 系：bg/text/border-portal-primary|warning|card 等（吃 --portal-* 变量）
+ * - gray 系：text-gray-500 等（宿主可整阶 remap 换肤）
+ *
+ * 关键帧用普通 wxss 写法（双端稳态），刻意不走 Tailwind animate-*。
+ */
+
+@keyframes pk-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.pk-spinner {
+  width: 1em;
+  height: 1em;
+  border: 0.125rem solid currentcolor;
+  border-right-color: transparent;
+  border-radius: 9999px;
+  animation: pk-spin 0.6s linear infinite;
+}
+
+@keyframes pk-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+.pk-pulse {
+  animation: pk-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pk-shake {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-2deg);
+  }
+  75% {
+    transform: rotate(2deg);
+  }
+}
+/* 抖动强调（票面摇一摇等）：JS 侧延时摘类 */
+.pk-shake {
+  animation: pk-shake 0.4s ease-in-out infinite;
+}
+
+/* 按钮形态 token：Button 与宿主自绘 CTA 挂 .pk-btn，圆角随主题换形态 */
+.pk-btn {
+  border-radius: var(--portal-btn-radius, 0.625rem);
+}

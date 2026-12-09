@@ -1,0 +1,299 @@
+/* QueryFilter（2026-10-13 自家族 console 客户 Filter Bar 逐字上移）：
+   停靠 chrome（遮罩/投影/外凸关闭钮）归 NavContentDrawer 正本，此处只留编辑器与抽屉业务面 */
+
+.drawerRoot :global(.ant-drawer-header) {
+  min-height: 72px;
+  padding: 0 20px 0 24px;
+}
+
+.drawerRoot :global(.ant-drawer-body) {
+  padding: 0 24px 24px;
+  overflow: auto;
+}
+
+.drawerRoot :global(.ant-drawer-footer) {
+  min-height: 64px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--ant-color-border-secondary);
+}
+
+.title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.titleIcon {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ant-color-border);
+  border-radius: 6px;
+  background: var(--ant-color-bg-container);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+  color: var(--ant-color-text-secondary);
+}
+
+.titleText {
+  overflow: hidden;
+  color: var(--ant-color-text);
+  font-size: 16px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.titleCount {
+  display: inline-flex;
+  min-width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 6px;
+  border-radius: 10px;
+  background: var(--ant-color-fill-secondary);
+  color: var(--ant-color-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.filterBarBody {
+  min-height: 100%;
+}
+
+.logicBar {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px dashed var(--ant-color-border-secondary);
+  color: var(--ant-color-text-secondary);
+  font-size: 13px;
+}
+
+.filterBarRules {
+  --rqb-spacing: 0;
+  --rqb-border-width: 0;
+  --rqb-background-color: transparent;
+}
+
+.ruleColumnLabels {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(120px, 0.8fr) minmax(170px, 1.2fr) 32px;
+  gap: 12px;
+  padding: 0 0 8px;
+  color: var(--ant-color-text-tertiary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.filterBarRules :global(.queryBuilder),
+.filterBarRules :global(.ruleGroup) {
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.filterBarRules :global(.ruleGroup) {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+}
+
+.filterBarRules :global(.ruleGroup-body) {
+  order: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.filterBarRules :global(.ruleGroup-header) {
+  display: none;
+}
+
+.filterBarRules :global(.rule) {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 30px;
+  gap: 10px;
+  align-items: start;
+  padding: 24px 0;
+  border-bottom: 1px dashed var(--ant-color-border-secondary);
+}
+
+.filterBarRules :global(.rule-fields) {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.filterBarRules :global(.rule-operators) {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.filterBarRules :global(.rule-value) {
+  width: 100%;
+  min-width: 0;
+  grid-column: 1 / 3;
+  grid-row: 2;
+}
+
+.filterBarRules :global(.rule-remove) {
+  width: 30px;
+  height: 32px;
+  grid-column: 3;
+  grid-row: 1 / 3;
+  align-self: center;
+  padding: 0;
+  color: var(--ant-color-text-tertiary);
+}
+
+.filterBarRules :global(.rule-remove:hover) {
+  color: var(--ant-color-error) !important;
+}
+
+.filterBarRules :global(.rule-fields),
+.filterBarRules :global(.rule-operators),
+.filterBarRules :global(.rule-value),
+.filterBarRules :global(.rule-value > .ant-select),
+.filterBarRules :global(.rule-value > .ant-input),
+.filterBarRules :global(.rule-value > .ant-input-number),
+.filterBarRules :global(.rule-value > .ant-picker) {
+  width: 100%;
+}
+
+.filterBarRules :global(.rule-value:has(.rule-value-list-item)) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.addRuleButton {
+  margin-top: 22px;
+  min-height: 36px;
+  padding-inline: 14px;
+  border-style: dashed;
+  color: var(--ant-color-text);
+}
+
+.pageEditor .logicBar {
+  min-height: 58px;
+  border-bottom-style: solid;
+}
+
+.pageEditor .filterBarRules :global(.rule) {
+  grid-template-columns: minmax(140px, 1fr) minmax(120px, 0.8fr) minmax(170px, 1.2fr) 32px;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom-style: solid;
+}
+
+.pageEditor .filterBarRules :global(.rule-fields) {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.pageEditor .filterBarRules :global(.rule-operators) {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.pageEditor .filterBarRules :global(.rule-value) {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.pageEditor .filterBarRules :global(.rule-remove) {
+  grid-column: 4;
+  grid-row: 1;
+}
+
+.pageEditor .addRuleButton {
+  margin-top: 18px;
+}
+
+.footer {
+  display: flex;
+  min-height: 39px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.saveButton {
+  padding-inline: 4px;
+}
+
+.saveLabel {
+  display: inline;
+}
+
+.footerActions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 520px) {
+  .drawerRoot :global(.ant-drawer-header) {
+    padding-inline: 16px;
+  }
+
+  .drawerRoot :global(.ant-drawer-body) {
+    padding-inline: 16px;
+  }
+
+  .drawerRoot :global(.ant-drawer-footer) {
+    padding-inline: 12px;
+  }
+
+  .saveButton {
+    width: 36px;
+    padding-inline: 0;
+  }
+
+  .saveLabel {
+    display: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .pageEditor .ruleColumnLabels {
+    display: none;
+  }
+
+  .pageEditor .filterBarRules :global(.rule) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 30px;
+    gap: 10px;
+    align-items: start;
+  }
+
+  .pageEditor .filterBarRules :global(.rule-fields) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .pageEditor .filterBarRules :global(.rule-operators) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .pageEditor .filterBarRules :global(.rule-value) {
+    grid-column: 1 / 3;
+    grid-row: 2;
+  }
+
+  .pageEditor .filterBarRules :global(.rule-remove) {
+    grid-column: 3;
+    grid-row: 1 / 3;
+  }
+}

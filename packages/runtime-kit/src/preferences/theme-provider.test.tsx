@@ -1,0 +1,207 @@
+/**
+ * createThemeProvider 视觉风格用例（2026-10-12 theme-abstraction 设计）：
+ *
+ * - applyUiStyle 一个动作两件事：写 uiStyle + 预设种子（显式取键，不整包 spread）；
+ * - 回切恢复：airy 前非种子色先 stash（side-key），classic 时 pop 整组恢复；
+ *   无快照（清存储后直接处于 airy）回切只写 uiStyle——不误改 colorPrimary（红线 2）；
+ * - 工厂选项 uiStylePresets 是预设的唯一注入面：context 展示与 applyUiStyle 行为同源；
+ * - DOM 同步：applyDocumentTheme 增 uiStyle 参数——非 classic 挂 preset.cssScope
+ *   dataset，classic 删除（读写缺省 classic，存量宿主零破坏）。
+ */
+
+import { act, cleanup, render } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { UI_STYLE_PRESETS, createDefaultSettings } from './schema';
+import type { ThemeSettings, UiStylePreset } from './schema';
+import { createThemeSettingsStorage } from './storage';
+import { createThemeProvider } from './theme-provider';
+import type { ThemeContextValue } from './theme-provider';
+
+afterEach(() => {
+  cleanup();
+  window.localStorage.clear();
+});
+
+/** 每用例独立键名，防防抖落盘定时器的迟到写回跨用例污染 */
+let storageKey: string;
+
+function createHarness(uiStylePresets?: ReadonlyArray<UiStylePreset>) {
+  storageKey = `test-theme-provider-${Math.random().toString(36).slice(2)}`;
+  const defaults = createDefaultSettings('#1677ff');
+  const { ThemeProvider, useThemeContext } = createThemeProvider({
+    createThemeConfig: ({ colorPrimary }) => ({ token: { colorPrimary } }),
+    defaults,
+    storage: createThemeSettingsStorage({ storageKey, defaults }),
+    ...(uiStylePresets ? { uiStylePresets } : {}),
+  });
+
+  let latest: ThemeContextValue | undefined;
+
+  function Probe() {
+    latest = useThemeContext();
+    return null;
+  }
+
+  function renderProvider() {
+    render(
+      <ThemeProvider>
+        <Probe />
+      </ThemeProvider>,
+    );
+  }
+
+  return { ThemeProvider, renderProvider, current: () => latest! };
+}
+
+function seedStoredSettings(settings: Partial<ThemeSettings>) {
+  window.localStorage.setItem(storageKey, JSON.stringify({ ...createDefaultSettings('#1677ff'), ...settings }));
+}
+
+describe('createThemeProvider · applyUiStyle（机制化「一个动作两件事」）', () => {
+  it('应用 airy：dataset 挂 airy，偏好写入种子色 #ff3b5c + 关紧凑', () => {
+    const { renderProvider, current } = createHarness();
+    renderProvider();
+
+    act(() => current().applyUiStyle('airy'));
+
+    expect(document.documentElement.dataset.uiStyle).toBe('airy');
+    expect(current().themePreferences.uiStyle).toBe('airy');
+    expect(current().themePreferences.colorPrimary).toBe('#ff3b5c');
+    expect(current().themePreferences.compactAlgorithm).toBe(false);
+  });
+
+  it('回切 classic：整组恢复 stash 快照（colorPrimary + compactAlgorithm），dataset 删除', () => {
+    const { renderProvider, current } = createHarness();
+    renderProvider();
+
+    act(() => current().applyUiStyle('airy'));
+    act(() => current().applyUiStyle('classic'));
+
+    expect(document.documentElement.dataset.uiStyle).toBeUndefined();
+    expect(current().themePreferences.uiStyle).toBe('classic');
+    expect(current().themePreferences.colorPrimary).toBe('#1677ff');
+    expect(current().themePreferences.compactAlgorithm).toBe(true);
+    expect(window.localStorage.getItem(`${storageKey}:ui-style-snapshot`)).toBeNull();
+  });
+
+  it('无快照回切（清存储后直接处于 airy）：只写 uiStyle，不碰 colorPrimary/compactAlgorithm（红线 2）', () => {
+    const { renderProvider, current } = createHarness();
+    seedStoredSettings({ uiStyle: 'airy', colorPrimary: '#ff3b5c', compactAlgorithm: false });
+    renderProvider();
+
+    act(() => current().applyUiStyle('classic'));
+
+    expect(current().themePreferences.uiStyle).toBe('classic');
+    expect(current().themePreferences.colorPrimary).toBe('#ff3b5c');
+    expect(current().themePreferences.compactAlgorithm).toBe(false);
+    expect(document.documentElement.dataset.uiStyle).toBeUndefined();
+  });
+
+  it('种子色即当前色时应用 airy：不产生快照（宿主品牌色=种子色场景，回切不丢色）', () => {
+    const { renderProvider, current } = createHarness();
+    seedStoredSettings({ uiStyle: 'classic', colorPrimary: '#ff3b5c', compactAlgorithm: true });
+    renderProvider();
+
+    act(() => current().applyUiStyle('airy'));
+    act(() => current().applyUiStyle('classic'));
+
+    expect(current().themePreferences.colorPrimary).toBe('#ff3b5c');
+    expect(window.localStorage.getItem(`${storageKey}:ui-style-snapshot`)).toBeNull();
+  });
+
+  it('未知 id：无操作（注册表查无此 preset 即返回）', () => {
+    const { renderProvider, current } = createHarness();
+    renderProvider();
+
+    act(() => current().applyUiStyle('nonexistent' as never));
+
+    expect(current().themePreferences.uiStyle).toBe('classic');
+    expect(current().themePreferences.colorPrimary).toBe('#1677ff');
+  });
+});
+
+describe('createThemeProvider · 工厂选项 uiStylePresets（预设唯一注入面）', () => {
+  it('缺省暴露 kit 注册表', () => {
+    const { renderProvider, current } = createHarness();
+    renderProvider();
+
+    expect(current().uiStylePresets).toEqual(UI_STYLE_PRESETS);
+  });
+
+  it('覆写后 context 暴露覆写值，applyUiStyle 行为与展示同源（写覆写种子色）', () => {
+    const overrides: ReadonlyArray<UiStylePreset> = [
+      { id: 'classic', name: '经典' },
+      { id: 'airy', name: '明快蓝', cssScope: 'airy', seeds: { colorPrimary: '#1b68eb', compactAlgorithm: false } },
+    ];
+    const { renderProvider, current } = createHarness(overrides);
+    renderProvider();
+
+    expect(current().uiStylePresets).toEqual(overrides);
+
+    act(() => current().applyUiStyle('airy'));
+
+    expect(current().themePreferences.uiStyle).toBe('airy');
+    expect(current().themePreferences.colorPrimary).toBe('#1b68eb');
+    expect(document.documentElement.dataset.uiStyle).toBe('airy');
+  });
+});
+
+describe('createThemeProvider · 存量手搓存储绑定（无快照方法，直链零破坏）', () => {
+  it('仅读写两件的旧式绑定：applyUiStyle 优雅降级——写种子正常、回切只写 uiStyle 不碰色', () => {
+    const defaults = createDefaultSettings('#1677ff');
+    const legacy = createThemeSettingsStorage({ storageKey: 'legacy-binding', defaults });
+    const { ThemeProvider, useThemeContext } = createThemeProvider({
+      createThemeConfig: ({ colorPrimary }) => ({ token: { colorPrimary } }),
+      defaults,
+      // 某宿主现状：解构工厂产物再手搓字面量，不带快照方法
+      storage: { readStoredThemeSettings: legacy.readStoredThemeSettings, persistThemeSettings: legacy.persistThemeSettings },
+    });
+
+    let latest: ThemeContextValue | undefined;
+
+    function Probe() {
+      latest = useThemeContext();
+      return null;
+    }
+
+    render(
+      <ThemeProvider>
+        <Probe />
+      </ThemeProvider>,
+    );
+
+    act(() => latest!.applyUiStyle('airy'));
+    expect(latest!.themePreferences.uiStyle).toBe('airy');
+    expect(latest!.themePreferences.colorPrimary).toBe('#ff3b5c');
+
+    act(() => latest!.applyUiStyle('classic'));
+    expect(latest!.themePreferences.uiStyle).toBe('classic');
+    expect(latest!.themePreferences.colorPrimary).toBe('#ff3b5c');
+    expect(latest!.themePreferences.compactAlgorithm).toBe(false);
+  });
+});
+
+describe('createThemeProvider · uiStyle 读路径缺省（红线 1）', () => {
+  it('存量存储无 uiStyle 键：themePreferences.uiStyle 解析为 classic，dataset 不挂', () => {
+    const { renderProvider, current } = createHarness();
+    seedStoredSettings({});
+    renderProvider();
+
+    expect(current().themePreferences.uiStyle).toBe('classic');
+    expect(document.documentElement.dataset.uiStyle).toBeUndefined();
+  });
+});
+
+describe('createThemeProvider · context 顶层 uiStyle（抽屉「主题」段三字段守卫面）', () => {
+  it('顶层 uiStyle 与 themePreferences.uiStyle 同源：初始 classic，应用 airy 后翻转', () => {
+    const { renderProvider, current } = createHarness();
+    renderProvider();
+
+    expect(current().uiStyle).toBe('classic');
+
+    act(() => current().applyUiStyle('airy'));
+
+    expect(current().uiStyle).toBe('airy');
+  });
+});
