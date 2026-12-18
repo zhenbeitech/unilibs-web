@@ -32,7 +32,55 @@ import type { CSSProperties, ReactNode } from 'react';
 /** fill-card 标记类的配套 CSS：表格填充链（fixed header + 内部滚动 + 分页贴底）、
  * Tabs / 纵向 Space 高度直通、暗色抬升表面（fill-card-surface 仅暗色注入）。 */
 const FILL_CARD_CSS = `
+/* 依据实际可用宽度适配侧栏、分栏及小屏。卡片只调整直属 body，不改变嵌套卡片。 */
+.ant-card.fill-card {
+  container: list-card / inline-size;
+  min-width: 0;
+}
+.ant-card.fill-card > .ant-card-body {
+  min-width: 0;
+  padding: 16px;
+}
+.ant-card.fill-card.filter-card > .ant-card-body {
+  padding-block: 12px;
+}
+.filter-card > .ant-card-body > .ant-flex > *,
+.filter-card > .ant-card-body > .ant-flex > .ant-flex > *,
+.filter-card > .ant-card-body > .ant-flex > .ant-space > .ant-space-item {
+  min-width: 0;
+  max-width: 100%;
+}
+@container list-card (max-width: 640px) {
+  .ant-card.fill-card > .ant-card-body {
+    padding: 12px;
+  }
+  .filter-card > .ant-card-body > .ant-flex > .ant-flex:not(.ant-flex-vertical) {
+    flex-wrap: wrap;
+  }
+}
+
+@container list-card (max-width: 480px) {
+  .filter-card > .ant-card-body > .ant-flex > .ant-flex:not(.ant-flex-vertical) > .ant-input-search {
+    flex: 1 1 200px;
+  }
+}
+
+/* 操作列可能比剩余表宽还宽。窄表让固定列随内容一起滚动，仍保留纵向固定表头。 */
+.fill-card .ant-table-wrapper {
+  container: list-table / inline-size;
+  min-width: 0;
+}
+@container list-table (max-width: 640px) {
+  .fill-card .ant-table-wrapper .ant-table-cell.ant-table-cell-fix {
+    position: static;
+  }
+  .fill-card .ant-table-wrapper .ant-table-cell-fix::after {
+    display: none;
+  }
+}
+
 .fill-card .ant-table-wrapper,
+.fill-card .ant-table-wrapper > .ant-spin-nested-loading,
 .fill-card .ant-table-wrapper > .ant-spin,
 .fill-card .ant-table-wrapper .ant-spin-container,
 .fill-card .ant-table-wrapper .ant-table,
@@ -202,9 +250,9 @@ export function createFillCardFamily({ useIsDarkMode }: FillCardFamilyOptions) {
    * 列表页查询条件卡：antd ProTable 式上下分层的上半张——紧凑内边距收纳搜索/筛选
    * 与操作按钮，与下方列表主卡之间留 8px 页面底色作视觉分隔（fill 关闭、随内容自适应）。
    */
-  function FilterCard({ style, styles, children, ...rest }: FilterCardProps) {
+  function FilterCard({ className, style, children, ...rest }: FilterCardProps) {
     return (
-      <FillCard fill={false} style={{ marginBottom: 8, ...style }} styles={{ body: { padding: '8px 24px' }, ...styles }} {...rest}>
+      <FillCard fill={false} className={['filter-card', className].filter(Boolean).join(' ')} style={{ marginBottom: 8, ...style }} {...rest}>
         {children}
       </FillCard>
     );

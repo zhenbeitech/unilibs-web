@@ -35,11 +35,11 @@
  * ```
  */
 
-import { Card, Dropdown, Flex, Table } from 'antd';
+import { Dropdown, Flex, Grid, Table } from 'antd';
 import { PageHeader } from '@unilibs/ui-kit-antd';
 import { useState } from 'react';
 import { usePermissionPort } from '../access-port';
-import { useViewportFillStyle } from '../hooks/use-viewport-fill';
+import { createFillCardFamily } from './fill-card';
 import { SearchBar } from './search-bar';
 import type { ReactNode } from 'react';
 import type { MenuProps, TablePaginationConfig, TableProps } from 'antd';
@@ -48,34 +48,8 @@ import type { SearchBarProps } from './search-bar';
 type MenuItemType = NonNullable<MenuProps['items']>[number];
 type ItemType = MenuItemType;
 
-/** 内容卡内表格填充：表头钉顶、表体 flex 拉伸内部滚动、分页贴卡底（fill-card 同款规则，
- * 作用域限定在本组件标记类下，避免污染全局）。Spin 包装层选择器两形并写：antd ≥6.6 起
- * 嵌套包装层类名由 .ant-spin-nested-loading 改为 .ant-spin 本身（旧类已删除），漏改会
- * 断链——表体自然高度撑破填充卡、分页器被顶出可视区（2026-10-08 员工目录溢出根因）。 */
-const TABLE_PAGE_CSS = `
-.table-page-fill .ant-table-wrapper,
-.table-page-fill .ant-table-wrapper > .ant-spin-nested-loading,
-.table-page-fill .ant-table-wrapper > .ant-spin,
-.table-page-fill .ant-table-wrapper .ant-spin-container,
-.table-page-fill .ant-table-wrapper .ant-table,
-.table-page-fill .ant-table-wrapper .ant-table-container {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-.table-page-fill .ant-table-wrapper .ant-table-header {
-  flex-shrink: 0;
-}
-.table-page-fill .ant-table-wrapper .ant-table-body {
-  flex: 1;
-  min-height: 0;
-}
-.table-page-fill .ant-table-wrapper .ant-table-pagination.ant-pagination {
-  flex-shrink: 0;
-  margin-bottom: 0;
-}
-`;
+// 沿用当前 ConfigProvider 的卡面，不额外覆盖暗色背景。
+const { FillCard, FilterCard } = createFillCardFamily({ useIsDarkMode: () => ({ isDarkMode: false }) });
 
 /**
  * 表格页面属性
@@ -189,7 +163,9 @@ export function TablePage<T = any>({
   searchProps,
   onRow,
 }: TablePageProps<T>) {
-  const { ref, fillStyle } = useViewportFillStyle();
+  const { xs } = Grid.useBreakpoint();
+  const pageConfig: TablePaginationConfig | false =
+    xs && pagination && pagination.responsive !== false ? { size: 'small', showLessItems: true, ...pagination } : pagination;
 
   // 处理行操作
   const renderActions = (record: T) => {
@@ -229,23 +205,28 @@ export function TablePage<T = any>({
       {title ? <PageHeader title={title} subtitle={subtitle} extra={toolbar} /> : toolbar ? <div className='mb-4 flex justify-end'>{toolbar}</div> : null}
 
       {hasFilterRow && (
-        <Card className='table-page-filter' style={{ marginBottom: 8 }} styles={{ body: { padding: '8px 24px' } }}>
-          <Flex justify='space-between' align='start' gap={16} wrap>
-            <div className='min-w-0 flex-1'>
-              {filter}
-              {searchProps && <SearchBar {...searchProps} />}
-            </div>
-            {filterToolbar && <div className='flex shrink-0 items-center gap-2'>{filterToolbar}</div>}
+        <FilterCard className='table-page-filter'>
+          <Flex justify='space-between' align='start' gap={12} wrap>
+            {(filter || searchProps) && (
+              <Flex align='center' gap={8} wrap flex='1 1 320px'>
+                {filter}
+                {searchProps && (
+                  <div style={{ width: '100%' }}>
+                    <SearchBar {...searchProps} />
+                  </div>
+                )}
+              </Flex>
+            )}
+            {filterToolbar && (
+              <Flex wrap align='center' gap={8} style={{ marginInlineStart: 'auto' }}>
+                {filterToolbar}
+              </Flex>
+            )}
           </Flex>
-        </Card>
+        </FilterCard>
       )}
 
-      <Card
-        ref={ref}
-        className='table-page-fill'
-        style={{ display: 'flex', flexDirection: 'column', ...fillStyle }}
-        styles={{ body: { flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' } }}
-      >
+      <FillCard className='table-page-fill'>
         {showEmpty ? (
           <div className='flex min-h-0 flex-1 items-center justify-center'>{empty}</div>
         ) : (
@@ -255,18 +236,14 @@ export function TablePage<T = any>({
             dataSource={dataSource}
             rowKey={rowKey}
             loading={loading}
-            pagination={pagination}
+            pagination={pageConfig}
             rowSelection={rowSelection}
             onRow={onRow}
             scroll={{ y: '100%', ...tableProps?.scroll }}
             locale={tableProps?.locale ?? { emptyText: '暂无数据' }}
           />
         )}
-      </Card>
-
-      <style href='table-page' precedence='medium'>
-        {TABLE_PAGE_CSS}
-      </style>
+      </FillCard>
     </div>
   );
 }

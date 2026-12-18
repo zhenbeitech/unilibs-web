@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { Grid } from 'antd';
 import { TableActions, TablePage } from './table-page';
 import type { TableColumnsType } from 'antd';
 
@@ -42,6 +43,19 @@ describe('TablePage', () => {
     expect(screen.getByText('分类筛选')).toBeTruthy();
   });
 
+  it('手机上采用紧凑分页，同时保留显式的分页样式', () => {
+    const breakpoint = vi.spyOn(Grid, 'useBreakpoint').mockReturnValue({ xs: true });
+    try {
+      const props = { columns, dataSource: rows, rowKey: 'id' };
+      const { container, rerender } = render(<TablePage {...props} pagination={{ total: 100 }} />);
+      expect(container.querySelector('.ant-pagination-mini')).toBeTruthy();
+      rerender(<TablePage {...props} pagination={{ total: 100, size: 'middle' }} />);
+      expect(container.querySelector('.ant-pagination-mini')).toBeNull();
+    } finally {
+      breakpoint.mockRestore();
+    }
+  });
+
   it('受控分页透传', () => {
     const { container } = render(<TablePage<Row> columns={columns} dataSource={rows} rowKey='id' pagination={{ current: 2, pageSize: 20, total: 41, showSizeChanger: false }} />);
     expect(container.querySelector('.ant-pagination')).toBeTruthy();
@@ -66,6 +80,36 @@ describe('TablePage', () => {
     const row = screen.getByTestId('filter-left').closest('.ant-flex-justify-space-between');
     expect(row).toBeTruthy();
     expect(row?.contains(screen.getByText('新建用户'))).toBe(true);
+  });
+
+  it('筛选控件和工具栏分别换行，列表与独立卡片使用相同的布局', () => {
+    const { container } = render(
+      <TablePage<Row>
+        columns={columns}
+        dataSource={rows}
+        rowKey='id'
+        filter={<><input aria-label='关键词' /><button>筛选</button></>}
+        filterToolbar={<><button>刷新</button><button>新增</button></>}
+        tableProps={{ scroll: { x: 1050 } }}
+      />,
+    );
+    const fields = screen.getByLabelText('关键词').parentElement!;
+    const actions = screen.getByText('刷新').parentElement!;
+    expect(fields.closest('.fill-card.filter-card')).toBeTruthy();
+    expect(fields).not.toBe(actions);
+    for (const group of [fields, actions]) {
+      expect(group.children).toHaveLength(2);
+      expect(group.classList.contains('ant-flex-wrap-wrap')).toBe(true);
+      expect(group.style.gap).toBe('8px');
+    }
+    const body = container.querySelector<HTMLElement>('.fill-card .ant-table-body');
+    expect(body?.style.maxHeight).toBe('100%');
+    expect(body?.querySelector('table')?.style.width).toBe('1050px');
+  });
+
+  it('仅工具栏时不保留空筛选列', () => {
+    render(<TablePage<Row> columns={columns} dataSource={rows} rowKey='id' filterToolbar={<button>新增</button>} />);
+    expect(screen.getByText('新增').closest('.ant-flex-justify-space-between')?.children).toHaveLength(1);
   });
 
   it('(c) dataSource 空 + empty prop → 用 empty 替代表格渲染', () => {
