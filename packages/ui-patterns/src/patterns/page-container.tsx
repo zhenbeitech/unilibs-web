@@ -1,8 +1,7 @@
-import { Flex, Grid, Menu, theme as antdTheme } from 'antd';
-import { PageContainer as ProPageContainer } from '@ant-design/pro-components';
+import { Flex, Grid, Menu, Spin, Tabs, theme as antdTheme } from 'antd';
+import { PageHeader } from '@unilibs/ui-kit-antd';
 import { useMemo, useState } from 'react';
-import type { MenuProps } from 'antd';
-import type { PageContainerProps } from '@ant-design/pro-components';
+import type { MenuProps, TabsProps } from 'antd';
 import type { CSSProperties, ReactNode } from 'react';
 
 export interface DetailPageShellProps {
@@ -60,10 +59,11 @@ export function ContentSurface({ children, width = 'default', padding = 'default
 
   return (
     <div
-      className={`${width === 'narrow' ? 'max-w-5xl' : ''} rounded-lg border md:p-6 lg:p-8`}
+      className={`${width === 'narrow' ? 'max-w-5xl' : ''} border p-4 md:p-6`}
       style={{
         background: token.colorBgContainer,
         borderColor: token.colorBorderSecondary,
+        borderRadius: token.borderRadiusLG,
       }}
     >
       <Flex vertical gap={16}>{children}</Flex>
@@ -72,31 +72,92 @@ export function ContentSurface({ children, width = 'default', padding = 'default
 }
 
 /**
- * 页面容器组件
- * 对 ProPageContainer 做轻封装，仅保留基础壳层职责。
+ * 页面容器组件（2026-12-28 升级为 AntD 原生实现）
+ *
+ * 彻底移除内部 ProPageContainer 依赖：解决暗→亮切换时主标题颜色残留白字的缺陷，
+ * 并使 PageContainer 与 TablePage 共享同一套 PageHeader 排版与 token 响应。
  */
-export interface AppPageContainerProps extends PageContainerProps {
+export interface AppPageContainerProps {
+  title?: ReactNode;
+  subTitle?: ReactNode;
+  extra?: ReactNode;
+  content?: ReactNode;
+  footer?: Array<ReactNode> | ReactNode;
+  header?: {
+    title?: ReactNode;
+    subTitle?: ReactNode;
+    extra?: ReactNode;
+  };
+  tabList?: Array<{ key: string; tab: ReactNode; disabled?: boolean }>;
+  tabActiveKey?: string;
+  onTabChange?: (activeKey: string) => void;
+  loading?: boolean;
+  ghost?: boolean;
+  style?: CSSProperties;
   contentStyle?: CSSProperties;
+  className?: string;
+  children?: ReactNode;
 }
 
-export function PageContainer(props: AppPageContainerProps) {
-  const { children, style, contentStyle, ...restProps } = props;
+export function PageContainer({
+  title,
+  subTitle,
+  extra,
+  content,
+  footer,
+  header,
+  tabList,
+  tabActiveKey,
+  onTabChange,
+  loading = false,
+  style,
+  contentStyle,
+  className,
+  children,
+}: AppPageContainerProps) {
+  const resolvedTitle = title ?? header?.title;
+  const resolvedSubTitle = subTitle ?? header?.subTitle;
+  const resolvedExtra = extra ?? header?.extra;
 
-  return (
-    <ProPageContainer
-      ghost
-      token={{
-        paddingInlinePageContainerContent: 0,
-        paddingBlockPageContainerContent: 8,
-      }}
-      style={{ height: '100%', ...style }}
-      {...restProps}
-    >
-      <div className="h-full" style={{ height: '100%', ...contentStyle }}>
+  const tabItems: TabsProps['items'] = tabList?.map((item) => ({
+    key: item.key,
+    label: item.tab,
+    disabled: item.disabled,
+  }));
+
+  const body = (
+    <div className={`flex h-full flex-col ${className ?? ''}`.trim()} style={style}>
+      {resolvedTitle || resolvedExtra || content ? (
+        <PageHeader
+          title={typeof resolvedTitle === 'string' ? resolvedTitle : ''}
+          subtitle={typeof resolvedSubTitle === 'string' ? resolvedSubTitle : undefined}
+          extra={resolvedExtra}
+          content={
+            <>
+              {resolvedTitle && typeof resolvedTitle !== 'string' ? <div className='mb-1 text-lg font-semibold'>{resolvedTitle}</div> : null}
+              {resolvedSubTitle && typeof resolvedSubTitle !== 'string' ? <div className='mb-1'>{resolvedSubTitle}</div> : null}
+              {content}
+            </>
+          }
+          footer={
+            tabItems && tabItems.length > 0 ? (
+              <Tabs activeKey={tabActiveKey} items={tabItems} onChange={onTabChange} className='-mb-3' />
+            ) : undefined
+          }
+        />
+      ) : null}
+      <div className='min-h-0 flex-1' style={contentStyle}>
         {children}
       </div>
-    </ProPageContainer>
+      {footer ? <div className='mt-4 flex items-center justify-end gap-2'>{footer}</div> : null}
+    </div>
   );
+
+  if (loading) {
+    return <Spin spinning>{body}</Spin>;
+  }
+
+  return body;
 }
 
 /**
@@ -110,10 +171,11 @@ export function DetailPageShell({ menuItems, selectedKey, title, onSelect, child
 
   return (
     <div
-      className="h-full overflow-hidden rounded-lg border"
+      className="h-full overflow-hidden border"
       style={{
         background: token.colorBgContainer,
         borderColor: token.colorBorderSecondary,
+        borderRadius: token.borderRadiusLG,
       }}
     >
       <div className={`flex h-full min-h-[420px] flex-col ${screens.md ? 'md:flex-row' : ''}`}>
@@ -131,8 +193,8 @@ export function DetailPageShell({ menuItems, selectedKey, title, onSelect, child
           />
         </aside>
 
-        <section className="min-w-0 flex-1 p-4 md:p-6 lg:p-8">
-          <div className="mb-4 text-lg font-semibold" style={{ color: token.colorText }}>
+        <section className="min-w-0 flex-1 p-4 md:p-6">
+          <div className="mb-4 text-base font-semibold" style={{ color: token.colorTextHeading }}>
             {title}
           </div>
           {children}

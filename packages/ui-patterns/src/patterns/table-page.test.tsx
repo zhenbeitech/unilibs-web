@@ -173,4 +173,32 @@ describe('TablePage', () => {
     fireEvent.click(screen.getByText('编辑'));
     expect(onClick).toHaveBeenCalledWith(record);
   });
+
+  it('(i) TableActions 默认 maxCount=2：前 2 项渲染 AntD 按钮，超出收进更多菜单，hidden 项过滤，confirm 走 Popconfirm', () => {
+    const onEdit = vi.fn();
+    const onDelete = vi.fn();
+    const record = { id: '1', name: 'A' };
+    const { container } = render(
+      <QueryClientProvider client={new QueryClient()}>
+        <TableActions<Row>
+          record={record}
+          actions={[
+            { key: 'edit', label: '编辑', onClick: onEdit },
+            { key: 'delete', label: '删除', danger: true, confirm: { title: '确认删除？' }, onClick: onDelete },
+            { key: 'reset', label: '重置密码', onClick: vi.fn() },
+            { key: 'secret', label: '隐藏操作', hidden: true, onClick: vi.fn() },
+          ]}
+        />
+      </QueryClientProvider>,
+    );
+
+    expect(container.querySelectorAll('button.ant-btn').length).toBeGreaterThanOrEqual(3); // 编辑 + 删除 + 更多触发器
+    expect(screen.queryByText('重置密码')).toBeNull();
+    expect(screen.queryByText('隐藏操作')).toBeNull();
+
+    // 带 confirm 的 inline 操作首次点击弹出确认，不直接执行 onDelete
+    fireEvent.click(screen.getByText('删除'));
+    expect(onDelete).not.toHaveBeenCalled();
+    expect(screen.getByText('确认删除？')).toBeTruthy();
+  });
 });

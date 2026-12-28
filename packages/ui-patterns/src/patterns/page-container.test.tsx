@@ -1,16 +1,41 @@
 // @vitest-environment jsdom
-/** ContentSurface 家族契约：统一 16px 纵向间距（2026-10-07 家族裁决入 kit 正本）与 bare/carded 双形态。 */
+/** ContentSurface & PageContainer 契约：统一 16px 纵向间距、AntD 原生 PageContainer（摆脱 ProPageContainer 暗→亮标题残留）。 */
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ConfigProvider, theme as antdTheme } from 'antd';
+import { afterEach, describe, expect, it } from 'vitest';
 
-// 本测试只覆盖 ContentSurface；PageContainer 的 pro-components 是 CJS lib，
-// mock 掉避免其进编译图（硬约束 D 同源问题）
-vi.mock('@ant-design/pro-components', () => ({ PageContainer: () => null }));
-
-import { ContentSurface } from './page-container';
+import { ContentSurface, PageContainer } from './page-container';
 
 // vitest 未开 globals，RTL 自动 cleanup 不生效，须手动清理避免跨用例 DOM 累积
 afterEach(cleanup);
+
+describe('PageContainer', () => {
+  it('renders title, subTitle, content, extra natively without ProPageContainer and survives dark -> light toggle cleanly', () => {
+    const { container, rerender } = render(
+      <ConfigProvider theme={{ algorithm: antdTheme.darkAlgorithm }}>
+        <PageContainer title='系统管理仪表盘' subTitle='总览' content={<span>欢迎回来</span>} extra={<button type='button'>刷新</button>}>
+          <div>正文内容</div>
+        </PageContainer>
+      </ConfigProvider>,
+    );
+
+    expect(screen.getByText('系统管理仪表盘')).toBeTruthy();
+    expect(screen.getByText('欢迎回来')).toBeTruthy();
+    expect(screen.getByText('刷新')).toBeTruthy();
+    expect(container.querySelector('.ant-pro-page-container')).toBeNull();
+
+    rerender(
+      <ConfigProvider theme={{ algorithm: antdTheme.defaultAlgorithm }}>
+        <PageContainer title='系统管理仪表盘' subTitle='总览' content={<span>欢迎回来</span>}>
+          <div>正文内容</div>
+        </PageContainer>
+      </ConfigProvider>,
+    );
+
+    expect(screen.getByText('系统管理仪表盘')).toBeTruthy();
+    expect(container.querySelector('.ant-pro-page-container')).toBeNull();
+  });
+});
 
 describe('ContentSurface', () => {
   it('carded 形态：卡面 + 内容 Flex vertical 16px 间距', () => {

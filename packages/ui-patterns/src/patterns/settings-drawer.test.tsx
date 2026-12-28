@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createSettingsDrawer } from './settings-drawer';
 import type { SettingsDrawerContext } from './settings-drawer';
 
+import { BUILTIN_THEME_PACKS } from '@unilibs/runtime-kit';
 import type { UiStylePreset } from '@unilibs/runtime-kit';
 
 // vitest 未开 globals，RTL 自动 cleanup 不生效，须手动清理避免跨用例 DOM 累积
@@ -183,5 +184,53 @@ describe('createSettingsDrawer', () => {
     expect(screen.queryByText('主题', { selector: 'h5' })).toBeNull();
     // 其余三段不受影响
     expect(screen.getByText('风格', { selector: 'h5' })).toBeTruthy();
+  });
+
+  it('legacy 模式不渲染三轴视觉定制控件（圆角风格/表面材质/恢复默认）', () => {
+    const uiStylePresets: ReadonlyArray<UiStylePreset> = [
+      { id: 'classic', name: '经典' },
+      { id: 'airy', name: '明快', cssScope: 'airy', seeds: { colorPrimary: '#ff3b5c', compactAlgorithm: false } },
+    ];
+    setup({ uiStyle: 'classic', uiStylePresets, applyUiStyle: vi.fn() });
+    expect(screen.queryByText('圆角风格')).toBeNull();
+    expect(screen.queryByText('表面材质')).toBeNull();
+    expect(screen.queryByText('恢复默认')).toBeNull();
+  });
+
+  it('ThemePack 模式渲染 4 套预览卡、恢复默认与三轴定制控件（圆角/密度/表面材质）', () => {
+    const applyUiStyle = vi.fn();
+    const resetThemeOverrides = vi.fn();
+    const context = setup({
+      uiStyle: 'linear',
+      themePacks: BUILTIN_THEME_PACKS,
+      applyUiStyle,
+      resetThemeOverrides,
+      themePreferences: {
+        themeMode: 'light',
+        colorPrimary: '#4f46e5',
+        compactAlgorithm: false,
+        uiStyle: 'linear',
+        density: 'comfortable',
+        radiusPreset: 'medium',
+        surfaceStyle: 'bordered',
+      },
+    });
+
+    expect(screen.getByRole('button', { name: /现代极简/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /明快浮层/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /温润暖灰/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /经典兼容/ })).toBeTruthy();
+
+    fireEvent.click(screen.getByText('恢复默认'));
+    expect(resetThemeOverrides).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByText('圆润'));
+    expect(context.updateThemePreferences).toHaveBeenCalledWith({ radiusPreset: 'round' });
+
+    fireEvent.click(screen.getByText('宽松'));
+    expect(context.updateThemePreferences).toHaveBeenCalledWith({ density: 'spacious' });
+
+    fireEvent.click(screen.getByText('柔和浮层'));
+    expect(context.updateThemePreferences).toHaveBeenCalledWith({ surfaceStyle: 'elevated' });
   });
 });

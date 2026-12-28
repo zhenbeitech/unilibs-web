@@ -214,10 +214,12 @@ export function createFillCardFamily({ useIsDarkMode }: FillCardFamilyOptions) {
   function FillCard({ fill = true, className, style, styles, ...rest }: FillCardProps) {
     const { token } = theme.useToken();
     const { isDarkMode } = useIsDarkMode();
-    // 暗色下卡面抬升后，内部 antd Table 自带的容器色（colorBgContainer）会深过卡面、
-    // 形成卡中卡；打标记类由配套 CSS 把表格背景置透明贴齐卡面（浅色不生效）
-    const mergedClassName = ['fill-card', className, isDarkMode ? 'fill-card-surface' : undefined].filter(Boolean).join(' ') || undefined;
-    const surfaceStyle: CSSProperties = isDarkMode ? { background: token.colorBgElevated, border: `1px solid ${token.colorBorder}` } : {};
+    // ThemePack 模式下由 ConfigProvider.theme 统一控制暗色表面与描边，避免再强盖高对比 border；
+    // Legacy 模式（无 data-surface-style）维持原暗色抬升卡面行为，保证兄弟仓零变化。
+    const hasSurfaceStyle = typeof document !== 'undefined' && Boolean(document.documentElement.dataset.surfaceStyle);
+    const useLegacyDarkSurface = isDarkMode && !hasSurfaceStyle;
+    const mergedClassName = ['fill-card', className, useLegacyDarkSurface ? 'fill-card-surface' : undefined].filter(Boolean).join(' ') || undefined;
+    const surfaceStyle: CSSProperties = useLegacyDarkSurface ? { background: token.colorBgElevated, border: `1px solid ${token.colorBorder}` } : {};
     const { ref, fillStyle } = useViewportFillStyle();
     if (!fill) {
       return (

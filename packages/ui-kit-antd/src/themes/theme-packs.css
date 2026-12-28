@@ -21,6 +21,11 @@ html[data-surface-style] .ant-statistic-content {
   font-variant-numeric: tabular-nums;
 }
 
+/* 列表页筛选卡与主卡留出更现代的 12px 呼吸间距（不影响未启用 ThemePack 的存量宿主） */
+html[data-surface-style] .ant-card.filter-card {
+  margin-bottom: 12px !important;
+}
+
 /* 粘性顶栏轻量毛玻璃（不支持 color-mix 自动回退 NavHeaderBar 内联 colorBgContainer） */
 .unilibs-nav-header--fixed {
   backdrop-filter: saturate(180%) blur(10px);

@@ -35,7 +35,8 @@
  * ```
  */
 
-import { Dropdown, Flex, Grid, Table } from 'antd';
+import { MoreOutlined } from '@ant-design/icons';
+import { App, Button, Dropdown, Flex, Grid, Popconfirm, Table } from 'antd';
 import { PageHeader } from '@unilibs/ui-kit-antd';
 import { useState } from 'react';
 import { usePermissionPort } from '../access-port';
@@ -297,18 +298,22 @@ export function TableToolbar({ left, right, bordered = true, background = true, 
 /**
  * 表格操作列条目
  */
-interface TableActionItem<T = any> {
+export interface TableActionItem<T = any> {
   key: string;
   label: string;
   icon?: ReactNode;
   onClick?: (record: T) => void;
   disabled?: boolean;
+  loading?: boolean;
+  hidden?: boolean;
   danger?: boolean;
   type?: 'primary' | 'default' | 'dashed' | 'link' | 'text';
   permission?: string;
   confirm?: {
     title: string;
     content?: string;
+    okText?: string;
+    cancelText?: string;
   };
 }
 
@@ -325,7 +330,7 @@ export interface TableActionsProps<T = any> {
   record: T;
 
   /**
-   * 最大显示数量（超出显示更多）
+   * 最大外露数量（默认 2；超出自动收拢进「⋯」下拉菜单，避免操作列过宽）
    */
   maxCount?: number;
 
@@ -336,60 +341,111 @@ export interface TableActionsProps<T = any> {
 }
 
 /**
- * 表格操作列组件
+ * 表格操作列组件（AntD Button + Popconfirm + Dropdown 收拢规范）
  */
-export function TableActions<T = any>({ actions, record, maxCount = 3, showMoreText = false }: TableActionsProps<T>) {
+export function TableActions<T = any>({ actions, record, maxCount = 2, showMoreText = false }: TableActionsProps<T>) {
   const [moreMenuVisible, setMoreMenuVisible] = useState(false);
+  const { modal } = App.useApp();
   const { hasPermission } = usePermissionPort();
 
   const permittedActions = actions.filter((action) => {
+    if (action.hidden) {
+      return false;
+    }
     if (!action.permission) {
       return true;
     }
     return hasPermission(action.permission);
   });
 
-  const displayActions = maxCount ? permittedActions.slice(0, maxCount) : permittedActions;
-  const moreActions = maxCount ? permittedActions.slice(maxCount) : [];
+  if (permittedActions.length === 0) {
+    return null;
+  }
+
+  const displayActions = maxCount > 0 ? permittedActions.slice(0, maxCount) : permittedActions;
+  const moreActions = maxCount > 0 ? permittedActions.slice(maxCount) : [];
 
   const handleActionClick = (action: TableActionItem<T>) => {
     action.onClick?.(record);
   };
 
+  const handleOverflowClick = (action: TableActionItem<T>) => {
+    setMoreMenuVisible(false);
+    if (action.confirm) {
+      modal.confirm({
+        title: action.confirm.title,
+        content: action.confirm.content,
+        okText: action.confirm.okText ?? '确认',
+        cancelText: action.confirm.cancelText ?? '取消',
+        okButtonProps: action.danger ? { danger: true } : undefined,
+        onOk: () => handleActionClick(action),
+      });
+      return;
+    }
+    handleActionClick(action);
+  };
+
   const moreMenuItems: Array<ItemType> = moreActions.map((action): MenuItemType => ({
     key: action.key,
     label: action.label,
-    disabled: action.disabled,
+    icon: action.icon,
+    disabled: action.disabled || action.loading,
     danger: action.danger,
-    onClick: () => handleActionClick(action),
+    onClick: () => handleOverflowClick(action),
   }));
 
   const renderAction = (action: TableActionItem<T>) => {
-    const icon = action.icon;
-
-    return (
-      <button
+    const button = (
+      <Button
         key={action.key}
-        type='button'
+        type={action.type ?? 'link'}
+        size='small'
+        icon={action.icon}
+        danger={action.danger}
         disabled={action.disabled}
-        className={`inline-flex cursor-pointer items-center bg-transparent p-0 text-sm ${action.danger ? 'text-red-500' : 'text-inherit'} disabled:cursor-not-allowed disabled:opacity-50`}
-        onClick={() => handleActionClick(action)}
+        loading={action.loading}
+        className='!px-1.5'
+        onClick={action.confirm ? undefined : () => handleActionClick(action)}
       >
-        {icon && <span className='mr-1'>{icon}</span>}
-        <span>{action.label}</span>
-      </button>
+        {action.label}
+      </Button>
     );
+
+    if (action.confirm) {
+      return (
+        <Popconfirm
+          key={action.key}
+          title={action.confirm.title}
+          description={action.confirm.content}
+          okText={action.confirm.okText ?? '确认'}
+          cancelText={action.confirm.cancelText ?? '取消'}
+          okButtonProps={action.danger ? { danger: true } : undefined}
+          onConfirm={() => handleActionClick(action)}
+        >
+          {button}
+        </Popconfirm>
+      );
+    }
+
+    return button;
   };
 
   return (
-    <div className='flex gap-2'>
+    <div className='inline-flex items-center gap-0.5'>
       {displayActions.map((action) => renderAction(action))}
 
       {moreActions.length > 0 && (
         <Dropdown menu={{ items: moreMenuItems }} trigger={['click']} onOpenChange={setMoreMenuVisible} open={moreMenuVisible}>
-          <button type='button' className='cursor-pointer bg-transparent p-0' onClick={(e) => e.preventDefault()}>
-            {showMoreText ? '更多' : '...'}
-          </button>
+          <Button
+            type='text'
+            size='small'
+            aria-label='更多操作'
+            icon={!showMoreText ? <MoreOutlined /> : undefined}
+            className='!px-1.5'
+            onClick={(event) => event.preventDefault()}
+          >
+            {showMoreText ? '更多' : null}
+          </Button>
         </Dropdown>
       )}
     </div>
