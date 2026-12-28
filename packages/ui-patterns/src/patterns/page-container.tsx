@@ -59,7 +59,7 @@ export function ContentSurface({ children, width = 'default', padding = 'default
 
   return (
     <div
-      className={`${width === 'narrow' ? 'max-w-5xl' : ''} border p-4 md:p-6`}
+      className={`${width === 'narrow' ? 'max-w-5xl' : ''} border p-4 md:p-6 lg:p-8`}
       style={{
         background: token.colorBgContainer,
         borderColor: token.colorBorderSecondary,

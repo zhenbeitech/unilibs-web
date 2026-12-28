@@ -1,6 +1,6 @@
 {
   "name": "@unilibs/runtime-kit",
-  "version": "0.7.20",
+  "version": "0.8.0",
   "description": "React runtime mechanisms: access, navigation, auth, feedback, query, preferences, and more",
   "license": "Apache-2.0",
   "repository": {
