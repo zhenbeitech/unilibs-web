@@ -9,6 +9,7 @@ export * from './dom-sync';
 export * from './profile-serialization';
 export * from './schema';
 export * from './storage';
+export * from './theme-config';
 export * from './theme-packs';
 export * from './theme-provider';
 export * from './use-design-tokens';

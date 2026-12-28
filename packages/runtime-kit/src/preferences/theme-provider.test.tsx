@@ -14,6 +14,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { UI_STYLE_PRESETS, createDefaultSettings } from './schema';
 import type { ThemeSettings, UiStylePreset } from './schema';
+import { BUILTIN_THEME_PACKS } from './theme-packs';
+import { createUnilibsThemeConfig } from './theme-config';
 import { createThemeSettingsStorage } from './storage';
 import { createThemeProvider } from './theme-provider';
 import type { ThemeContextValue } from './theme-provider';
@@ -203,5 +205,97 @@ describe('createThemeProvider · context 顶层 uiStyle（抽屉「主题」段�
     act(() => current().applyUiStyle('airy'));
 
     expect(current().uiStyle).toBe('airy');
+  });
+});
+
+describe('createThemeProvider · ThemePack 模式（opt-in）与 legacy 隔离', () => {
+  function createThemePackHarness() {
+    storageKey = `test-theme-pack-${Math.random().toString(36).slice(2)}`;
+    const defaults: ThemeSettings = {
+      ...createDefaultSettings('#4f46e5'),
+      uiStyle: 'linear',
+      compactAlgorithm: false,
+      density: 'comfortable',
+      radiusPreset: 'medium',
+      surfaceStyle: 'bordered',
+    };
+    const { ThemeProvider, useThemeContext } = createThemeProvider({
+      createThemeConfig: createUnilibsThemeConfig,
+      defaults,
+      storage: createThemeSettingsStorage({ storageKey, defaults, migrateOnUpgrade: true }),
+      themePacks: BUILTIN_THEME_PACKS,
+    });
+
+    let latest: ThemeContextValue | undefined;
+    function Probe() {
+      latest = useThemeContext();
+      return null;
+    }
+    render(
+      <ThemeProvider>
+        <Probe />
+      </ThemeProvider>,
+    );
+    return () => latest!;
+  }
+
+  it('legacy 模式未传 themePacks 时：themePacks 为 undefined 且不挂 surfaceStyle/density dataset', () => {
+    delete document.documentElement.dataset.surfaceStyle;
+    delete document.documentElement.dataset.density;
+    const { renderProvider, current } = createHarness();
+    renderProvider();
+
+    expect(current().themePacks).toBeUndefined();
+    expect(document.documentElement.dataset.surfaceStyle).toBeUndefined();
+    expect(document.documentElement.dataset.density).toBeUndefined();
+  });
+
+  it('ThemePack 模式下切 pack 始终应用目标 pack.defaults（含切到 classic），resetThemeOverrides 恢复当前 pack 默认', () => {
+    const current = createThemePackHarness();
+    expect(current().uiStyle).toBe('linear');
+    expect(document.documentElement.dataset.uiStyle).toBe('linear');
+    expect(document.documentElement.dataset.surfaceStyle).toBe('bordered');
+    expect(document.documentElement.dataset.density).toBe('comfortable');
+
+    act(() => current().applyUiStyle('studio'));
+    expect(current().uiStyle).toBe('studio');
+    expect(current().themePreferences.colorPrimary).toBe('#0d9488');
+    expect(current().themePreferences.surfaceStyle).toBe('minimal');
+    expect(document.documentElement.dataset.uiStyle).toBe('studio');
+    expect(document.documentElement.dataset.surfaceStyle).toBe('minimal');
+
+    // 用户自定义微调后再一键恢复当前主题默认
+    act(() => current().updateThemePreferences({ colorPrimary: '#7c3aed', radiusPreset: 'round', density: 'compact' }));
+    expect(current().themePreferences.compactAlgorithm).toBe(true);
+    expect(current().themePreferences.radiusPreset).toBe('round');
+
+    act(() => current().resetThemeOverrides());
+    expect(current().themePreferences.colorPrimary).toBe('#0d9488');
+    expect(current().themePreferences.radiusPreset).toBe('medium');
+    expect(current().themePreferences.density).toBe('comfortable');
+    expect(current().themePreferences.compactAlgorithm).toBe(false);
+
+    // 切到 classic 无条件应用 classic.defaults（不走旧快照红线 2）
+    act(() => current().applyUiStyle('classic'));
+    expect(current().uiStyle).toBe('classic');
+    expect(current().themePreferences.colorPrimary).toBe('#1677ff');
+    expect(current().themePreferences.density).toBe('compact');
+    expect(current().themePreferences.radiusPreset).toBe('sharp');
+
+    // 导入 profile 生效
+    act(() =>
+      current().applyThemeProfile({
+        uiStyle: 'airy',
+        themeMode: 'dark',
+        colorPrimary: '#e11d48',
+        density: 'spacious',
+        radiusPreset: 'round',
+        surfaceStyle: 'elevated',
+      }),
+    );
+    expect(current().uiStyle).toBe('airy');
+    expect(current().isDarkMode).toBe(true);
+    expect(current().themePreferences.colorPrimary).toBe('#e11d48');
+    expect(current().exportCurrentThemeProfile().uiStyle).toBe('airy');
   });
 });

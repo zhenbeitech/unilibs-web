@@ -1,51 +1,49 @@
 /**
  * 主题 Provider 工厂（@unilibs/runtime-kit · preferences）
  *
- * Provider/Hook 机制（context、防抖持久化、系统主题监听、DOM 同步编排）在 kit；
- * 产品差异经工厂注入：主题配置工厂（各宿主各自的 tokens/算法）、默认
- * 设置（含产品主色）、存储件（键名是产品决策）。每宿主调用一次，返回绑定到
- * 同一 Context 实例的 Provider 与 hooks。
- *
- * 机制实现取自家族 ui-kit（2026-09-16 对账统一）：系统主题用
- * useSyncExternalStore（始终在线快照，避免 effect 内 setState 级联渲染），
- * update 函数用空依赖 useCallback（稳定引用，React Compiler 兼容），持久化
- * effect 依赖 themeSettings（修复旧版空依赖导致的「挂载后改主题不落盘」）。
- *
- * 视觉风格轴（2026-10-12 theme-abstraction 设计）：uiStyle 与 themeMode 正交，
- * 读路径缺省 classic（红线 1）；预设注册表经工厂选项 uiStylePresets 注入（唯一
- * 注入面，缺省 kit registry），applyUiStyle 机制化「一个动作两件事」——应用预设
- * 写 uiStyle + 种子、回切经存储 side-key 整组恢复（无快照只写 uiStyle，红线 2）。
+ * 支持双轨运行以保证家族向后兼容：
+ * - Legacy 轨（未传 themePacks）：100% 保留既有 UI_STYLE_PRESETS + stash/pop 快照红线 2。
+ * - ThemePack 轨（opt-in 传入 themePacks）：启用声明式 ThemePack + 圆角/密度/表面材质三轴微调、
+ *   一键恢复当前主题默认（resetThemeOverrides）、可移植配置导入/导出与外部默认主题注入。
  */
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { applyDocumentTheme } from './dom-sync';
+import { exportThemeProfile } from './profile-serialization';
 import { UI_STYLE_PRESETS } from './schema';
+import { findThemePack } from './theme-packs';
+import type { ThemeConfigInput } from './theme-config';
 import type { ThemeSettingsStorage } from './storage';
-import type { DisplayPreferenceSettings, LayoutPreferenceSettings, ThemePreferenceSettings, ThemeSettings, UiStyleId, UiStylePreset } from './schema';
+import type {
+  DisplayPreferenceSettings,
+  LayoutPreferenceSettings,
+  PortableThemeProfile,
+  ThemePack,
+  ThemePreferenceSettings,
+  ThemeSettings,
+  UiDensity,
+  UiStyleId,
+  UiStylePreset,
+} from './schema';
 import type { ReactNode } from 'react';
 import type { ConfigProviderProps } from 'antd';
 
-/** 主题配置工厂入参（产品工厂消费这三个维度生成 antd theme） */
-export interface ThemeConfigInput {
-  colorPrimary: string;
-  compact: boolean;
-  isDarkMode: boolean;
-}
+export type { ThemeConfigInput } from './theme-config';
 
 export interface ThemeProviderFactoryOptions {
-  /** 产品主题配置工厂（宿主主题包等实现） */
+  /** 产品主题配置工厂（宿主主题包或 createUnilibsThemeConfig） */
   createThemeConfig: (input: ThemeConfigInput) => ConfigProviderProps['theme'];
   /** 默认设置（含产品主色，来自宿主 schema 绑定） */
   defaults: ThemeSettings;
   /** 存储件（键名绑定的宿主实例） */
   storage: ThemeSettingsStorage;
-  /**
-   * 视觉风格预设（2026-10-12 theme-abstraction 设计）。**唯一注入面**：缺省
-   * UI_STYLE_PRESETS；宿主覆写只打这一处，抽屉等消费方一律从 context 派生，
-   * 避免「展示一份、行为另一份」的双源漂移。品牌策略留宿主（如覆写 airy 种子
-   * 色保品牌色），kit 不内置。
-   */
+  /** Legacy 视觉风格预设（未传 themePacks 时使用） */
   uiStylePresets?: ReadonlyArray<UiStylePreset>;
+  /**
+   * 声明式主题包注册表（opt-in）。传入后启用 ThemePack 轨：
+   * SettingsDrawer 解锁 2×2 预览卡 + 三轴微调，切换主题包应用目标 pack.defaults。
+   */
+  themePacks?: ReadonlyArray<ThemePack>;
 }
 
 export interface ThemeContextValue {
@@ -54,12 +52,19 @@ export interface ThemeContextValue {
   updateThemePreferences: (settings: Partial<ThemePreferenceSettings>) => void;
   updateLayoutPreferences: (settings: Partial<LayoutPreferenceSettings>) => void;
   updateDisplayPreferences: (settings: Partial<DisplayPreferenceSettings>) => void;
-  /** 视觉风格轴当前值（读路径缺省 classic，与 themePreferences.uiStyle 同源）：ui-patterns 抽屉「主题」段三字段守卫读的是顶层字段 */
   uiStyle: UiStyleId;
-  /** 视觉风格预设（来自工厂注入，抽屉渲染与 applyUiStyle 同源消费） */
   uiStylePresets: ReadonlyArray<UiStylePreset>;
-  /** 应用视觉风格预设：写 uiStyle + 种子（机制化「一个动作两件事」，见实现内注释） */
+  /** 仅在 ThemePack 轨（opt-in）有值；legacy 宿主为 undefined */
+  themePacks?: ReadonlyArray<ThemePack>;
+  /** 当前生效的 ThemePack（仅 ThemePack 轨有值） */
+  activeThemePack?: ThemePack;
   applyUiStyle: (id: UiStyleId) => void;
+  /** 将主色/圆角/密度/表面材质重置为当前主题包默认 */
+  resetThemeOverrides: () => void;
+  /** 应用导入或外部下发的可移植主题配置 */
+  applyThemeProfile: (profile: Partial<PortableThemeProfile>) => void;
+  /** 导出当前可移植主题配置 JSON 对象 */
+  exportCurrentThemeProfile: () => PortableThemeProfile;
   themeConfig: ConfigProviderProps['theme'];
   isDarkMode: boolean;
   systemTheme: 'light' | 'dark';
@@ -71,6 +76,8 @@ export interface ThemeContextValue {
 interface ThemeProviderProps {
   children: ReactNode;
   defaultSettings?: Partial<ThemeSettings>;
+  /** 可选外部/租户默认主题配置（在本地无覆盖或初始化时作为默认基线） */
+  externalThemeProfile?: Partial<PortableThemeProfile>;
 }
 
 function resolveThemeMode(themeMode: ThemeSettings['themeMode'], systemTheme: 'light' | 'dark'): 'light' | 'dark' {
@@ -82,9 +89,10 @@ function getThemePreferences(themeSettings: ThemeSettings): ThemePreferenceSetti
     themeMode: themeSettings.themeMode,
     colorPrimary: themeSettings.colorPrimary,
     compactAlgorithm: themeSettings.compactAlgorithm,
-    // 读路径缺省 classic（红线 1）：存量 defaults/存储无 uiStyle 键时归一解析，
-    // 消费方（抽屉选中态等）直接比较即可
     uiStyle: themeSettings.uiStyle ?? 'classic',
+    ...(themeSettings.density !== undefined ? { density: themeSettings.density } : {}),
+    ...(themeSettings.radiusPreset !== undefined ? { radiusPreset: themeSettings.radiusPreset } : {}),
+    ...(themeSettings.surfaceStyle !== undefined ? { surfaceStyle: themeSettings.surfaceStyle } : {}),
   };
 }
 
@@ -107,7 +115,6 @@ function getDisplayPreferences(themeSettings: ThemeSettings): DisplayPreferenceS
   };
 }
 
-/** 系统主题作为外部 store（useSyncExternalStore）：始终在线快照，避免 effect 内同步 setState 的级联渲染 */
 const DARK_MEDIA_QUERY = '(prefers-color-scheme: dark)';
 
 function subscribeSystemTheme(onChange: () => void): () => void {
@@ -122,65 +129,138 @@ function getSystemThemeSnapshot(): 'light' | 'dark' {
   return window.matchMedia(DARK_MEDIA_QUERY).matches ? 'dark' : 'light';
 }
 
-export function createThemeProvider(options: ThemeProviderFactoryOptions) {
-  const { createThemeConfig, defaults, storage } = options;
+function themePacksToPresets(packs: ReadonlyArray<ThemePack>): ReadonlyArray<UiStylePreset> {
+  return packs.map((pack) => ({
+    id: pack.id,
+    name: pack.name,
+    cssScope: pack.cssScope,
+    seeds: {
+      colorPrimary: pack.defaults.colorPrimary,
+      compactAlgorithm: pack.defaults.density === 'compact',
+    },
+  }));
+}
 
-  // 预设解析在工厂层一次完成（稳定引用）：缺省 kit 注册表，覆写是唯一注入面
-  const uiStylePresets = options.uiStylePresets ?? UI_STYLE_PRESETS;
+export function createThemeProvider(options: ThemeProviderFactoryOptions) {
+  const { createThemeConfig, defaults, storage, themePacks } = options;
+  const isThemePackMode = Boolean(themePacks && themePacks.length > 0);
+  const uiStylePresets = isThemePackMode && themePacks ? themePacksToPresets(themePacks) : (options.uiStylePresets ?? UI_STYLE_PRESETS);
 
   const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-  function ThemeProvider({ children, defaultSettings: initialSettings }: ThemeProviderProps) {
+  function ThemeProvider({ children, defaultSettings: initialSettings, externalThemeProfile }: ThemeProviderProps) {
     const systemTheme = useSyncExternalStore(subscribeSystemTheme, getSystemThemeSnapshot, () => 'light' as const);
-    const [themeSettings, setThemeSettings] = useState<ThemeSettings>(() => storage.readStoredThemeSettings(initialSettings));
+    const [themeSettings, setThemeSettings] = useState<ThemeSettings>(() => {
+      const mergedInitial: Partial<ThemeSettings> | undefined =
+        externalThemeProfile || initialSettings
+          ? {
+              ...(externalThemeProfile?.uiStyle ? { uiStyle: externalThemeProfile.uiStyle } : {}),
+              ...(externalThemeProfile?.themeMode ? { themeMode: externalThemeProfile.themeMode } : {}),
+              ...(externalThemeProfile?.colorPrimary ? { colorPrimary: externalThemeProfile.colorPrimary } : {}),
+              ...(externalThemeProfile?.density
+                ? { density: externalThemeProfile.density, compactAlgorithm: externalThemeProfile.density === 'compact' }
+                : {}),
+              ...(externalThemeProfile?.radiusPreset ? { radiusPreset: externalThemeProfile.radiusPreset } : {}),
+              ...(externalThemeProfile?.surfaceStyle ? { surfaceStyle: externalThemeProfile.surfaceStyle } : {}),
+              ...(externalThemeProfile?.navTheme ? { navTheme: externalThemeProfile.navTheme } : {}),
+              ...(externalThemeProfile?.navLayout ? { navLayout: externalThemeProfile.navLayout } : {}),
+              ...initialSettings,
+            }
+          : undefined;
+      return storage.readStoredThemeSettings(mergedInitial);
+    });
 
     const themePreferences = useMemo(() => getThemePreferences(themeSettings), [themeSettings]);
     const layoutPreferences = useMemo(() => getLayoutPreferences(themeSettings), [themeSettings]);
     const displayPreferences = useMemo(() => getDisplayPreferences(themeSettings), [themeSettings]);
 
     const resolvedThemeMode = useMemo(() => resolveThemeMode(themeSettings.themeMode, systemTheme), [themeSettings.themeMode, systemTheme]);
-
-    // 读路径缺省 classic（红线 1）：字段可选，DOM 同步与风格逻辑一律吃解析值
     const resolvedUiStyle = themeSettings.uiStyle ?? 'classic';
-
     const isDarkMode = resolvedThemeMode === 'dark';
+
+    const activeThemePack = useMemo(
+      () => (isThemePackMode && themePacks ? (findThemePack(themePacks, resolvedUiStyle) ?? themePacks[0]) : undefined),
+      [resolvedUiStyle],
+    );
+
+    const resolvedDensity: UiDensity | undefined = isThemePackMode
+      ? (themeSettings.density ?? (themeSettings.compactAlgorithm ? 'compact' : activeThemePack?.defaults.density ?? 'comfortable'))
+      : undefined;
+    const resolvedRadiusPreset = isThemePackMode ? (themeSettings.radiusPreset ?? activeThemePack?.defaults.radiusPreset) : undefined;
+    const resolvedSurfaceStyle = isThemePackMode ? (themeSettings.surfaceStyle ?? activeThemePack?.defaults.surfaceStyle) : undefined;
 
     const themeConfig = useMemo(
       (): ConfigProviderProps['theme'] =>
         createThemeConfig({
           colorPrimary: themeSettings.colorPrimary,
-          compact: themeSettings.compactAlgorithm,
+          compact: isThemePackMode ? resolvedDensity === 'compact' : themeSettings.compactAlgorithm,
           isDarkMode,
+          ...(isThemePackMode
+            ? {
+                themePack: activeThemePack,
+                density: resolvedDensity,
+                radiusPreset: resolvedRadiusPreset,
+                surfaceStyle: resolvedSurfaceStyle,
+              }
+            : {}),
         }),
-      [themeSettings.colorPrimary, themeSettings.compactAlgorithm, isDarkMode],
+      [
+        activeThemePack,
+        isDarkMode,
+        resolvedDensity,
+        resolvedRadiusPreset,
+        resolvedSurfaceStyle,
+        themeSettings.colorPrimary,
+        themeSettings.compactAlgorithm,
+      ],
     );
 
-    // 依赖 themeSettings：每次设置变化防抖 300ms 后落盘（旧版空依赖只在挂载时写一次）
     useEffect(() => {
       const timeoutId = window.setTimeout(() => {
         storage.persistThemeSettings(themeSettings);
       }, 300);
 
       return () => window.clearTimeout(timeoutId);
-    }, [storage, themeSettings]);
+    }, [themeSettings]);
 
     useEffect(() => {
-      applyDocumentTheme(displayPreferences, themeSettings.compactAlgorithm, resolvedThemeMode, resolvedUiStyle);
-    }, [displayPreferences, resolvedThemeMode, resolvedUiStyle, themeSettings.compactAlgorithm]);
+      applyDocumentTheme(
+        displayPreferences,
+        isThemePackMode ? resolvedDensity === 'compact' : themeSettings.compactAlgorithm,
+        resolvedThemeMode,
+        resolvedUiStyle,
+        isThemePackMode && themePacks
+          ? {
+              themePacks,
+              surfaceStyle: resolvedSurfaceStyle,
+              density: resolvedDensity,
+            }
+          : undefined,
+      );
+    }, [displayPreferences, resolvedDensity, resolvedSurfaceStyle, resolvedThemeMode, resolvedUiStyle, themeSettings.compactAlgorithm]);
 
-    // useCallback（空依赖）即稳定引用——setThemeSettings 本身稳定，无需 useRef 保稳（render 期访问 ref 会被 React Compiler 拒绝）
     const updateSettings = useCallback((settings: Partial<ThemeSettings>) => {
-      setThemeSettings((previous) => ({
-        ...previous,
-        ...settings,
-      }));
+      setThemeSettings((previous) => {
+        const next: ThemeSettings = { ...previous, ...settings };
+        if (settings.density !== undefined && settings.compactAlgorithm === undefined) {
+          next.compactAlgorithm = settings.density === 'compact';
+        } else if (settings.compactAlgorithm !== undefined && settings.density === undefined && isThemePackMode) {
+          next.density = settings.compactAlgorithm ? 'compact' : 'comfortable';
+        }
+        return next;
+      });
     }, []);
 
     const updateThemePreferences = useCallback((settings: Partial<ThemePreferenceSettings>) => {
-      setThemeSettings((previous) => ({
-        ...previous,
-        ...settings,
-      }));
+      setThemeSettings((previous) => {
+        const next: ThemeSettings = { ...previous, ...settings };
+        if (settings.density !== undefined && settings.compactAlgorithm === undefined) {
+          next.compactAlgorithm = settings.density === 'compact';
+        } else if (settings.compactAlgorithm !== undefined && settings.density === undefined && isThemePackMode) {
+          next.density = settings.compactAlgorithm ? 'compact' : 'comfortable';
+        }
+        return next;
+      });
     }, []);
 
     const updateLayoutPreferences = useCallback((settings: Partial<LayoutPreferenceSettings>) => {
@@ -197,21 +277,24 @@ export function createThemeProvider(options: ThemeProviderFactoryOptions) {
       }));
     }, []);
 
-    /**
-     * 应用视觉风格预设（机制化「一个动作两件事」，builder-check Q1 裁定 +
-     * 2026-10-12 修订）：
-     *
-     * - 非 classic：当前主色**非种子色**才 stash 快照（保用户自选色；宿主品牌色
-     *   恰等于种子色时不留快照，回切不丢色），随后**显式取键**写
-     *   uiStyle + colorPrimary + compactAlgorithm（seeds 缺哪个键就不动哪个，不整包
-     *   spread）；明暗轴（themeMode）不归风格预设管。
-     * - classic：pop 快照（读即清）——有则整组恢复，无则只写 uiStyle，不碰
-     *   colorPrimary/compactAlgorithm（红线 2：清存储后直接处于 airy 的回切
-     *   不误改宿主品牌色）。
-     * - 查无此 preset：无操作（展示与行为同源自 context 注入的 uiStylePresets）。
-     */
     const applyUiStyle = useCallback(
       (id: UiStyleId) => {
+        if (isThemePackMode && themePacks) {
+          const pack = findThemePack(themePacks, id);
+          if (!pack) {
+            return;
+          }
+          updateThemePreferences({
+            uiStyle: pack.id,
+            colorPrimary: pack.defaults.colorPrimary,
+            density: pack.defaults.density,
+            compactAlgorithm: pack.defaults.density === 'compact',
+            radiusPreset: pack.defaults.radiusPreset,
+            surfaceStyle: pack.defaults.surfaceStyle,
+          });
+          return;
+        }
+
         const preset = uiStylePresets.find((candidate) => candidate.id === id);
 
         if (!preset) {
@@ -219,7 +302,6 @@ export function createThemeProvider(options: ThemeProviderFactoryOptions) {
         }
 
         if (id === 'classic') {
-          // 快照方法可选（存量宿主手搓绑定不带）：缺省按无快照降级，只写 uiStyle
           const snapshot = storage.popUiStyleSnapshot?.() ?? null;
 
           if (snapshot) {
@@ -249,8 +331,61 @@ export function createThemeProvider(options: ThemeProviderFactoryOptions) {
           ...(seeds.compactAlgorithm === undefined ? {} : { compactAlgorithm: seeds.compactAlgorithm }),
         });
       },
-      [storage, themeSettings.colorPrimary, themeSettings.compactAlgorithm, uiStylePresets, updateThemePreferences],
+      [themeSettings.colorPrimary, themeSettings.compactAlgorithm, updateThemePreferences],
     );
+
+    const resetThemeOverrides = useCallback(() => {
+      if (activeThemePack) {
+        updateThemePreferences({
+          colorPrimary: activeThemePack.defaults.colorPrimary,
+          density: activeThemePack.defaults.density,
+          compactAlgorithm: activeThemePack.defaults.density === 'compact',
+          radiusPreset: activeThemePack.defaults.radiusPreset,
+          surfaceStyle: activeThemePack.defaults.surfaceStyle,
+        });
+        return;
+      }
+
+      updateThemePreferences({
+        colorPrimary: defaults.colorPrimary,
+        compactAlgorithm: defaults.compactAlgorithm,
+      });
+    }, [activeThemePack, updateThemePreferences]);
+
+    const applyThemeProfile = useCallback(
+      (profile: Partial<PortableThemeProfile>) => {
+        setThemeSettings((previous) => {
+          const targetPack = isThemePackMode && themePacks && profile.uiStyle ? findThemePack(themePacks, profile.uiStyle) : activeThemePack;
+          const nextDensity = profile.density ?? targetPack?.defaults.density ?? previous.density;
+          return {
+            ...previous,
+            ...(profile.uiStyle !== undefined ? { uiStyle: profile.uiStyle } : {}),
+            ...(profile.themeMode !== undefined ? { themeMode: profile.themeMode } : {}),
+            ...(profile.colorPrimary !== undefined
+              ? { colorPrimary: profile.colorPrimary }
+              : targetPack
+                ? { colorPrimary: targetPack.defaults.colorPrimary }
+                : {}),
+            ...(nextDensity !== undefined ? { density: nextDensity, compactAlgorithm: nextDensity === 'compact' } : {}),
+            ...(profile.radiusPreset !== undefined
+              ? { radiusPreset: profile.radiusPreset }
+              : targetPack
+                ? { radiusPreset: targetPack.defaults.radiusPreset }
+                : {}),
+            ...(profile.surfaceStyle !== undefined
+              ? { surfaceStyle: profile.surfaceStyle }
+              : targetPack
+                ? { surfaceStyle: targetPack.defaults.surfaceStyle }
+                : {}),
+            ...(profile.navTheme !== undefined ? { navTheme: profile.navTheme } : {}),
+            ...(profile.navLayout !== undefined ? { navLayout: profile.navLayout } : {}),
+          };
+        });
+      },
+      [activeThemePack],
+    );
+
+    const exportCurrentThemeProfile = useCallback(() => exportThemeProfile(themeSettings), [themeSettings]);
 
     const contextValue = useMemo<ThemeContextValue>(
       () => ({
@@ -261,7 +396,11 @@ export function createThemeProvider(options: ThemeProviderFactoryOptions) {
         updateDisplayPreferences,
         uiStyle: themePreferences.uiStyle ?? 'classic',
         uiStylePresets,
+        ...(isThemePackMode ? { themePacks, activeThemePack } : {}),
         applyUiStyle,
+        resetThemeOverrides,
+        applyThemeProfile,
+        exportCurrentThemeProfile,
         themeConfig,
         isDarkMode,
         systemTheme,
@@ -269,7 +408,23 @@ export function createThemeProvider(options: ThemeProviderFactoryOptions) {
         layoutPreferences,
         displayPreferences,
       }),
-      [applyUiStyle, displayPreferences, isDarkMode, layoutPreferences, systemTheme, themeConfig, themePreferences, uiStylePresets, updateDisplayPreferences, updateLayoutPreferences, updateSettings, updateThemePreferences],
+      [
+        activeThemePack,
+        applyThemeProfile,
+        applyUiStyle,
+        displayPreferences,
+        exportCurrentThemeProfile,
+        isDarkMode,
+        layoutPreferences,
+        resetThemeOverrides,
+        systemTheme,
+        themeConfig,
+        themePreferences,
+        updateDisplayPreferences,
+        updateLayoutPreferences,
+        updateSettings,
+        updateThemePreferences,
+      ],
     );
 
     return <ThemeContext.Provider value={contextValue}>{children}</ThemeContext.Provider>;
