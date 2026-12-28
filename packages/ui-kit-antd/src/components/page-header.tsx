@@ -30,9 +30,9 @@ export function PageHeader({ title, subtitle, breadcrumb, extra, footer, content
     );
   }
   return (
-    <div className="mb-4">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="min-w-0">
+    <div className="mb-4 w-full">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0 flex-1">
           {breadcrumb && <Breadcrumb items={breadcrumb} className="mb-2" />}
           <Space orientation="vertical" size={2} className="w-full">
             <Space size={12} align="baseline" wrap>

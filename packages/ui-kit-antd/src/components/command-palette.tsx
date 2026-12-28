@@ -297,7 +297,7 @@ export function CommandTrigger({ onClick, placeholder = '搜索菜单或命令�
       type='button'
       onClick={onClick}
       aria-label='搜索菜单或快捷命令'
-      className='hidden h-8 cursor-pointer items-center gap-2.5 border px-2.5 text-xs transition-colors md:inline-flex'
+      className='inline-flex h-8 cursor-pointer items-center gap-2.5 border px-2.5 text-xs transition-colors'
       style={{
         borderRadius: token.borderRadius,
         borderColor: token.colorBorderSecondary,
