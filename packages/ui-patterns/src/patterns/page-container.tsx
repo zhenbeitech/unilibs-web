@@ -91,6 +91,7 @@ export interface AppPageContainerProps {
   tabList?: Array<{ key: string; tab: ReactNode; disabled?: boolean }>;
   tabActiveKey?: string;
   onTabChange?: (activeKey: string) => void;
+  onBack?: () => void;
   loading?: boolean;
   ghost?: boolean;
   style?: CSSProperties;
@@ -109,6 +110,7 @@ export function PageContainer({
   tabList,
   tabActiveKey,
   onTabChange,
+  onBack,
   loading = false,
   style,
   contentStyle,
@@ -132,6 +134,7 @@ export function PageContainer({
           title={typeof resolvedTitle === 'string' ? resolvedTitle : ''}
           subtitle={typeof resolvedSubTitle === 'string' ? resolvedSubTitle : undefined}
           extra={resolvedExtra}
+          onBack={onBack}
           content={
             <>
               {resolvedTitle && typeof resolvedTitle !== 'string' ? <div className='mb-1 text-lg font-semibold'>{resolvedTitle}</div> : null}
