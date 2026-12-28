@@ -23,6 +23,8 @@ export interface NavMenuNode {
   label: string;
   /** 渲染结果直收（宿主经自家 IconResolver 产出），库不认图标键名 */
   icon?: ReactNode;
+  /** 可选前端轻量业务域分组名（展开侧栏时渲染为小标题，折叠态自动隐藏） */
+  section?: string;
   children?: Array<NavMenuNode>;
 }
 

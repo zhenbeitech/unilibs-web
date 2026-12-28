@@ -9,6 +9,7 @@
       "default": "./src/index.ts"
     },
     "./themes/airy.css": "./src/themes/airy.css",
+    "./themes/theme-packs.css": "./src/themes/theme-packs.css",
     "./tokens.css": "./src/tokens.css",
     "./ui.css": "./dist/ui.css"
   },

@@ -31,22 +31,26 @@ export function PageHeader({ title, subtitle, breadcrumb, extra, footer, content
   }
   return (
     <div className="mb-4">
-      <div className="mb-4 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
           {breadcrumb && <Breadcrumb items={breadcrumb} className="mb-2" />}
-          <Space orientation="vertical" size={4} className="w-full">
+          <Space orientation="vertical" size={2} className="w-full">
             <Space size={12} align="baseline" wrap>
-              <Typography.Title level={4} className="!mb-0">
+              <Typography.Title level={4} className="!mb-0 !text-[20px] !font-semibold !leading-7 tracking-[-0.01em]">
                 {title}
               </Typography.Title>
-              {subtitle ? <Typography.Text type="secondary">{subtitle}</Typography.Text> : null}
+              {subtitle ? (
+                <Typography.Text type="secondary" className="text-[13px]">
+                  {subtitle}
+                </Typography.Text>
+              ) : null}
             </Space>
-            {content ? <div>{content}</div> : null}
+            {content ? <div className="mt-1">{content}</div> : null}
           </Space>
         </div>
-        {extra ? <div>{extra}</div> : null}
+        {extra ? <div className="shrink-0">{extra}</div> : null}
       </div>
-      {footer ? <div>{footer}</div> : null}
+      {footer ? <div className="mt-3">{footer}</div> : null}
     </div>
   );
 }

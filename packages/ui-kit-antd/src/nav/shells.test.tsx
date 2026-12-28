@@ -14,6 +14,7 @@ import { MixedNavShell } from './mixed-nav-shell';
 import { RailNavShell } from './rail-nav-shell';
 import { TopNavShell } from './top-nav-shell';
 import { WorkspaceNavShell } from './workspace-nav-shell';
+import { NAV_HEADER_HEIGHT, NAV_SIDEBAR_HEADER_HEIGHT } from './shell-shared';
 import type { NavMenuNode } from './contracts';
 
 const TREE: Array<NavMenuNode> = [
@@ -294,5 +295,17 @@ describe('WorkspaceNavShell（可隐藏工作区+命令面板）', () => {
 
     fireEvent.click(screen.getByLabelText('打开命令面板'));
     expect(await screen.findByLabelText('搜索菜单')).toBeTruthy();
+  });
+});
+
+describe('壳层视觉基线（header/sidebar 56px 对齐与去重影）', () => {
+  it('品牌区高度与顶栏高度精确齐平（56px），顶栏不带旧重阴影', () => {
+    expect(NAV_SIDEBAR_HEADER_HEIGHT).toBe(NAV_HEADER_HEIGHT);
+    expect(NAV_HEADER_HEIGHT).toBe(56);
+
+    const { container } = render(<ClassicNavShell {...createProps()} />);
+    const header = container.querySelector('.unilibs-nav-header') as HTMLElement | null;
+    expect(header).toBeTruthy();
+    expect(header?.style.boxShadow).toBe('');
   });
 });

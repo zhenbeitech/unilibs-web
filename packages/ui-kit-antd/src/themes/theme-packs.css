@@ -1,0 +1,127 @@
+/**
+ * @unilibs/ui-kit-antd 主题包与表面材质作用域层（v0.8.0）
+ *
+ * @description
+ * 仅承载 AntD ConfigProvider.theme Token 无法直接表达的非颜色/形制规则：
+ * - 表面材质（bordered / elevated / minimal）：卡片边框与分层阴影策略
+ * - 粘性顶栏毛玻璃效果（.unilibs-nav-header--fixed）
+ * - 明快风格（airy）胶囊标签与分组小字
+ * - 表格与指标卡等宽数字（tabular-nums）与柔和过渡
+ *
+ * 颜色、圆角、控件高度、密度等核心视觉已由 @unilibs/runtime-kit 的
+ * createUnilibsThemeConfig 经 ConfigProvider.theme 正向生成，此处不反向覆盖 --ant-* 颜色。
+ */
+
+/* ============================================================================
+ * 通用现代排版与微交互基线（仅在启用 ThemePack 的宿主生效）
+ * ========================================================================== */
+
+html[data-surface-style] .ant-table-wrapper,
+html[data-surface-style] .ant-statistic-content {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 粘性顶栏轻量毛玻璃（不支持 color-mix 自动回退 NavHeaderBar 内联 colorBgContainer） */
+.unilibs-nav-header--fixed {
+  backdrop-filter: saturate(180%) blur(10px);
+  -webkit-backdrop-filter: saturate(180%) blur(10px);
+}
+
+@supports (background: color-mix(in srgb, white 86%, transparent)) {
+  .unilibs-nav-header--fixed {
+    background: color-mix(in srgb, var(--ant-color-bg-container, #ffffff) 86%, transparent) !important;
+  }
+}
+
+/* 侧栏分组标题：现代 11px 轻量化字标 */
+html[data-surface-style] .ant-menu-item-group-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding-block: 10px 4px;
+  padding-inline: 16px;
+  color: var(--ant-color-text-tertiary);
+}
+
+html[data-surface-style] .ant-menu-item-group:first-child > .ant-menu-item-group-title {
+  padding-top: 4px;
+}
+
+/* 表格表头：干净轻盈，去掉列间竖线噪音 */
+html[data-surface-style] .ant-table-wrapper .ant-table-thead > tr > th {
+  font-weight: 500;
+  font-size: 12px;
+}
+
+html[data-surface-style] .ant-table-wrapper .ant-table-thead > tr > th::before {
+  display: none !important;
+}
+
+/* ============================================================================
+ * 表面材质 1：bordered（细描边 · Linear / Stripe 极简克制风）
+ * ========================================================================== */
+
+html[data-surface-style='bordered'] .ant-card {
+  border-color: var(--ant-color-border-secondary);
+  box-shadow: none;
+}
+
+html[data-surface-style='bordered'] .ant-card-hoverable:hover {
+  border-color: var(--ant-color-border);
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.08);
+}
+
+html[data-surface-style='bordered'][data-theme='dark'] .ant-card-hoverable:hover {
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.45);
+}
+
+/* ============================================================================
+ * 表面材质 2：elevated（柔和浮层 · 无描边轻浮卡片）
+ * ========================================================================== */
+
+html[data-surface-style='elevated'] .ant-card {
+  border-color: transparent;
+  box-shadow:
+    0 1px 2px rgba(16, 24, 40, 0.04),
+    0 2px 10px -2px rgba(16, 24, 40, 0.06);
+}
+
+html[data-surface-style='elevated'] .ant-card-hoverable:hover {
+  box-shadow:
+    0 2px 4px rgba(16, 24, 40, 0.06),
+    0 8px 24px -6px rgba(16, 24, 40, 0.1);
+}
+
+html[data-surface-style='elevated'][data-theme='dark'] .ant-card {
+  border-color: var(--ant-color-border-secondary);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.35),
+    0 6px 20px -6px rgba(0, 0, 0, 0.45);
+}
+
+/* ============================================================================
+ * 表面材质 3：minimal（极简轻感 · 温润低对比边界）
+ * ========================================================================== */
+
+html[data-surface-style='minimal'] .ant-card {
+  border-color: transparent;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+html[data-surface-style='minimal'][data-theme='dark'] .ant-card {
+  border-color: var(--ant-color-border-secondary);
+  box-shadow: none;
+}
+
+/* ============================================================================
+ * 主题包专属形制微调：airy（胶囊标签与宽呼吸感抽屉头）
+ * ========================================================================== */
+
+html[data-ui-style='airy'] .ant-tag {
+  border-radius: 999px;
+  padding-inline: 10px;
+}
+
+html[data-ui-style='airy'] .ant-drawer-header {
+  padding-block: 20px;
+}
