@@ -35,6 +35,34 @@ describe('PageContainer', () => {
     expect(screen.getByText('系统管理仪表盘')).toBeTruthy();
     expect(container.querySelector('.ant-pro-page-container')).toBeNull();
   });
+
+  it('renders tabList-only, onBack-only, and ReactNode title without empty heading', () => {
+    const onBack = () => {};
+    const { container, rerender } = render(
+      <PageContainer tabList={[{ key: 'a', tab: '标签 A' }, { key: 'b', tab: '标签 B' }]} tabActiveKey='a'>
+        <div>内容</div>
+      </PageContainer>,
+    );
+    expect(screen.getByText('标签 A')).toBeTruthy();
+    expect(screen.getByText('标签 B')).toBeTruthy();
+
+    rerender(
+      <PageContainer onBack={onBack}>
+        <div>返回内容</div>
+      </PageContainer>,
+    );
+    expect(container.querySelector('button')).toBeTruthy();
+
+    rerender(
+      <PageContainer title={<span data-testid='custom-title'>自定义节点标题</span>}>
+        <div>节点内容</div>
+      </PageContainer>,
+    );
+    expect(screen.getByTestId('custom-title')).toBeTruthy();
+    const h4s = container.querySelectorAll('h4');
+    expect(h4s.length).toBe(1);
+    expect(h4s[0]?.textContent).toContain('自定义节点标题');
+  });
 });
 
 describe('ContentSurface', () => {

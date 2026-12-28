@@ -124,7 +124,7 @@ export function createUnilibsAlgorithms(
   const radiusPreset = resolveRadiusPreset(input);
   const radius = RADIUS_SCALE[radiusPreset];
   const scale = DENSITY_SCALE[density];
-  const isCompact = density === 'compact' || input.compact;
+  const isCompact = input.density !== undefined ? input.density === 'compact' : density === 'compact' || Boolean(input.compact);
 
   const geometryAlgorithm: MappingAlgorithm = (seedToken, inheritedMapToken) => {
     const token = inheritedMapToken ?? antdTheme.defaultAlgorithm(seedToken);

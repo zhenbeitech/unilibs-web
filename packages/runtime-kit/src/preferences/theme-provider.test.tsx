@@ -298,4 +298,82 @@ describe('createThemeProvider · ThemePack 模式（opt-in）与 legacy 隔离',
     expect(current().themePreferences.colorPrimary).toBe('#e11d48');
     expect(current().exportCurrentThemeProfile().uiStyle).toBe('airy');
   });
+
+  it('applyThemeProfile 省略 uiStyle 时保留用户既有微调字段，不回落覆盖为 activeThemePack.defaults', () => {
+    const current = createThemePackHarness();
+    act(() => current().updateThemePreferences({ colorPrimary: '#7c3aed', radiusPreset: 'round', density: 'compact', surfaceStyle: 'elevated' }));
+
+    // 仅导入 themeMode，不携带 uiStyle：既有微调必须完整保留
+    act(() => current().applyThemeProfile({ themeMode: 'dark' }));
+    expect(current().isDarkMode).toBe(true);
+    expect(current().themePreferences.colorPrimary).toBe('#7c3aed');
+    expect(current().themePreferences.radiusPreset).toBe('round');
+    expect(current().themePreferences.density).toBe('compact');
+    expect(current().themePreferences.surfaceStyle).toBe('elevated');
+  });
+
+  it('externalThemeProfile 作为默认层注入：本地已有用户偏好时用户偏好赢；异步到达且无本地偏好时自动生效', () => {
+    const keyWithStored = `test-ext-stored-${Math.random().toString(36).slice(2)}`;
+    const defaults: ThemeSettings = {
+      ...createDefaultSettings('#4f46e5'),
+      uiStyle: 'linear',
+      compactAlgorithm: false,
+      density: 'comfortable',
+      radiusPreset: 'medium',
+      surfaceStyle: 'bordered',
+    };
+    window.localStorage.setItem(
+      keyWithStored,
+      JSON.stringify({ ...defaults, uiStyle: 'studio', colorPrimary: '#7c3aed' }),
+    );
+    const { ThemeProvider: StoredProvider, useThemeContext: useStored } = createThemeProvider({
+      createThemeConfig: createUnilibsThemeConfig,
+      defaults,
+      storage: createThemeSettingsStorage({ storageKey: keyWithStored, defaults, migrateOnUpgrade: true }),
+      themePacks: BUILTIN_THEME_PACKS,
+    });
+    let storedCtx: ThemeContextValue | undefined;
+    function StoredProbe() {
+      storedCtx = useStored();
+      return null;
+    }
+    render(
+      <StoredProvider externalThemeProfile={{ uiStyle: 'airy', colorPrimary: '#e11d48' }}>
+        <StoredProbe />
+      </StoredProvider>,
+    );
+    // 已持久化的用户偏好优先于 externalThemeProfile
+    expect(storedCtx!.uiStyle).toBe('studio');
+    expect(storedCtx!.themePreferences.colorPrimary).toBe('#7c3aed');
+    window.localStorage.removeItem(keyWithStored);
+
+    // 异步 post-mount 注入：本地尚无用户存储时，externalThemeProfile 更新应生效
+    const keyAsync = `test-ext-async-${Math.random().toString(36).slice(2)}`;
+    const { ThemeProvider: AsyncProvider, useThemeContext: useAsync } = createThemeProvider({
+      createThemeConfig: createUnilibsThemeConfig,
+      defaults,
+      storage: createThemeSettingsStorage({ storageKey: keyAsync, defaults, migrateOnUpgrade: true }),
+      themePacks: BUILTIN_THEME_PACKS,
+    });
+    let asyncCtx: ThemeContextValue | undefined;
+    function AsyncProbe() {
+      asyncCtx = useAsync();
+      return null;
+    }
+    const { rerender } = render(
+      <AsyncProvider>
+        <AsyncProbe />
+      </AsyncProvider>,
+    );
+    expect(asyncCtx!.uiStyle).toBe('linear');
+
+    rerender(
+      <AsyncProvider externalThemeProfile={{ uiStyle: 'studio', colorPrimary: '#0d9488' }}>
+        <AsyncProbe />
+      </AsyncProvider>,
+    );
+    expect(asyncCtx!.uiStyle).toBe('studio');
+    expect(asyncCtx!.themePreferences.colorPrimary).toBe('#0d9488');
+    window.localStorage.removeItem(keyAsync);
+  });
 });

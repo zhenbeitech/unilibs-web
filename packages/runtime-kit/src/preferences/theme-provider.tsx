@@ -7,7 +7,7 @@
  *   一键恢复当前主题默认（resetThemeOverrides）、可移植配置导入/导出与外部默认主题注入。
  */
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { applyDocumentTheme } from './dom-sync';
 import { exportThemeProfile } from './profile-serialization';
 import { UI_STYLE_PRESETS } from './schema';
@@ -141,6 +141,22 @@ function themePacksToPresets(packs: ReadonlyArray<ThemePack>): ReadonlyArray<UiS
   }));
 }
 
+function profileToPartialSettings(profile?: Partial<PortableThemeProfile>): Partial<ThemeSettings> | undefined {
+  if (!profile) {
+    return undefined;
+  }
+  return {
+    ...(profile.uiStyle !== undefined ? { uiStyle: profile.uiStyle } : {}),
+    ...(profile.themeMode !== undefined ? { themeMode: profile.themeMode } : {}),
+    ...(profile.colorPrimary !== undefined ? { colorPrimary: profile.colorPrimary } : {}),
+    ...(profile.density !== undefined ? { density: profile.density, compactAlgorithm: profile.density === 'compact' } : {}),
+    ...(profile.radiusPreset !== undefined ? { radiusPreset: profile.radiusPreset } : {}),
+    ...(profile.surfaceStyle !== undefined ? { surfaceStyle: profile.surfaceStyle } : {}),
+    ...(profile.navTheme !== undefined ? { navTheme: profile.navTheme } : {}),
+    ...(profile.navLayout !== undefined ? { navLayout: profile.navLayout } : {}),
+  };
+}
+
 export function createThemeProvider(options: ThemeProviderFactoryOptions) {
   const { createThemeConfig, defaults, storage, themePacks } = options;
   const isThemePackMode = Boolean(themePacks && themePacks.length > 0);
@@ -150,25 +166,50 @@ export function createThemeProvider(options: ThemeProviderFactoryOptions) {
 
   function ThemeProvider({ children, defaultSettings: initialSettings, externalThemeProfile }: ThemeProviderProps) {
     const systemTheme = useSyncExternalStore(subscribeSystemTheme, getSystemThemeSnapshot, () => 'light' as const);
-    const [themeSettings, setThemeSettings] = useState<ThemeSettings>(() => {
-      const mergedInitial: Partial<ThemeSettings> | undefined =
-        externalThemeProfile || initialSettings
-          ? {
-              ...(externalThemeProfile?.uiStyle ? { uiStyle: externalThemeProfile.uiStyle } : {}),
-              ...(externalThemeProfile?.themeMode ? { themeMode: externalThemeProfile.themeMode } : {}),
-              ...(externalThemeProfile?.colorPrimary ? { colorPrimary: externalThemeProfile.colorPrimary } : {}),
-              ...(externalThemeProfile?.density
-                ? { density: externalThemeProfile.density, compactAlgorithm: externalThemeProfile.density === 'compact' }
-                : {}),
-              ...(externalThemeProfile?.radiusPreset ? { radiusPreset: externalThemeProfile.radiusPreset } : {}),
-              ...(externalThemeProfile?.surfaceStyle ? { surfaceStyle: externalThemeProfile.surfaceStyle } : {}),
-              ...(externalThemeProfile?.navTheme ? { navTheme: externalThemeProfile.navTheme } : {}),
-              ...(externalThemeProfile?.navLayout ? { navLayout: externalThemeProfile.navLayout } : {}),
-              ...initialSettings,
-            }
-          : undefined;
-      return storage.readStoredThemeSettings(mergedInitial);
-    });
+    const hasStoredOnMountRef = useRef<boolean | null>(null);
+    if (hasStoredOnMountRef.current === null) {
+      hasStoredOnMountRef.current = storage.hasStoredThemeSettings?.() ?? false;
+    }
+    const userCustomizedRef = useRef(false);
+
+    const [themeSettings, setThemeSettingsState] = useState<ThemeSettings>(() =>
+      storage.readStoredThemeSettings(initialSettings, profileToPartialSettings(externalThemeProfile)),
+    );
+
+    const setThemeSettings: React.Dispatch<React.SetStateAction<ThemeSettings>> = useCallback((next) => {
+      userCustomizedRef.current = true;
+      setThemeSettingsState(next);
+    }, []);
+
+    // 外部/租户默认配置异步到达时，若用户既无历史持久化偏好也未在本次会话主动微调，则作为默认层注入
+    useEffect(() => {
+      if (!externalThemeProfile || hasStoredOnMountRef.current || userCustomizedRef.current) {
+        return;
+      }
+      const externalPartial = profileToPartialSettings(externalThemeProfile);
+      if (!externalPartial) {
+        return;
+      }
+      setThemeSettingsState((previous) => {
+        const targetPack =
+          isThemePackMode && themePacks && externalThemeProfile.uiStyle
+            ? findThemePack(themePacks, externalThemeProfile.uiStyle)
+            : undefined;
+        return {
+          ...previous,
+          ...(targetPack
+            ? {
+                colorPrimary: targetPack.defaults.colorPrimary,
+                density: targetPack.defaults.density,
+                compactAlgorithm: targetPack.defaults.density === 'compact',
+                radiusPreset: targetPack.defaults.radiusPreset,
+                surfaceStyle: targetPack.defaults.surfaceStyle,
+              }
+            : {}),
+          ...externalPartial,
+        };
+      });
+    }, [externalThemeProfile]);
 
     const themePreferences = useMemo(() => getThemePreferences(themeSettings), [themeSettings]);
     const layoutPreferences = useMemo(() => getLayoutPreferences(themeSettings), [themeSettings]);
@@ -355,8 +396,11 @@ export function createThemeProvider(options: ThemeProviderFactoryOptions) {
     const applyThemeProfile = useCallback(
       (profile: Partial<PortableThemeProfile>) => {
         setThemeSettings((previous) => {
-          const targetPack = isThemePackMode && themePacks && profile.uiStyle ? findThemePack(themePacks, profile.uiStyle) : activeThemePack;
-          const nextDensity = profile.density ?? targetPack?.defaults.density ?? previous.density;
+          // 仅当 profile 显式切换 uiStyle 且命中 ThemePack 时，以目标 pack.defaults 补齐未指明的字段；
+          // 若省略 uiStyle，则保持用户既有微调值，只覆盖 profile 中显式出现的字段。
+          const targetPack =
+            isThemePackMode && themePacks && profile.uiStyle !== undefined ? findThemePack(themePacks, profile.uiStyle) : undefined;
+          const nextDensity = profile.density ?? targetPack?.defaults.density;
           return {
             ...previous,
             ...(profile.uiStyle !== undefined ? { uiStyle: profile.uiStyle } : {}),
@@ -382,7 +426,7 @@ export function createThemeProvider(options: ThemeProviderFactoryOptions) {
           };
         });
       },
-      [activeThemePack],
+      [setThemeSettings],
     );
 
     const exportCurrentThemeProfile = useCallback(() => exportThemeProfile(themeSettings), [themeSettings]);

@@ -127,21 +127,17 @@ export function PageContainer({
     disabled: item.disabled,
   }));
 
+  const hasHeader = Boolean(resolvedTitle || resolvedSubTitle || resolvedExtra || content || (tabItems && tabItems.length > 0) || onBack);
+
   const body = (
     <div className={`flex h-full flex-col ${className ?? ''}`.trim()} style={style}>
-      {resolvedTitle || resolvedExtra || content ? (
+      {hasHeader ? (
         <PageHeader
-          title={typeof resolvedTitle === 'string' ? resolvedTitle : ''}
-          subtitle={typeof resolvedSubTitle === 'string' ? resolvedSubTitle : undefined}
+          title={resolvedTitle}
+          subtitle={resolvedSubTitle}
           extra={resolvedExtra}
           onBack={onBack}
-          content={
-            <>
-              {resolvedTitle && typeof resolvedTitle !== 'string' ? <div className='mb-1 text-lg font-semibold'>{resolvedTitle}</div> : null}
-              {resolvedSubTitle && typeof resolvedSubTitle !== 'string' ? <div className='mb-1'>{resolvedSubTitle}</div> : null}
-              {content}
-            </>
-          }
+          content={content}
           footer={
             tabItems && tabItems.length > 0 ? (
               <Tabs activeKey={tabActiveKey} items={tabItems} onChange={onTabChange} className='-mb-3' />

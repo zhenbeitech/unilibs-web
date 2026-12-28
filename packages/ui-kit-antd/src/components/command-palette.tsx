@@ -6,7 +6,7 @@
  */
 
 import { EnterOutlined, SearchOutlined } from '@ant-design/icons';
-import { Input, Modal, Typography, theme as antdTheme } from 'antd';
+import { Grid, Input, Modal, Typography, theme as antdTheme } from 'antd';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { InputRef } from 'antd';
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
@@ -290,7 +290,29 @@ export interface CommandTriggerProps {
 
 export function CommandTrigger({ onClick, placeholder = '搜索菜单或命令…' }: CommandTriggerProps) {
   const { token } = antdTheme.useToken();
+  const screens = Grid.useBreakpoint();
+  const isCompactMobile = screens.md === false;
   const isMac = typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent);
+
+  if (isCompactMobile) {
+    return (
+      <button
+        type='button'
+        onClick={onClick}
+        aria-label='搜索菜单或快捷命令'
+        title='搜索菜单或命令'
+        className='inline-flex h-8 w-8 cursor-pointer items-center justify-center border transition-colors'
+        style={{
+          borderRadius: token.borderRadius,
+          borderColor: token.colorBorderSecondary,
+          background: token.colorFillQuaternary,
+          color: token.colorTextSecondary,
+        }}
+      >
+        <SearchOutlined style={{ fontSize: 14, color: token.colorTextSecondary }} />
+      </button>
+    );
+  }
 
   return (
     <button

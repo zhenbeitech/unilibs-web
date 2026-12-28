@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { Grid } from 'antd';
+import { App, Grid } from 'antd';
 import { TableActions, TablePage } from './table-page';
 import type { TableColumnsType } from 'antd';
 
@@ -200,5 +200,39 @@ describe('TablePage', () => {
     fireEvent.click(screen.getByText('删除'));
     expect(onDelete).not.toHaveBeenCalled();
     expect(screen.getByText('确认删除？')).toBeTruthy();
+  });
+
+  it('(j) TableActions 溢出菜单内带 confirm 的条目经 modal.confirm 确认后才执行 onClick', async () => {
+    const onReset = vi.fn();
+    const record = { id: '2', name: 'B' };
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <App>
+          <TableActions<Row>
+            record={record}
+            maxCount={1}
+            actions={[
+              { key: 'edit', label: '编辑', onClick: vi.fn() },
+              {
+                key: 'reset',
+                label: '重置密码',
+                danger: true,
+                confirm: { title: '确认重置密码？', content: '重置后不可恢复', okText: '确认重置', cancelText: '取消' },
+                onClick: onReset,
+              },
+            ]}
+          />
+        </App>
+      </QueryClientProvider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: '更多操作' }));
+    fireEvent.click(await screen.findByText('重置密码'));
+    expect(onReset).not.toHaveBeenCalled();
+    expect(await screen.findByText('重置后不可恢复')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /确\s*认\s*重\s*置/ }));
+    expect(onReset).toHaveBeenCalledTimes(1);
+    expect(onReset).toHaveBeenCalledWith(record);
   });
 });

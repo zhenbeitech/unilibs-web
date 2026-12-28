@@ -9,6 +9,7 @@ import type { NavLayoutMode } from '@unilibs/utils';
 import type { NavTheme, PortableThemeProfile, ThemeMode, ThemeSettings, UiDensity, UiRadiusPreset, UiSurfaceStyle } from './schema';
 
 const HEX_COLOR_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
+const PACK_ID_RE = /^[a-z0-9][a-z0-9_-]{0,63}$/i;
 const VALID_THEME_MODES: ReadonlySet<string> = new Set<ThemeMode>(['light', 'dark', 'system']);
 const VALID_DENSITIES: ReadonlySet<string> = new Set<UiDensity>(['compact', 'comfortable', 'spacious']);
 const VALID_RADII: ReadonlySet<string> = new Set<UiRadiusPreset>(['sharp', 'medium', 'round']);
@@ -62,13 +63,17 @@ export function parseThemeProfile(raw: string | unknown, options: ParseThemeProf
   let hasAnyValidField = false;
 
   if (record.uiStyle !== undefined) {
-    if (typeof record.uiStyle !== 'string' || !record.uiStyle.trim()) {
+    if (typeof record.uiStyle !== 'string') {
       return null;
     }
-    if (options.allowedPackIds && !options.allowedPackIds.includes(record.uiStyle)) {
+    const normalizedStyle = record.uiStyle.trim();
+    if (!normalizedStyle || !PACK_ID_RE.test(normalizedStyle)) {
       return null;
     }
-    profile.uiStyle = record.uiStyle;
+    if (options.allowedPackIds && !options.allowedPackIds.includes(normalizedStyle)) {
+      return null;
+    }
+    profile.uiStyle = normalizedStyle;
     hasAnyValidField = true;
   }
 

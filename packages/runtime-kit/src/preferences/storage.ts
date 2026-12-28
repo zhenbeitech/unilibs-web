@@ -35,8 +35,10 @@ export interface UiStyleSnapshot {
 }
 
 export interface ThemeSettingsStorage {
-  readStoredThemeSettings: (initialSettings?: Partial<ThemeSettings>) => ThemeSettings;
+  readStoredThemeSettings: (initialSettings?: Partial<ThemeSettings>, baseOverrides?: Partial<ThemeSettings>) => ThemeSettings;
   persistThemeSettings: (themeSettings: ThemeSettings) => void;
+  /** 可选：判断当前浏览器存储中是否已存在有效用户持久化记录（供 externalThemeProfile 判定用户优先权） */
+  hasStoredThemeSettings?: () => boolean;
   /**
    * 应用非 classic 预设前暂存主题偏好快照；已有快照不覆盖（防嵌套切换丢底）。
    * **可选**（2026-10-12 加法式）：kit createThemeSettingsStorage 产物恒带；
@@ -98,38 +100,63 @@ export function createThemeSettingsStorage(options: { storageKey: string; defaul
   return {
     stashUiStyleSnapshot,
     popUiStyleSnapshot,
-    readStoredThemeSettings(initialSettings?: Partial<ThemeSettings>): ThemeSettings {
+    hasStoredThemeSettings(): boolean {
       if (typeof window === 'undefined') {
-        return { ...defaults, ...initialSettings };
+        return false;
+      }
+      try {
+        const stored = window.localStorage.getItem(storageKey);
+        if (!stored) return false;
+        const parsed = JSON.parse(stored) as { settingsVersion?: unknown };
+        if (migrateOnUpgrade) {
+          const storedVersion = typeof parsed?.settingsVersion === 'number' ? parsed.settingsVersion : 0;
+          if (storedVersion < THEME_SETTINGS_STORAGE_VERSION) {
+            return false;
+          }
+        }
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    readStoredThemeSettings(initialSettings?: Partial<ThemeSettings>, baseOverrides?: Partial<ThemeSettings>): ThemeSettings {
+      const filteredBaseOverrides = baseOverrides
+        ? (Object.fromEntries(
+            Object.entries(baseOverrides).filter(([_, value]) => value !== undefined),
+          ) as Partial<ThemeSettings>)
+        : {};
+      const filteredInitialSettings = initialSettings
+        ? (Object.fromEntries(
+            Object.entries(initialSettings).filter(([_, value]) => value !== undefined),
+          ) as Partial<ThemeSettings>)
+        : {};
+
+      if (typeof window === 'undefined') {
+        return { ...defaults, ...filteredBaseOverrides, ...filteredInitialSettings };
       }
 
       try {
         const stored = window.localStorage.getItem(storageKey);
 
         if (!stored) {
-          return { ...defaults, ...initialSettings };
+          return { ...defaults, ...filteredBaseOverrides, ...filteredInitialSettings };
         }
 
         const parsedSettings = JSON.parse(stored);
-
-        // 过滤掉 initialSettings 中的 undefined 值，避免覆盖有效值
-        const filteredInitialSettings = initialSettings
-          ? (Object.fromEntries(
-              Object.entries(initialSettings).filter(([_, value]) => value !== undefined),
-            ) as Partial<ThemeSettings>)
-          : {};
 
         // 宿主显式启用 migrateOnUpgrade 时，旧版本存储直接按新默认重建（适用于无存量兼容包袱的新项目）
         const storedVersion = typeof parsedSettings.settingsVersion === 'number' ? parsedSettings.settingsVersion : 0;
         if (migrateOnUpgrade && storedVersion < THEME_SETTINGS_STORAGE_VERSION) {
           return {
             ...defaults,
+            ...filteredBaseOverrides,
             ...filteredInitialSettings,
           };
         }
 
         const merged: ThemeSettings = {
           ...defaults,
+          ...filteredBaseOverrides,
           ...parsedSettings,
           ...filteredInitialSettings,
         };
