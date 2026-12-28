@@ -76,10 +76,10 @@ const DENSITY_SCALE: Record<
     controlHeightSM: 26,
     controlHeight: 34,
     controlHeightLG: 40,
-    menuItemHeight: 38,
-    tablePadY: 11,
-    tablePadX: 14,
-    tablePadYMD: 9,
+    menuItemHeight: 34,
+    tablePadY: 12,
+    tablePadX: 16,
+    tablePadYMD: 10,
     tablePadYSM: 7,
     cardBodyPad: 20,
     cardBodyPadSM: 16,
@@ -167,8 +167,18 @@ export function createUnilibsAlgorithms(
   ];
 }
 
+function isNearBlackHex(hex: string): boolean {
+  const clean = hex.trim().replace('#', '');
+  if (clean.length !== 6) return false;
+  const r = Number.parseInt(clean.slice(0, 2), 16);
+  const g = Number.parseInt(clean.slice(2, 4), 16);
+  const b = Number.parseInt(clean.slice(4, 6), 16);
+  if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) return false;
+  return r * 0.299 + g * 0.587 + b * 0.114 < 48;
+}
+
 export function createUnilibsThemeConfig(input: ThemeConfigInput): ThemeConfig {
-  const { colorPrimary, isDarkMode, themePack } = input;
+  const { isDarkMode, themePack } = input;
   const density = resolveDensity(input);
   const radiusPreset = resolveRadiusPreset(input);
   const radius = RADIUS_SCALE[radiusPreset];
@@ -176,9 +186,14 @@ export function createUnilibsThemeConfig(input: ThemeConfigInput): ThemeConfig {
   const surface = isDarkMode ? themePack?.dark : themePack?.light;
   const defaults = themePack?.defaults;
 
+  // 极简黑白主题（如 #18181b）在暗色模式下自动反转为亮白主色 + 深黑前景字（Linear / Vercel 规范）
+  const invertedMonoDark = isDarkMode && isNearBlackHex(input.colorPrimary);
+  const effectivePrimary = invertedMonoDark ? '#fafafa' : input.colorPrimary;
+
   const token: NonNullable<ThemeConfig['token']> = {
-    colorPrimary,
-    colorInfo: colorPrimary,
+    colorPrimary: effectivePrimary,
+    colorInfo: effectivePrimary,
+    ...(invertedMonoDark ? { colorTextLightSolid: '#09090b' } : {}),
     colorSuccess: defaults?.colorSuccess ?? '#10b981',
     colorWarning: defaults?.colorWarning ?? '#f59e0b',
     colorError: defaults?.colorError ?? '#ef4444',
@@ -253,6 +268,7 @@ export function createUnilibsThemeConfig(input: ThemeConfigInput): ThemeConfig {
       defaultShadow: 'none',
       dangerShadow: 'none',
       paddingInlineSM: 8,
+      ...(invertedMonoDark ? { primaryColor: '#09090b' } : {}),
     },
     Pagination: {
       itemSize: density === 'compact' ? 28 : 32,

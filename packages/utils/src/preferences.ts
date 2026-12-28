@@ -172,7 +172,7 @@ export interface ThemeStorageWriteOptions {
 export const DEFAULT_THEME_SETTINGS_STORAGE_KEY = 'theme-settings';
 
 /** 主题设置存储版本（与 kit 权威源 THEME_SETTINGS_STORAGE_VERSION 同步）。 */
-export const THEME_SETTINGS_STORAGE_VERSION = 3;
+export const THEME_SETTINGS_STORAGE_VERSION = 4;
 
 export const defaultSettings: ThemeSettings = {
   themeMode: 'system',
@@ -238,16 +238,16 @@ export const THEME_COLOR_PRESETS = [
 ] as const;
 
 export const MODERN_COLOR_PRESETS = [
-  { key: '靛蓝', color: '#4f46e5' },
+  { key: '电光紫', color: '#6c47ff' },
+  { key: '极简黑', color: '#18181b' },
+  { key: '靛蓝', color: '#635bff' },
   { key: '钴蓝', color: '#2563eb' },
   { key: '天青', color: '#0284c7' },
   { key: '雅青', color: '#0d9488' },
   { key: '翠绿', color: '#059669' },
   { key: '琥珀', color: '#d97706' },
-  { key: '珊瑚', color: '#f97316' },
   { key: '玫红', color: '#e11d48' },
   { key: '紫罗兰', color: '#7c3aed' },
-  { key: '石墨', color: '#334155' },
 ] as const;
 
 /**

@@ -212,8 +212,8 @@ describe('createThemeProvider · ThemePack 模式（opt-in）与 legacy 隔离',
   function createThemePackHarness() {
     storageKey = `test-theme-pack-${Math.random().toString(36).slice(2)}`;
     const defaults: ThemeSettings = {
-      ...createDefaultSettings('#4f46e5'),
-      uiStyle: 'linear',
+      ...createDefaultSettings('#6c47ff'),
+      uiStyle: 'clerk',
       compactAlgorithm: false,
       density: 'comfortable',
       radiusPreset: 'medium',
@@ -252,26 +252,26 @@ describe('createThemeProvider · ThemePack 模式（opt-in）与 legacy 隔离',
 
   it('ThemePack 模式下切 pack 始终应用目标 pack.defaults（含切到 classic），resetThemeOverrides 恢复当前 pack 默认', () => {
     const current = createThemePackHarness();
-    expect(current().uiStyle).toBe('linear');
-    expect(document.documentElement.dataset.uiStyle).toBe('linear');
+    expect(current().uiStyle).toBe('clerk');
+    expect(document.documentElement.dataset.uiStyle).toBe('clerk');
     expect(document.documentElement.dataset.surfaceStyle).toBe('bordered');
     expect(document.documentElement.dataset.density).toBe('comfortable');
 
-    act(() => current().applyUiStyle('studio'));
-    expect(current().uiStyle).toBe('studio');
-    expect(current().themePreferences.colorPrimary).toBe('#0d9488');
-    expect(current().themePreferences.surfaceStyle).toBe('minimal');
-    expect(document.documentElement.dataset.uiStyle).toBe('studio');
-    expect(document.documentElement.dataset.surfaceStyle).toBe('minimal');
+    act(() => current().applyUiStyle('stripe'));
+    expect(current().uiStyle).toBe('stripe');
+    expect(current().themePreferences.colorPrimary).toBe('#635bff');
+    expect(current().themePreferences.surfaceStyle).toBe('elevated');
+    expect(document.documentElement.dataset.uiStyle).toBe('stripe');
+    expect(document.documentElement.dataset.surfaceStyle).toBe('elevated');
 
     // 用户自定义微调后再一键恢复当前主题默认
-    act(() => current().updateThemePreferences({ colorPrimary: '#7c3aed', radiusPreset: 'round', density: 'compact' }));
+    act(() => current().updateThemePreferences({ colorPrimary: '#7c3aed', radiusPreset: 'sharp', density: 'compact' }));
     expect(current().themePreferences.compactAlgorithm).toBe(true);
-    expect(current().themePreferences.radiusPreset).toBe('round');
+    expect(current().themePreferences.radiusPreset).toBe('sharp');
 
     act(() => current().resetThemeOverrides());
-    expect(current().themePreferences.colorPrimary).toBe('#0d9488');
-    expect(current().themePreferences.radiusPreset).toBe('medium');
+    expect(current().themePreferences.colorPrimary).toBe('#635bff');
+    expect(current().themePreferences.radiusPreset).toBe('round');
     expect(current().themePreferences.density).toBe('comfortable');
     expect(current().themePreferences.compactAlgorithm).toBe(false);
 
@@ -285,18 +285,18 @@ describe('createThemeProvider · ThemePack 模式（opt-in）与 legacy 隔离',
     // 导入 profile 生效
     act(() =>
       current().applyThemeProfile({
-        uiStyle: 'airy',
+        uiStyle: 'linear',
         themeMode: 'dark',
-        colorPrimary: '#e11d48',
+        colorPrimary: '#18181b',
         density: 'spacious',
-        radiusPreset: 'round',
-        surfaceStyle: 'elevated',
+        radiusPreset: 'sharp',
+        surfaceStyle: 'bordered',
       }),
     );
-    expect(current().uiStyle).toBe('airy');
+    expect(current().uiStyle).toBe('linear');
     expect(current().isDarkMode).toBe(true);
-    expect(current().themePreferences.colorPrimary).toBe('#e11d48');
-    expect(current().exportCurrentThemeProfile().uiStyle).toBe('airy');
+    expect(current().themePreferences.colorPrimary).toBe('#18181b');
+    expect(current().exportCurrentThemeProfile().uiStyle).toBe('linear');
   });
 
   it('applyThemeProfile 省略 uiStyle 时保留用户既有微调字段，不回落覆盖为 activeThemePack.defaults', () => {
@@ -368,12 +368,12 @@ describe('createThemeProvider · ThemePack 模式（opt-in）与 legacy 隔离',
     expect(asyncCtx!.uiStyle).toBe('linear');
 
     rerender(
-      <AsyncProvider externalThemeProfile={{ uiStyle: 'studio', colorPrimary: '#0d9488' }}>
+      <AsyncProvider externalThemeProfile={{ uiStyle: 'stripe', colorPrimary: '#635bff' }}>
         <AsyncProbe />
       </AsyncProvider>,
     );
-    expect(asyncCtx!.uiStyle).toBe('studio');
-    expect(asyncCtx!.themePreferences.colorPrimary).toBe('#0d9488');
+    expect(asyncCtx!.uiStyle).toBe('stripe');
+    expect(asyncCtx!.themePreferences.colorPrimary).toBe('#635bff');
     window.localStorage.removeItem(keyAsync);
   });
 });

@@ -6,7 +6,7 @@ import { exportThemeProfile, parseThemeProfile } from './profile-serialization';
 
 describe('BUILTIN_THEME_PACKS', () => {
   it('exposes 4 curated theme packs in canonical order', () => {
-    expect(BUILTIN_THEME_PACKS.map((p) => p.id)).toEqual(['linear', 'airy', 'studio', 'classic']);
+    expect(BUILTIN_THEME_PACKS.map((p) => p.id)).toEqual(['clerk', 'linear', 'stripe', 'classic']);
     for (const pack of BUILTIN_THEME_PACKS) {
       expect(pack.schemaVersion).toBe(1);
       expect(pack.name.length).toBeGreaterThan(0);
@@ -16,24 +16,24 @@ describe('BUILTIN_THEME_PACKS', () => {
     }
   });
 
-  it('defines linear pack with modern slate light/dark palettes and comfortable medium defaults', () => {
-    const linear = findThemePack(BUILTIN_THEME_PACKS, 'linear');
-    expect(linear?.defaults).toMatchObject({
-      colorPrimary: '#4f46e5',
+  it('defines clerk pack with inset zinc outer chrome + crisp white workspace and violet primary', () => {
+    const clerk = findThemePack(BUILTIN_THEME_PACKS, 'clerk');
+    expect(clerk?.defaults).toMatchObject({
+      colorPrimary: '#6c47ff',
       density: 'comfortable',
       radiusPreset: 'medium',
       surfaceStyle: 'bordered',
     });
-    expect(linear?.light?.bgLayout).toBe('#f8fafc');
-    expect(linear?.light?.bgContainer).toBe('#ffffff');
-    expect(linear?.dark?.bgLayout).toBe('#0b0e14');
-    expect(linear?.dark?.bgContainer).toBe('#121620');
+    expect(clerk?.light?.bgLayout).toBe('#f4f4f5');
+    expect(clerk?.light?.bgContainer).toBe('#ffffff');
+    expect(clerk?.dark?.bgLayout).toBe('#09090b');
+    expect(clerk?.dark?.bgContainer).toBe('#111114');
   });
 
   it('keeps legacy UI_STYLE_PRESETS strictly classic + airy and provides 10 modern color presets', () => {
     expect(UI_STYLE_PRESETS.map((p) => p.id)).toEqual(['classic', 'airy']);
     expect(MODERN_COLOR_PRESETS).toHaveLength(10);
-    expect(MODERN_COLOR_PRESETS[0].color).toBe('#4f46e5');
+    expect(MODERN_COLOR_PRESETS[0].color).toBe('#6c47ff');
   });
 });
 
@@ -71,11 +71,11 @@ describe('PortableThemeProfile serialization', () => {
 
   it('round-trips valid JSON profiles', () => {
     const profile = exportThemeProfile({
-      ...createDefaultSettings('#0d9488'),
-      uiStyle: 'studio',
+      ...createDefaultSettings('#635bff'),
+      uiStyle: 'stripe',
       density: 'spacious',
       radiusPreset: 'round',
-      surfaceStyle: 'minimal',
+      surfaceStyle: 'elevated',
     });
 
     const parsed = parseThemeProfile(JSON.stringify(profile), {

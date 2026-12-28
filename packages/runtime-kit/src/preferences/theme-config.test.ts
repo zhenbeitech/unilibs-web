@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { theme as antdTheme } from 'antd';
 import type { MappingAlgorithm } from 'antd';
 
-import { AIRY_THEME_PACK, CLASSIC_THEME_PACK, LINEAR_THEME_PACK } from './theme-packs';
+import { AIRY_THEME_PACK, CLASSIC_THEME_PACK, CLERK_THEME_PACK, LINEAR_THEME_PACK } from './theme-packs';
 import { createUnilibsAlgorithms, createUnilibsThemeConfig } from './theme-config';
 
 function deriveTokens(algorithms: Array<MappingAlgorithm>) {
@@ -15,42 +15,44 @@ function deriveTokens(algorithms: Array<MappingAlgorithm>) {
 }
 
 describe('createUnilibsThemeConfig', () => {
-  it('builds linear light theme tokens with slate canvas, 8px radius, and 34px control height', () => {
+  it('builds clerk light theme tokens with zinc inset canvas, 8px radius, and 34px control/menu height', () => {
     const config = createUnilibsThemeConfig({
-      colorPrimary: '#4f46e5',
+      colorPrimary: '#6c47ff',
       compact: false,
       isDarkMode: false,
-      themePack: LINEAR_THEME_PACK,
+      themePack: CLERK_THEME_PACK,
       density: 'comfortable',
       radiusPreset: 'medium',
       surfaceStyle: 'bordered',
     });
 
-    expect(config.token?.colorPrimary).toBe('#4f46e5');
-    expect(config.token?.colorBgLayout).toBe('#f8fafc');
+    expect(config.token?.colorPrimary).toBe('#6c47ff');
+    expect(config.token?.colorBgLayout).toBe('#f4f4f5');
     expect(config.token?.colorBgContainer).toBe('#ffffff');
     expect(config.token?.borderRadius).toBe(8);
     expect(config.token?.controlHeight).toBe(34);
     expect(config.components?.Layout?.headerHeight).toBe(56);
-    expect(config.components?.Menu?.itemHeight).toBe(38);
-    expect(config.components?.Table?.headerBg).toBe('#f8fafc');
+    expect(config.components?.Menu?.itemHeight).toBe(34);
+    expect(config.components?.Table?.headerBg).toBe('#fafafa');
   });
 
-  it('builds linear dark theme tokens with cool slate dark surfaces (not pitch black)', () => {
+  it('builds linear dark monochrome theme with inverted light primary and obsidian dark surfaces', () => {
     const config = createUnilibsThemeConfig({
-      colorPrimary: '#4f46e5',
+      colorPrimary: '#18181b',
       compact: false,
       isDarkMode: true,
       themePack: LINEAR_THEME_PACK,
       density: 'comfortable',
-      radiusPreset: 'medium',
+      radiusPreset: 'sharp',
       surfaceStyle: 'bordered',
     });
 
-    expect(config.token?.colorBgLayout).toBe('#0b0e14');
-    expect(config.token?.colorBgContainer).toBe('#121620');
-    expect(config.token?.colorBgElevated).toBe('#181d2a');
-    expect(config.token?.colorBorder).toBe('#252c3d');
+    expect(config.token?.colorPrimary).toBe('#fafafa');
+    expect(config.token?.colorTextLightSolid).toBe('#09090b');
+    expect(config.token?.colorBgLayout).toBe('#0a0a0a');
+    expect(config.token?.colorBgContainer).toBe('#111113');
+    expect(config.token?.colorBgElevated).toBe('#18181b');
+    expect(config.token?.colorBorder).toBe('#27272a');
   });
 
   it('maps radiusPreset sharp/medium/round and density compact/comfortable/spacious cleanly', () => {

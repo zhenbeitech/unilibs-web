@@ -167,6 +167,7 @@ export function NavSidebarSurface({ brand, collapsed = false, children }: NavSid
 
   return (
     <div
+      className='unilibs-nav-sider-surface'
       style={{
         display: 'flex',
         flexDirection: 'column',
@@ -177,6 +178,7 @@ export function NavSidebarSurface({ brand, collapsed = false, children }: NavSid
     >
       {brand ? (
         <div
+          className='unilibs-nav-sider-brand'
           style={{
             height: NAV_SIDEBAR_HEADER_HEIGHT,
             flex: 'none',

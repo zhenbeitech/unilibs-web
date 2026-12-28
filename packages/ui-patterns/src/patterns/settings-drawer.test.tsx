@@ -216,9 +216,9 @@ describe('createSettingsDrawer', () => {
       },
     });
 
-    expect(screen.getByRole('button', { name: /现代极简/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /明快浮层/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /温润暖灰/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /现代 IAM/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /极简黑白/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /精致微光/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /经典兼容/ })).toBeTruthy();
 
     fireEvent.click(screen.getByText('恢复默认'));
