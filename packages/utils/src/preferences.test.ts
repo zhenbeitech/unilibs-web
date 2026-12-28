@@ -99,11 +99,11 @@ describe('preferences · 一次性纠偏（settingsVersion，与 kit 读路径�
     expect(legacyLayoutToNavLayoutV1('whatever')).toBe('classic');
   });
 
-  it('persist 盖章：写盘原文含 settingsVersion:2（当前代标记）', () => {
+  it('persist 盖章：写盘原文含 settingsVersion:3（当前代标记）', () => {
     const storage = createMemoryStorage();
     persistThemeSettings({ ...defaultSettings }, { storage, storageKey: 'k' });
     const raw = JSON.parse(storage.getItem('k')!) as { settingsVersion?: number };
     expect(raw.settingsVersion).toBe(THEME_SETTINGS_STORAGE_VERSION);
-    expect(THEME_SETTINGS_STORAGE_VERSION).toBe(2);
+    expect(THEME_SETTINGS_STORAGE_VERSION).toBe(3);
   });
 });

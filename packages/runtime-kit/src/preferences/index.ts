@@ -6,7 +6,9 @@
  * 留宿主，经工厂注入。
  */
 export * from './dom-sync';
+export * from './profile-serialization';
 export * from './schema';
 export * from './storage';
+export * from './theme-packs';
 export * from './theme-provider';
 export * from './use-design-tokens';

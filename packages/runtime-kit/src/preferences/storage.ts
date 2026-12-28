@@ -48,8 +48,8 @@ export interface ThemeSettingsStorage {
   popUiStyleSnapshot?: () => UiStyleSnapshot | null;
 }
 
-export function createThemeSettingsStorage(options: { storageKey: string; defaults: ThemeSettings }): ThemeSettingsStorage {
-  const { storageKey, defaults } = options;
+export function createThemeSettingsStorage(options: { storageKey: string; defaults: ThemeSettings; migrateOnUpgrade?: boolean }): ThemeSettingsStorage {
+  const { storageKey, defaults, migrateOnUpgrade = false } = options;
 
   // 快照 side-key：随宿主 storageKey 作用域隔离，多宿主同 localStorage 互不可见
   const uiStyleSnapshotKey = `${storageKey}:ui-style-snapshot`;
@@ -119,11 +119,25 @@ export function createThemeSettingsStorage(options: { storageKey: string; defaul
             ) as Partial<ThemeSettings>)
           : {};
 
+        // 宿主显式启用 migrateOnUpgrade 时，旧版本存储直接按新默认重建（适用于无存量兼容包袱的新项目）
+        const storedVersion = typeof parsedSettings.settingsVersion === 'number' ? parsedSettings.settingsVersion : 0;
+        if (migrateOnUpgrade && storedVersion < THEME_SETTINGS_STORAGE_VERSION) {
+          return {
+            ...defaults,
+            ...filteredInitialSettings,
+          };
+        }
+
         const merged: ThemeSettings = {
           ...defaults,
           ...parsedSettings,
           ...filteredInitialSettings,
         };
+
+        // 存量存储未写 density 时，从 compactAlgorithm 派生（compactAlgorithm=true → compact；false → comfortable）
+        if (parsedSettings.density === undefined && filteredInitialSettings.density === undefined && typeof parsedSettings.compactAlgorithm === 'boolean') {
+          merged.density = parsedSettings.compactAlgorithm ? 'compact' : 'comfortable';
+        }
 
         // 旧 layout 偏好迁移：仅当存储与 initialSettings 都未显式给出 navLayout 时推导
         if (parsedSettings.navLayout === undefined && filteredInitialSettings.navLayout === undefined && parsedSettings.layout !== undefined) {

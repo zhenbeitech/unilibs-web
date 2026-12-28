@@ -25,20 +25,79 @@ export type LayoutMode = 'side' | 'top' | 'mix';
 export type ContentWidth = 'Fluid' | 'Fixed';
 
 /**
- * 视觉风格轴（2026-10-12 theme-abstraction 设计）。与明暗轴（themeMode）正交：
- * 环境轴管明暗映射，风格轴管整套视觉语言包（形制 + 种子 + 几何密度），4 象限
- * 全部有效（见 theme-tokens.md §〇正交模型）。内部 id 正名 `airy`（dataset /
- * CSS 作用域 / echarts 主题名同一词），UI 名「明快」。
+ * 视觉风格轴（2026-10-12 theme-abstraction 设计；2026-12-28 升级开放 ThemePack）。
+ * 与明暗轴（themeMode）正交：环境轴管明暗映射，风格轴管整套视觉语言包。
  */
-export type UiStyleId = 'classic' | 'airy';
+export type BuiltinThemePackId = 'linear' | 'airy' | 'studio' | 'classic';
+export type UiStyleId = BuiltinThemePackId | (string & {});
 
-/** 视觉风格预设：id/name 为机制必带，cssScope 与 seeds 是声明性数据（classic 均无 = 不挂 dataset、不动颜色） */
+export type UiDensity = 'compact' | 'comfortable' | 'spacious';
+export type UiRadiusPreset = 'sharp' | 'medium' | 'round';
+export type UiSurfaceStyle = 'bordered' | 'elevated' | 'minimal';
+
+export interface ThemePackSurfacePalette {
+  bgLayout: string;
+  bgContainer: string;
+  bgElevated: string;
+  border: string;
+  borderSecondary: string;
+  split: string;
+  textHeading: string;
+  text: string;
+  textSecondary: string;
+  textTertiary: string;
+  tableHeaderBg: string;
+  tableHeaderColor: string;
+  tableRowHoverBg: string;
+  sidebarBg?: string;
+}
+
+export interface ThemePack {
+  schemaVersion: 1;
+  id: UiStyleId;
+  name: string;
+  description: string;
+  defaults: {
+    colorPrimary: string;
+    density: UiDensity;
+    radiusPreset: UiRadiusPreset;
+    surfaceStyle: UiSurfaceStyle;
+    colorSuccess?: string;
+    colorWarning?: string;
+    colorError?: string;
+  };
+  light?: ThemePackSurfacePalette;
+  dark?: ThemePackSurfacePalette;
+  chartPalette?: {
+    light: ReadonlyArray<string>;
+    dark: ReadonlyArray<string>;
+  };
+  cssScope?: string;
+  preview: {
+    light: { canvas: string; surface: string; sidebar: string; accent: string };
+    dark: { canvas: string; surface: string; sidebar: string; accent: string };
+  };
+}
+
+export interface PortableThemeProfile {
+  schemaVersion: 1;
+  uiStyle?: UiStyleId;
+  themeMode?: ThemeMode;
+  colorPrimary?: string;
+  density?: UiDensity;
+  radiusPreset?: UiRadiusPreset;
+  surfaceStyle?: UiSurfaceStyle;
+  navTheme?: NavTheme;
+  navLayout?: NavLayoutMode;
+}
+
+/** 视觉风格预设（legacy 形态，存量宿主零破坏；cssScope/seeds 是声明性数据，classic 均无） */
 export interface UiStylePreset {
   id: UiStyleId;
   /** UI 展示名 */
   name: string;
   /** CSS 作用域标记（classic 无 = 不挂 dataset；airy = `data-ui-style="airy"` 与 `.theme-scope-airy` 双作用域） */
-  cssScope?: 'airy';
+  cssScope?: string;
   /** 主题自带种子：应用时显式取键写入对应 ThemeSettings 字段（不整包 spread）；compactAlgorithm 缺省 = 不动 */
   seeds?: { colorPrimary: string; compactAlgorithm?: boolean };
 }
@@ -68,11 +127,14 @@ export interface ThemeSettings {
    * 同时受影响，取最保守加法。
    */
   uiStyle?: UiStyleId;
+  /** 界面密度档位（compact/comfortable/spacious，与 compactAlgorithm 双向兼容） */
+  density?: UiDensity;
+  /** 圆角刻度（sharp/medium/round） */
+  radiusPreset?: UiRadiusPreset;
+  /** 表面材质（bordered/elevated/minimal） */
+  surfaceStyle?: UiSurfaceStyle;
   /**
-   * 存储版本标记（2026-09-25 加法式，一次性纠偏用）。可选字段保证存量宿主字面量
-   * 零破坏；v1 = 无此字段的窗口期（602c7b5，旧映射 side→classic），v2 = 现行
-   * 映射 side→mixed + 读路径一次性纠偏（见 storage.ts）。缺标记 + 旧映射推导值
-   * 视为机器写回，按现行映射重推导；带标记的值一律视为用户主动选择，不再改动。
+   * 存储版本标记（v2 = side→mixed 纠偏；v3 = ThemePack + 三轴微调）。
    */
   settingsVersion?: number;
 }
@@ -83,6 +145,9 @@ export interface ThemePreferenceSettings {
   compactAlgorithm: boolean;
   /** 视觉风格轴（与 ThemeSettings.uiStyle 同步加法；可选，读路径缺省 classic） */
   uiStyle?: UiStyleId;
+  density?: UiDensity;
+  radiusPreset?: UiRadiusPreset;
+  surfaceStyle?: UiSurfaceStyle;
 }
 
 export interface LayoutPreferenceSettings {
@@ -111,7 +176,7 @@ export interface DisplayPreferenceSettings {
  *      被「显式 navLayout 恒优先」短路（卡死根因）；
  * v2 = 现行映射 side→mixed + 读路径一次性纠偏 + 写路径统一盖章本常量。
  */
-export const THEME_SETTINGS_STORAGE_VERSION = 2;
+export const THEME_SETTINGS_STORAGE_VERSION = 3;
 
 /**
  * 按产品主色构建默认设置（键名布局/开关基线两仓一致，唯主色是产品决策）。
@@ -148,6 +213,19 @@ export const THEME_COLOR_PRESETS = [
   { key: '极光绿', color: '#52c41a' },
   { key: '极客蓝', color: '#2f54eb' },
   { key: '酱紫', color: '#722ed1' },
+] as const;
+
+export const MODERN_COLOR_PRESETS = [
+  { key: '靛蓝', color: '#4f46e5' },
+  { key: '钴蓝', color: '#2563eb' },
+  { key: '天青', color: '#0284c7' },
+  { key: '雅青', color: '#0d9488' },
+  { key: '翠绿', color: '#059669' },
+  { key: '琥珀', color: '#d97706' },
+  { key: '珊瑚', color: '#f97316' },
+  { key: '玫红', color: '#e11d48' },
+  { key: '紫罗兰', color: '#7c3aed' },
+  { key: '石墨', color: '#334155' },
 ] as const;
 
 /**

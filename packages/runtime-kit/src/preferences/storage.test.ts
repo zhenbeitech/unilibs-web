@@ -205,3 +205,47 @@ describe('createThemeSettingsStorage · uiStyle 快照 side-key（回切恢复�
     expect(createStorage().popUiStyleSnapshot!()).not.toBeNull();
   });
 });
+
+describe('createThemeSettingsStorage · v3 升级与 density 派生', () => {
+  it('migrateOnUpgrade=true 时，旧版 v2 存储自动升级到新默认主题', () => {
+    seedStored({
+      settingsVersion: 2,
+      uiStyle: 'classic',
+      colorPrimary: '#1677ff',
+      compactAlgorithm: true,
+    });
+
+    const modernDefaults = {
+      ...createDefaultSettings('#4f46e5'),
+      uiStyle: 'linear' as const,
+      compactAlgorithm: false,
+      density: 'comfortable' as const,
+      radiusPreset: 'medium' as const,
+      surfaceStyle: 'bordered' as const,
+    };
+
+    const storage = createThemeSettingsStorage({
+      storageKey: STORAGE_KEY,
+      defaults: modernDefaults,
+      migrateOnUpgrade: true,
+    });
+
+    const loaded = storage.readStoredThemeSettings();
+    expect(loaded.uiStyle).toBe('linear');
+    expect(loaded.colorPrimary).toBe('#4f46e5');
+    expect(loaded.density).toBe('comfortable');
+  });
+
+  it('migrateOnUpgrade 未开启时，保留 v2 存储字段并从 compactAlgorithm 派生 density', () => {
+    seedStored({
+      settingsVersion: 2,
+      uiStyle: 'classic',
+      colorPrimary: '#52c41a',
+      compactAlgorithm: false,
+    });
+
+    const loaded = createStorage().readStoredThemeSettings();
+    expect(loaded.colorPrimary).toBe('#52c41a');
+    expect(loaded.density).toBe('comfortable');
+  });
+});
