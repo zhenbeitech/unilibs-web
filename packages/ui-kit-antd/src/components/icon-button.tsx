@@ -23,8 +23,8 @@ interface IconButtonProps {
  *
  * @example
  * ```tsx
- * <IconButton icon={<BellOutlined />} title="通知" />
- * <IconButton icon={<BellOutlined />} badge={hasNotification} />
+ * <IconButton icon={<NotificationIcon />} title="通知" />
+ * <IconButton icon={<NotificationIcon />} badge={hasNotification} />
  * ```
  */
 export function IconButton({
@@ -58,6 +58,7 @@ export function IconButton({
         hover:bg-accent/50
         active:scale-95
         [&_.anticon]:size-4
+        [&_svg[data-icon-name]]:size-4
         ${className}
       `}
       style={{

@@ -270,15 +270,14 @@ export function createThemeProvider(options: ThemeProviderFactoryOptions) {
         isThemePackMode ? resolvedDensity === 'compact' : themeSettings.compactAlgorithm,
         resolvedThemeMode,
         resolvedUiStyle,
-        isThemePackMode && themePacks
-          ? {
-              themePacks,
-              surfaceStyle: resolvedSurfaceStyle,
-              density: resolvedDensity,
-            }
-          : undefined,
+        {
+          contentWidth: layoutPreferences.contentWidth,
+          themePacks: isThemePackMode ? themePacks : undefined,
+          surfaceStyle: resolvedSurfaceStyle,
+          density: resolvedDensity,
+        },
       );
-    }, [displayPreferences, resolvedDensity, resolvedSurfaceStyle, resolvedThemeMode, resolvedUiStyle, themeSettings.compactAlgorithm]);
+    }, [displayPreferences, layoutPreferences.contentWidth, resolvedDensity, resolvedSurfaceStyle, resolvedThemeMode, resolvedUiStyle, themeSettings.compactAlgorithm]);
 
     const updateSettings = useCallback((settings: Partial<ThemeSettings>) => {
       setThemeSettings((previous) => {

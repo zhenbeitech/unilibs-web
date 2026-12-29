@@ -6,7 +6,7 @@
 
 import { useMemo } from 'react';
 import { Button, ConfigProvider, Drawer, Menu, Typography, theme as antdTheme } from 'antd';
-import { MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons';
+import { CollapseSidebarIcon, ExpandSidebarIcon } from '@zhenbei/unilibs-icons';
 import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 import type { ThemeConfig } from 'antd';
 import type { MenuProps } from 'antd';
@@ -67,11 +67,11 @@ export function NavHamburgerButton({ screenMode, collapsed, overlayOpen, onToggl
   const isDesktop = screenMode === 'desktop';
   const icon = isDesktop
     ? collapsed
-      ? <MenuUnfoldOutlined />
-      : <MenuFoldOutlined />
+      ? <ExpandSidebarIcon />
+      : <CollapseSidebarIcon />
     : overlayOpen
-      ? <MenuFoldOutlined />
-      : <MenuUnfoldOutlined />;
+      ? <CollapseSidebarIcon />
+      : <ExpandSidebarIcon />;
 
   return (
     <Button type='text' icon={icon} onClick={onToggle} aria-label='切换导航菜单' style={{ flex: 'none' }} />

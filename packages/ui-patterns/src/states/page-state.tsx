@@ -5,7 +5,7 @@
  */
 
 import { Alert, Button, Empty, Result, Spin } from 'antd';
-import { ReloadOutlined } from '@ant-design/icons';
+import { RefreshIcon } from '@zhenbei/unilibs-icons';
 import { forwardRef } from 'react';
 import type { ReactNode } from 'react';
 
@@ -174,7 +174,7 @@ export const PageState = forwardRef<HTMLDivElement, PageStateProps>(
           >
             {children}
             {showRetry && onRetry && (
-              <Button type="primary" icon={<ReloadOutlined />} onClick={onRetry}>
+              <Button type="primary" icon={<RefreshIcon />} onClick={onRetry}>
                 {retryText}
               </Button>
             )}
@@ -199,7 +199,7 @@ export const PageState = forwardRef<HTMLDivElement, PageStateProps>(
             extra={
               <>
                 {showRetry && onRetry && (
-                  <Button type="primary" icon={<ReloadOutlined />} onClick={onRetry}>
+                  <Button type="primary" icon={<RefreshIcon />} onClick={onRetry}>
                     {retryText}
                   </Button>
                 )}
@@ -241,7 +241,7 @@ export const PageState = forwardRef<HTMLDivElement, PageStateProps>(
             action={
               <>
                 {showRetry && onRetry && (
-                  <Button size="small" icon={<ReloadOutlined />} onClick={onRetry}>
+                  <Button size="small" icon={<RefreshIcon />} onClick={onRetry}>
                     {retryText}
                   </Button>
                 )}

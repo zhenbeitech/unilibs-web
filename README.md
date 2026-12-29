@@ -3,7 +3,7 @@
 > Part of the [unilibs](https://github.com/zhenbeitech) family.
 
 Shared frontend template layer for TypeScript web and mini-app applications: a pnpm
-monorepo of 15 packages covering browser utilities, UI kits, Taro transport,
+monorepo of 16 packages covering browser utilities, UI kits, Taro transport,
 DVML and FSML rendering, form design and React runtime mechanisms.
 The [shared TypeScript packages](https://github.com/zhenbeitech/unilibs-ts#shared-packages)
 provide design tokens, HTTP and REST clients, schemas and the DVML engine.
@@ -28,6 +28,8 @@ host application code.
 | `@zhenbei/unilibs-http-taro` | Taro platform transport (`TaroHttpAdapter` + `TaroTokenStorage`); install only in Taro hosts |
 
 ### UI kits (dual-track)
+
+[`@zhenbei/unilibs-icons`](packages/icons/) supplies semantic Lucide icons for both desktop React tracks.
 
 | Package | Description |
 |---|---|
@@ -87,11 +89,30 @@ api-sdk  ←  api-client  ←  runtime  ←  apps        (host-owned layers)
 
 ## Migration to 0.9
 
-All 15 packages share the same version as the 12 packages in unilibs-ts.
+All 16 packages share the same version as the 12 packages in unilibs-ts.
 Use [the migration guide](packages/web-utils/README.md) to update imports.
 The workspace installs the matching shared TypeScript packages from npm.
 For local integration with unpublished changes, build and pack unilibs-ts
 and use temporary `file:` overrides for the affected packages.
+
+## Console content width
+
+The settings drawer from `@zhenbei/unilibs-ui-patterns` lets users choose
+`Fluid` (default) or `Fixed` (centered, up to 1440px). The runtime theme
+provider persists `layoutPreferences.contentWidth`. All five built-in navigation
+layouts apply it to page content, keeping navigation and scrollbars in place.
+
+Custom layouts can wrap their page outlet with `NavScrollModeProvider` from
+`@zhenbei/unilibs-ui-kit-antd` inside the full-width scroll container. For a
+custom settings panel, import `ContentWidthSelector` from
+`@zhenbei/unilibs-ui-patterns` and bind it to the same preferences.
+
+```tsx
+<ContentWidthSelector
+  value={layoutPreferences.contentWidth}
+  onChange={(contentWidth) => updateLayoutPreferences({ contentWidth })}
+/>
+```
 
 ## Getting started
 
@@ -116,6 +137,21 @@ import { resolveScreenMode } from '@zhenbei/unilibs-web-utils';
 
 const mode = resolveScreenMode(window.innerWidth);
 ```
+
+## npm releases
+
+Branch pushes run the build, lint, type checks, tests and archive checks.
+Only a pushed stable version tag such as `v1.2.3` can publish. The tagged
+commit must be on `main` and the version must match every public package.
+Push the matching tag to both repositories. The Web job waits up to ten
+minutes for the TypeScript dependencies on npm.
+
+Configure each package's npm trusted publisher for
+`zhenbeitech/unilibs-web`, workflow `publish-npm.yml`, environment `npm`,
+with direct publishing allowed. Restrict the GitHub environment to release
+tags. The publish job uses GitHub OIDC and needs no npm token.
+If a release stops partway through, rerun the failed job. It checks the
+integrity of existing versions before skipping them.
 
 ## License
 

@@ -1,8 +1,9 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { builtinNavLayouts } from './builtin-nav-layouts';
 import { MixedNavShell } from './mixed-nav-shell';
-import { NAV_SCROLL_MODE_CSS, NavScrollModeProvider, useNavScrollMode } from './scroll-mode';
+import { NavScrollModeProvider, useNavScrollMode } from './scroll-mode';
 
 // vitest 未开 globals，RTL 自动 cleanup 不生效，须手动清理（同包内惯例）
 afterEach(cleanup);
@@ -45,6 +46,10 @@ describe('NavScrollModeProvider', () => {
 describe('壳层 Content 滚动模式标记（data-nav-scroll-mode）', () => {
   const baseProps = {
     menu: [],
+    brand: 'Console',
+    theme: 'light' as const,
+    fixedHeader: true,
+    fixSidebar: true,
     activeKey: undefined,
     onActivate: () => {},
     onCollapsedChange: () => {},
@@ -52,6 +57,24 @@ describe('壳层 Content 滚动模式标记（data-nav-scroll-mode）', () => {
     responsive: { screenMode: 'desktop' as const, overlayOpen: false, onOverlayOpenChange: () => {} },
     content: <div>CONTENT</div>,
   };
+
+  it.each(builtinNavLayouts)('$mode 只限制正文宽度，滚动容器保持全宽', ({ Shell }) => {
+    render(<Shell {...baseProps} scrollMode='viewport' />);
+    const content = screen.getByText('CONTENT').parentElement!;
+    const scroll = document.querySelector<HTMLElement>('[data-nav-scroll-mode]')!;
+    expect(content).not.toBe(scroll);
+    expect(scroll.contains(content)).toBe(true);
+    document.documentElement.dataset.contentWidth = 'fixed';
+    try {
+      expect(getComputedStyle(content).maxWidth).toBe('1440px');
+      expect(getComputedStyle(content).marginInline).toBe('auto');
+      expect(getComputedStyle(scroll).maxWidth).not.toBe('1440px');
+      document.documentElement.dataset.contentWidth = 'fluid';
+      expect(getComputedStyle(content).display).toBe('contents');
+    } finally {
+      delete document.documentElement.dataset.contentWidth;
+    }
+  });
 
   it("page 模式 Content 带 data-nav-scroll-mode='page'", () => {
     render(<MixedNavShell {...baseProps} scrollMode='page' />);

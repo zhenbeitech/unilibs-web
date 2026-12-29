@@ -35,7 +35,7 @@
  */
 
 import { App, Button, Card, Form, Space } from 'antd';
-import { ReloadOutlined, SaveOutlined } from '@ant-design/icons';
+import { RefreshIcon, SaveIcon } from '@zhenbei/unilibs-icons';
 import { useCallback, useState } from 'react';
 import type { FormInstance, FormProps } from 'antd';
 import type { ReactNode } from 'react';
@@ -371,7 +371,7 @@ export function FormPage({
             <Space>
               {showReset && (
                 <Button
-                  icon={<ReloadOutlined />}
+                  icon={<RefreshIcon />}
                   onClick={handleReset}
                   disabled={loading || externalLoading}
                 >
@@ -383,7 +383,7 @@ export function FormPage({
 
               <Button
                 type="primary"
-                icon={<SaveOutlined />}
+                icon={<SaveIcon />}
                 htmlType="submit"
                 loading={loading || externalLoading}
               >

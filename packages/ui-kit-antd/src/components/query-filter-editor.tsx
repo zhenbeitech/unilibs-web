@@ -5,7 +5,7 @@
  */
 
 import { AntDValueSelector, QueryBuilderAntD } from '@react-querybuilder/antd';
-import { CloseOutlined, PlusOutlined } from '@ant-design/icons';
+import { AddIcon, CloseIcon } from '@zhenbei/unilibs-icons';
 import { Button, Segmented, Tooltip } from 'antd';
 import { useMemo } from 'react';
 import { QueryBuilder, generateID } from 'react-querybuilder';
@@ -18,7 +18,7 @@ import type { ActionProps, Field, RuleGroupType } from 'react-querybuilder';
 function RemoveRuleAction({ className, disabled, handleOnClick }: ActionProps) {
   return (
     <Tooltip title='删除条件'>
-      <Button type='text' className={String(className ?? '')} aria-label='删除条件' icon={<CloseOutlined />} disabled={disabled} onClick={(event) => handleOnClick(event)} />
+      <Button type='text' className={String(className ?? '')} aria-label='删除条件' icon={<CloseIcon />} disabled={disabled} onClick={(event) => handleOnClick(event)} />
     </Tooltip>
   );
 }
@@ -88,13 +88,13 @@ export function QueryFilterEditor(props: {
               fields: { placeholderName: '__field__', placeholderLabel: '选择字段', title: '筛选字段' },
               operators: { placeholderName: '__operator__', placeholderLabel: '选择条件', title: '筛选条件' },
               addRule: { label: '添加条件', title: '添加条件' },
-              removeRule: { label: <CloseOutlined />, title: '删除条件' },
+              removeRule: { label: <CloseIcon />, title: '删除条件' },
             }}
           />
         </QueryBuilderAntD>
         <Button
           className={styles.addRuleButton}
-          icon={<PlusOutlined />}
+          icon={<AddIcon />}
           onClick={() =>
             props.onChange({
               ...props.query,

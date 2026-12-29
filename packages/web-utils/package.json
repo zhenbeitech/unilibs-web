@@ -1,6 +1,6 @@
 {
   "name": "@zhenbei/unilibs-web-utils",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "type": "module",
   "main": "./dist/index.js",
   "exports": {
@@ -17,7 +17,7 @@
   "dependencies": {
     "clsx": "^2.1.1",
     "tailwind-merge": "^3.7.0",
-    "@zhenbei/unilibs-utils": "0.9.0"
+    "@zhenbei/unilibs-utils": "0.9.1"
   },
   "devDependencies": {
     "@types/node": "catalog:",

@@ -223,7 +223,7 @@ it("registered fields supply palette, scaffold and declarative config editors", 
     );
   }
   render(<CustomHarness />);
-  fireEvent.click(screen.getByRole("button", { name: "plus 业务代码 v2" }));
+  fireEvent.click(screen.getByRole("button", { name: "业务代码 v2" }));
   expect(JSON.parse(latestJson).pages[0].elements[0]).toMatchObject({
     type: "test-code",
     fieldVersion: 2,

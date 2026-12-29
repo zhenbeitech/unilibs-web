@@ -16,12 +16,7 @@ import {
   Tabs,
   Typography,
 } from "antd";
-import {
-  ArrowDownOutlined,
-  ArrowUpOutlined,
-  DeleteOutlined,
-  PlusOutlined,
-} from "@ant-design/icons";
+import { AddIcon, DecreaseIcon, DeleteIcon, IncreaseIcon } from "@zhenbei/unilibs-icons";
 
 import { defaultFormFieldRegistry, validateFormDsl } from "@zhenbei/unilibs-form-schema";
 import type { FormFieldRegistry, FormLogicRule } from "@zhenbei/unilibs-form-schema";
@@ -330,7 +325,7 @@ export function FsmlFormDesigner({
               <Button
                 key={`${item.type}@${item.version}`}
                 size="small"
-                icon={<PlusOutlined />}
+                icon={<AddIcon />}
                 onClick={() => addElement(item.type, item.version)}
               >
                 {item.label}
@@ -382,7 +377,8 @@ export function FsmlFormDesigner({
                 <Button
                   type="text"
                   size="small"
-                  icon={<ArrowUpOutlined />}
+                  aria-label="上移"
+                  icon={<IncreaseIcon />}
                   disabled={index === 0}
                   onClick={(event) => {
                     event.stopPropagation();
@@ -392,7 +388,8 @@ export function FsmlFormDesigner({
                 <Button
                   type="text"
                   size="small"
-                  icon={<ArrowDownOutlined />}
+                  aria-label="下移"
+                  icon={<DecreaseIcon />}
                   disabled={index === (activePage?.elements.length ?? 0) - 1}
                   onClick={(event) => {
                     event.stopPropagation();
@@ -411,7 +408,8 @@ export function FsmlFormDesigner({
                     type="text"
                     size="small"
                     danger
-                    icon={<DeleteOutlined />}
+                    aria-label="删除元素"
+                    icon={<DeleteIcon />}
                     onClick={(event) => event.stopPropagation()}
                   />
                 </Popconfirm>
@@ -549,7 +547,8 @@ function FieldProperties({
                         }
                       />
                       <Button
-                        icon={<DeleteOutlined />}
+                        aria-label="删除选项"
+                        icon={<DeleteIcon />}
                         onClick={() =>
                           update(
                             property.name,

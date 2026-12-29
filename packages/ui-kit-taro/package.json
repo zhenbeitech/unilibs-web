@@ -1,6 +1,6 @@
 {
   "name": "@zhenbei/unilibs-ui-kit-taro",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "type": "module",
   "main": "./src/index.ts",
   "scripts": {
@@ -8,7 +8,7 @@
   },
   "dependencies": {
     "@nutui/nutui-react-taro": "4.0.0-beta.6",
-    "@zhenbei/unilibs-design-tokens": "0.9.0",
+    "@zhenbei/unilibs-design-tokens": "0.9.1",
     "@zhenbei/unilibs-ui-kit-core": "workspace:*"
   },
   "peerDependencies": {

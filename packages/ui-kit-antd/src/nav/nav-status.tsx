@@ -1,5 +1,5 @@
 import { Empty, Spin, Typography, theme as antdTheme } from 'antd';
-import { LoadingOutlined } from '@ant-design/icons';
+import { LoadingIcon } from '@zhenbei/unilibs-icons';
 
 interface NavStatusFallbackProps {
   isLoading: boolean;
@@ -23,7 +23,7 @@ export function NavStatusFallback({ isLoading, isError, isAuthenticated }: NavSt
   return (
     <div className='flex h-full items-center justify-center p-4' style={{ color: textColor }}>
       {isLoading ? (
-        <Spin indicator={<LoadingOutlined spin />} tip={<span>加载菜单中...</span>} />
+        <Spin indicator={<LoadingIcon className='animate-spin' />} tip={<span>加载菜单中...</span>} />
       ) : isError ? (
         <Empty description={<Typography.Text style={{ color: 'inherit' }}>菜单加载失败</Typography.Text>} image={Empty.PRESENTED_IMAGE_SIMPLE} />
       ) : (

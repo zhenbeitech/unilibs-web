@@ -60,6 +60,18 @@ function seedStoredSettings(settings: Partial<ThemeSettings>) {
   window.localStorage.setItem(storageKey, JSON.stringify({ ...createDefaultSettings('#1677ff'), ...settings }));
 }
 
+it('内容宽度独立于主题和导航布局，读取已保存的设置并实时同步', () => {
+  const { renderProvider, current } = createHarness();
+  seedStoredSettings({ contentWidth: 'Fixed' });
+  renderProvider();
+  expect(document.documentElement.dataset.contentWidth).toBe('fixed');
+  act(() => current().applyUiStyle('airy'));
+  act(() => current().updateLayoutPreferences({ navLayout: 'classic' }));
+  expect(document.documentElement.dataset.contentWidth).toBe('fixed');
+  act(() => current().updateLayoutPreferences({ contentWidth: 'Fluid' }));
+  expect(document.documentElement.dataset.contentWidth).toBe('fluid');
+});
+
 describe('createThemeProvider · applyUiStyle（机制化「一个动作两件事」）', () => {
   it('应用 airy：dataset 挂 airy，偏好写入种子色 #ff3b5c + 关紧凑', () => {
     const { renderProvider, current } = createHarness();

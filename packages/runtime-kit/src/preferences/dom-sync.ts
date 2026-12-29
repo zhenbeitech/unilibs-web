@@ -1,5 +1,5 @@
 import { UI_STYLE_PRESETS } from './schema';
-import type { DisplayPreferenceSettings, ThemePack, UiDensity, UiStyleId, UiSurfaceStyle } from './schema';
+import type { ContentWidth, DisplayPreferenceSettings, ThemePack, UiDensity, UiStyleId, UiSurfaceStyle } from './schema';
 
 export function getSystemTheme(): 'light' | 'dark' {
   if (typeof window === 'undefined') {
@@ -23,6 +23,7 @@ export function applyDocumentTheme(
   resolvedThemeMode: 'light' | 'dark',
   uiStyle: UiStyleId = 'classic',
   options?: {
+    contentWidth?: ContentWidth;
     themePacks?: ReadonlyArray<ThemePack>;
     surfaceStyle?: UiSurfaceStyle;
     density?: UiDensity;
@@ -35,6 +36,7 @@ export function applyDocumentTheme(
   const html = document.documentElement;
 
   html.dataset.theme = resolvedThemeMode;
+  html.dataset.contentWidth = options?.contentWidth === 'Fixed' ? 'fixed' : 'fluid';
   html.style.colorScheme = resolvedThemeMode;
   html.classList.toggle('compact-mode', compactAlgorithm);
 

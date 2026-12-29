@@ -14,20 +14,20 @@ afterEach(() => {
 
 describe('EmptyState', () => {
   it('渲染默认插画 + 主文案 + 说明 + 行动按钮', () => {
-    render(<EmptyState title='还没有发稿记录' description='去「内容管理」选一篇内容，再到「媒体列表」选媒体提交发布。' action={<button type='button'>去内容管理</button>} />);
+    const { container } = render(<EmptyState title='还没有发稿记录' description='去「内容管理」选一篇内容，再到「媒体列表」选媒体提交发布。' action={<button type='button'>去内容管理</button>} />);
 
     // 默认插画：收件箱图标挂在软底圆里
-    expect(screen.getByRole('img', { name: 'inbox' })).toBeTruthy();
+    expect(container.querySelector('[data-icon-name="Inbox"]')).toBeTruthy();
     expect(screen.getByText('还没有发稿记录')).toBeTruthy();
     expect(screen.getByText(/去「内容管理」选一篇内容/)).toBeTruthy();
     expect(screen.getByRole('button', { name: '去内容管理' })).toBeTruthy();
   });
 
   it('illustration 传入时整个插画槽交给调用方（默认图标不再出现）；action 可省', () => {
-    const { rerender } = render(<EmptyState title='还没有生成过报告' illustration={<div>MY_ILLUSTRATION</div>} />);
+    const { container, rerender } = render(<EmptyState title='还没有生成过报告' illustration={<div>MY_ILLUSTRATION</div>} />);
 
     expect(screen.getByText('MY_ILLUSTRATION')).toBeTruthy();
-    expect(screen.queryByRole('img', { name: 'inbox' })).toBeNull();
+    expect(container.querySelector('[data-icon-name="Inbox"]')).toBeNull();
 
     rerender(<EmptyState title='还没有生成过报告' />);
     expect(screen.queryByText('MY_ILLUSTRATION')).toBeNull();

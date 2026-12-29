@@ -35,7 +35,7 @@
  * ```
  */
 
-import { MoreOutlined } from '@ant-design/icons';
+import { MoreIcon } from '@zhenbei/unilibs-icons';
 import { App, Button, Dropdown, Flex, Grid, Popconfirm, Table } from 'antd';
 import { PageHeader } from '@zhenbei/unilibs-ui-kit-antd';
 import { useState } from 'react';
@@ -440,7 +440,7 @@ export function TableActions<T = any>({ actions, record, maxCount = 2, showMoreT
             type='text'
             size='small'
             aria-label='更多操作'
-            icon={!showMoreText ? <MoreOutlined /> : undefined}
+            icon={!showMoreText ? <MoreIcon /> : undefined}
             className='!px-1.5'
             onClick={(event) => event.preventDefault()}
           >

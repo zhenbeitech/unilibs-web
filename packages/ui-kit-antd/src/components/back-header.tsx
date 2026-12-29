@@ -1,4 +1,4 @@
-import { ArrowLeftOutlined } from '@ant-design/icons';
+import { BackIcon } from '@zhenbei/unilibs-icons';
 import { Button, Typography } from 'antd';
 import type { CSSProperties, ReactNode } from 'react';
 
@@ -29,7 +29,7 @@ export function BackHeader({ title, onBack, backText = '返回', extra, classNam
         <Button
           type='link'
           aria-label='返回'
-          icon={<ArrowLeftOutlined />}
+          icon={<BackIcon />}
           onClick={onBack}
           style={{ height: 24, paddingInline: 0, fontSize: 16, fontWeight: 600 }}
         >

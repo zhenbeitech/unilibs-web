@@ -23,7 +23,7 @@
  */
 
 import { Button, Col, DatePicker, Form, Input, Row, Select } from 'antd';
-import { ReloadOutlined, SearchOutlined } from '@ant-design/icons';
+import { RefreshIcon, SearchIcon } from '@zhenbei/unilibs-icons';
 import { useState } from 'react';
 import type { FormInstance } from 'antd';
 import type { ReactNode } from 'react';
@@ -291,12 +291,12 @@ export function SearchBar({
           <span className="text-sm font-medium">搜索条件</span>
 
           <div className="flex gap-2">
-            <Button icon={<SearchOutlined />} type="primary" htmlType="submit">
+            <Button icon={<SearchIcon />} type="primary" htmlType="submit">
               {searchButtonText}
             </Button>
 
             {showReset && (
-              <Button icon={<ReloadOutlined />} onClick={handleReset}>
+              <Button icon={<RefreshIcon />} onClick={handleReset}>
                 {resetButtonText}
               </Button>
             )}
@@ -380,12 +380,12 @@ export function SimpleSearchBar({
         style={{ width: extra ? 300 : 200 }}
       />
 
-      <Button type="primary" icon={<SearchOutlined />} onClick={handleSearch}>
+      <Button type="primary" icon={<SearchIcon />} onClick={handleSearch}>
         搜索
       </Button>
 
       {showReset && value && (
-        <Button icon={<ReloadOutlined />} onClick={handleReset}>
+        <Button icon={<RefreshIcon />} onClick={handleReset}>
           重置
         </Button>
       )}

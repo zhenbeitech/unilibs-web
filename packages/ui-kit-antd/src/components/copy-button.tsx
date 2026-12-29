@@ -1,4 +1,4 @@
-import { CheckOutlined, CopyOutlined } from '@ant-design/icons';
+import { CheckIcon, CopyIcon } from '@zhenbei/unilibs-icons';
 import { Button } from 'antd';
 import { useEffect, useState } from 'react';
 
@@ -39,10 +39,6 @@ export interface CopyButtonProps {
 
 /**
  * 复制按钮：成功后短暂显示已复制反馈（1.5s 回落）
- *
- * 上移自家族 console sidebar 壳件（2026-10-07）：lucide-react 图标换已依赖的
- * @ant-design/icons（不新增第三方依赖），宿主侧成功色 CSS 变量不再带入
- * （kit 中性），复制实现经 onCopy 口注入、行为与骨一致。
  */
 export function CopyButton({ text, label = '复制', onCopy }: CopyButtonProps) {
   const [copied, setCopied] = useState(false);
@@ -56,7 +52,7 @@ export function CopyButton({ text, label = '复制', onCopy }: CopyButtonProps) 
   return (
     <Button
       size='small'
-      icon={copied ? <CheckOutlined style={{ fontSize: 12 }} /> : <CopyOutlined style={{ fontSize: 12 }} />}
+      icon={copied ? <CheckIcon style={{ fontSize: 12 }} /> : <CopyIcon style={{ fontSize: 12 }} />}
       onClick={() => {
         void Promise.resolve(onCopy ? onCopy(text) : copyTextByDefault(text)).then((ok) => ok && setCopied(true));
       }}

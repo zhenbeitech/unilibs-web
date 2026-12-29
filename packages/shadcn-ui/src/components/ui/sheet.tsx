@@ -3,7 +3,7 @@ import { Dialog as SheetPrimitive } from '@base-ui/react/dialog';
 import { cn } from '../../lib/utils';
 
 import { Button } from './button';
-import { XIcon } from 'lucide-react';
+import { CloseIcon } from '@zhenbei/unilibs-icons';
 
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
   return <SheetPrimitive.Root data-slot='sheet' {...props} />;
@@ -59,7 +59,7 @@ function SheetContent({
         {children}
         {showCloseButton && (
           <SheetPrimitive.Close data-slot='sheet-close' render={<Button variant='ghost' className='absolute top-3 right-3' size='icon-sm' />}>
-            <XIcon />
+            <CloseIcon />
             <span className='sr-only'>Close</span>
           </SheetPrimitive.Close>
         )}

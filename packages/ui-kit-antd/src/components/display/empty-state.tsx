@@ -9,7 +9,7 @@
 
 import type { ReactNode } from 'react';
 
-import { InboxOutlined } from '@ant-design/icons';
+import { InboxIcon } from '@zhenbei/unilibs-icons';
 
 import { SAMPLED } from './palette';
 
@@ -30,7 +30,7 @@ export function EmptyState({ title, description, action, illustration }: EmptySt
     <div className='flex flex-col items-center justify-center px-6 py-12 text-center'>
       {illustration ?? (
         <div className='mb-4 flex size-16 items-center justify-center rounded-full' style={{ backgroundColor: `var(--ant-color-fill-quaternary, ${SAMPLED.canvas})` }}>
-          <InboxOutlined style={{ fontSize: 24, color: `var(--ant-color-text-quaternary, ${SAMPLED.textSecondary})` }} />
+          <InboxIcon style={{ fontSize: 24, color: `var(--ant-color-text-quaternary, ${SAMPLED.textSecondary})` }} />
         </div>
       )}
 

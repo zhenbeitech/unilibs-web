@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { Select as SelectPrimitive } from '@base-ui/react/select';
 import { cn } from '../../lib/utils';
-import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from 'lucide-react';
+import { CheckIcon, DownIcon, UpIcon } from '@zhenbei/unilibs-icons';
 
 const Select = SelectPrimitive.Root;
 
@@ -34,7 +34,7 @@ function SelectTrigger({
       {...props}
     >
       {children}
-      <SelectPrimitive.Icon render={<ChevronDownIcon className='pointer-events-none size-4 text-muted-foreground' />} />
+      <SelectPrimitive.Icon render={<DownIcon className='pointer-events-none size-4 text-muted-foreground' />} />
     </SelectPrimitive.Trigger>
   );
 }
@@ -103,7 +103,7 @@ function SelectScrollUpButton({ className, ...props }: React.ComponentProps<type
       className={cn("top-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4", className)}
       {...props}
     >
-      <ChevronUpIcon />
+      <UpIcon />
     </SelectPrimitive.ScrollUpArrow>
   );
 }
@@ -115,7 +115,7 @@ function SelectScrollDownButton({ className, ...props }: React.ComponentProps<ty
       className={cn("bottom-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4", className)}
       {...props}
     >
-      <ChevronDownIcon />
+      <DownIcon />
     </SelectPrimitive.ScrollDownArrow>
   );
 }

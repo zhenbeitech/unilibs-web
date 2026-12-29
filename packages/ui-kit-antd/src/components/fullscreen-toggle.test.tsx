@@ -41,12 +41,12 @@ describe('FullscreenToggle（全屏切换按钮）', () => {
     const { container } = render(<FullscreenToggle />);
 
     expect(screen.getByTitle('全屏')).toBeTruthy();
-    expect(container.querySelector('.anticon-fullscreen')).toBeTruthy();
+    expect(container.querySelector('[data-icon-name="Fullscreen"]')).toBeTruthy();
 
     fireEvent.click(screen.getByTitle('全屏'));
     expect(requestFullscreen).toHaveBeenCalledTimes(1);
     expect(screen.getByTitle('退出全屏')).toBeTruthy();
-    expect(container.querySelector('.anticon-fullscreen-exit')).toBeTruthy();
+    expect(container.querySelector('[data-icon-name="ExitFullscreen"]')).toBeTruthy();
   });
 
   it('全屏态：点击调 exitFullscreen 并回到「全屏」', () => {

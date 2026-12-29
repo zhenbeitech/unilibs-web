@@ -1,6 +1,6 @@
 {
   "name": "@zhenbei/unilibs-form-designer",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "Optional AntD form designer for FSML",
   "license": "Apache-2.0",
   "repository": {
@@ -28,7 +28,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@zhenbei/unilibs-form-schema": "0.9.0"
+    "@zhenbei/unilibs-icons": "workspace:*",
+    "@zhenbei/unilibs-form-schema": "0.9.1"
   },
   "devDependencies": {
     "@ant-design/icons": "catalog:",
