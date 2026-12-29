@@ -3,7 +3,7 @@
  * 全家族「单一导出」守卫（2026-10-12）
  *
  * Web 工具供无框架、SSR 等环境直接加载，发布编译后的 ESM 和声明。
- * 其余包保持原有源码入口与 CSS 产物。两个仓库共用版本，禁止重复发布同名包。
+ * 其余包保持原有源码入口与 CSS 产物。各仓库独立版本，禁止重复发布同名包。
  *
  * 单入口的承重结论：optimizeDeps 收录粒度是 specifier，一个口 = 宿主配置在
  * 包内没有可操作的裂缝，「同文件双模块实例」失去前提（runtime-kit 事故沉淀）。
@@ -51,11 +51,18 @@ for (const d of readdirSync(packagesRoot).filter((x) => !x.startsWith('.'))) {
   dependencies.set(name, pkg.dependencies ?? {});
 }
 
+const externalVersions = new Map();
 for (const [name, deps] of dependencies) {
   for (const [dependency, version] of Object.entries(deps)) {
     if (!dependency.startsWith('@zhenbei/unilibs-')) continue;
-    const expected = versions.has(dependency) ? 'workspace:*' : versions.get(name);
-    if (version !== expected) violations.push(`${name}: expected ${dependency}@${expected}, got ${version}`);
+    if (versions.has(dependency)) {
+      if (version !== 'workspace:*') violations.push(`${name}: expected ${dependency}@workspace:*, got ${version}`);
+    } else {
+      if (!/^\d+\.\d+\.\d+$/.test(version)) violations.push(`${name}: ${dependency} must use an exact version, got ${version}`);
+      const previous = externalVersions.get(dependency);
+      if (previous && previous !== version) violations.push(`${name}: inconsistent ${dependency} versions ${previous} and ${version}`);
+      externalVersions.set(dependency, version);
+    }
   }
 }
 
@@ -82,7 +89,7 @@ if (existsSync(siblingFamily)) {
     if (!existsSync(path)) continue;
     const { name, version } = JSON.parse(readFileSync(path, 'utf8'));
     if (versions.has(name)) throw new Error(`Duplicate package in unilibs-ts: ${name}`);
-    if (version !== distinct[0]) throw new Error(`${name}@${version} must match web version ${distinct[0]}`);
+    if (externalVersions.has(name) && version !== externalVersions.get(name)) throw new Error(`${name}@${version} does not match pinned dependency ${externalVersions.get(name)}`);
   }
-  console.log('✓ unilibs-ts and unilibs-web have matching versions and unique names');
+  console.log('✓ unilibs-ts dependencies match pinned versions and names are unique');
 }
