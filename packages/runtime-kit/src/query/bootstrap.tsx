@@ -1,7 +1,7 @@
 /**
  * QueryClient 引导骨架工厂（各宿主 root-provider 逐字同构上移）
  *
- * 三仓共同面全在此：全局单例 + @unilibs/utils defaultQueryClientConfig +
+ * 三仓共同面全在此：全局单例 + @zhenbei/unilibs-utils defaultQueryClientConfig +
  * QueryCache/MutationCache 错误处理 + registerQueryClient/registerRouteAccessPort
  * 接线 + getContext/Provider（骨消费面原样保留）。
  * 产品差异收敛为单一 accessPort（RouteAccessPort：token 判定、会话缓存 key、
@@ -22,7 +22,7 @@
  */
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { defaultQueryClientConfig } from '@unilibs/utils';
+import { defaultQueryClientConfig } from '@zhenbei/unilibs-utils';
 import type { ReactNode } from 'react';
 import { registerQueryClient, registerRouteAccessPort } from '../access/route-access';
 import type { RouteAccessPort } from '../access/route-access';

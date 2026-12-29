@@ -6,11 +6,11 @@
     "build": "pnpm build:css",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "build:css": "pnpm --filter @unilibs/ui-kit-antd build:css && pnpm --filter @unilibs/ui-patterns build:css",
+    "build:css": "pnpm --filter @zhenbei/unilibs-ui-kit-antd build:css && pnpm --filter @zhenbei/unilibs-ui-patterns build:css",
     "check:ui-css": "node scripts/check-ui-css.mjs",
     "lint": "oxlint . && node scripts/check-ui-css.mjs && node scripts/check-single-export.mjs",
     "format": "oxfmt .",
-    "publish:npm": "pnpm --filter @unilibs/ui-kit-antd --filter @unilibs/ui-patterns --filter @unilibs/shadcn-ui run build:css && pnpm -r publish --no-git-checks"
+    "publish:npm": "pnpm --filter @zhenbei/unilibs-ui-kit-antd --filter @zhenbei/unilibs-ui-patterns --filter @zhenbei/unilibs-shadcn-ui run build:css && pnpm -r publish --no-git-checks"
   },
   "engines": {
     "node": ">=22.0.0",

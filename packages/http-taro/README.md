@@ -1,4 +1,4 @@
-# @unilibs/http-taro
+# @zhenbei/unilibs-http-taro
 
 `HttpAdapter` 的 Taro 平台实现：`TaroHttpAdapter`（Taro.request 适配）+ `TaroTokenStorage`
 （Taro 存储 token 层）。依赖 `virtual:taro/api`（Taro 编译器虚拟模块，由 Taro 宿主构建
@@ -12,7 +12,7 @@
 ## 最小用法
 
 ```ts
-import { TaroHttpAdapter, TaroTokenStorage } from '@unilibs/http-taro';
+import { TaroHttpAdapter, TaroTokenStorage } from '@zhenbei/unilibs-http-taro';
 
 const storage = new TaroTokenStorage({ accessTokenKey: 'app_access', refreshTokenKey: 'app_refresh' });
 const adapter = new TaroHttpAdapter();

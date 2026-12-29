@@ -3,6 +3,7 @@
 // 已由各宿主收敛到 ui-patterns（TablePage 页面配方的组成部分）。
 export * from './anchor-popover';
 export * from './back-header';
+export * from './command-palette';
 export * from './connector-icons';
 export * from './copy-button';
 export * from './error-boundary';

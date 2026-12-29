@@ -1,4 +1,4 @@
-# @unilibs/ui-kit-antd
+# @zhenbei/unilibs-ui-kit-antd
 
 AntD 阵营桌面 console 顶层 kit + 预编译 `ui.css`：导航壳、页面通用组件、图表域、
 明快主题（airy）与启动屏。品牌名等宿主差异一律走 props/工厂注入。
@@ -16,7 +16,7 @@ AntD 阵营桌面 console 顶层 kit + 预编译 `ui.css`：导航壳、页面�
 ## 最小用法
 
 ```tsx
-import { createNavTreeAdapter } from '@unilibs/ui-kit-antd';
+import { createNavTreeAdapter } from '@zhenbei/unilibs-ui-kit-antd';
 
 const adapter = createNavTreeAdapter({
   typeVocab: { catalog: 0, leaf: 1 }, // 宿主菜单类型词汇注入

@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { Grid } from 'antd';
+import { App, Grid } from 'antd';
 import { TableActions, TablePage } from './table-page';
 import type { TableColumnsType } from 'antd';
 
@@ -172,5 +172,67 @@ describe('TablePage', () => {
     );
     fireEvent.click(screen.getByText('编辑'));
     expect(onClick).toHaveBeenCalledWith(record);
+  });
+
+  it('(i) TableActions 默认 maxCount=2：前 2 项渲染 AntD 按钮，超出收进更多菜单，hidden 项过滤，confirm 走 Popconfirm', () => {
+    const onEdit = vi.fn();
+    const onDelete = vi.fn();
+    const record = { id: '1', name: 'A' };
+    const { container } = render(
+      <QueryClientProvider client={new QueryClient()}>
+        <TableActions<Row>
+          record={record}
+          actions={[
+            { key: 'edit', label: '编辑', onClick: onEdit },
+            { key: 'delete', label: '删除', danger: true, confirm: { title: '确认删除？' }, onClick: onDelete },
+            { key: 'reset', label: '重置密码', onClick: vi.fn() },
+            { key: 'secret', label: '隐藏操作', hidden: true, onClick: vi.fn() },
+          ]}
+        />
+      </QueryClientProvider>,
+    );
+
+    expect(container.querySelectorAll('button.ant-btn').length).toBeGreaterThanOrEqual(3); // 编辑 + 删除 + 更多触发器
+    expect(screen.queryByText('重置密码')).toBeNull();
+    expect(screen.queryByText('隐藏操作')).toBeNull();
+
+    // 带 confirm 的 inline 操作首次点击弹出确认，不直接执行 onDelete
+    fireEvent.click(screen.getByText('删除'));
+    expect(onDelete).not.toHaveBeenCalled();
+    expect(screen.getByText('确认删除？')).toBeTruthy();
+  });
+
+  it('(j) TableActions 溢出菜单内带 confirm 的条目经 modal.confirm 确认后才执行 onClick', async () => {
+    const onReset = vi.fn();
+    const record = { id: '2', name: 'B' };
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <App>
+          <TableActions<Row>
+            record={record}
+            maxCount={1}
+            actions={[
+              { key: 'edit', label: '编辑', onClick: vi.fn() },
+              {
+                key: 'reset',
+                label: '重置密码',
+                danger: true,
+                confirm: { title: '确认重置密码？', content: '重置后不可恢复', okText: '确认重置', cancelText: '取消' },
+                onClick: onReset,
+              },
+            ]}
+          />
+        </App>
+      </QueryClientProvider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: '更多操作' }));
+    fireEvent.click(await screen.findByText('重置密码'));
+    expect(onReset).not.toHaveBeenCalled();
+    expect(await screen.findByText('重置后不可恢复')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /确\s*认\s*重\s*置/ }));
+    expect(onReset).toHaveBeenCalledTimes(1);
+    expect(onReset).toHaveBeenCalledWith(record);
   });
 });

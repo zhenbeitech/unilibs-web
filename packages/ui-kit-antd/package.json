@@ -1,6 +1,6 @@
 {
-  "name": "@unilibs/ui-kit-antd",
-  "version": "0.7.20",
+  "name": "@zhenbei/unilibs-ui-kit-antd",
+  "version": "0.8.0",
   "type": "module",
   "main": "./src/index.ts",
   "exports": {
@@ -9,6 +9,7 @@
       "default": "./src/index.ts"
     },
     "./themes/airy.css": "./src/themes/airy.css",
+    "./themes/theme-packs.css": "./src/themes/theme-packs.css",
     "./tokens.css": "./src/tokens.css",
     "./ui.css": "./dist/ui.css"
   },
@@ -18,7 +19,7 @@
     "build:css": "node scripts/build-css.mjs"
   },
   "dependencies": {
-    "@unilibs/utils": "workspace:*",
+    "@zhenbei/unilibs-utils": "workspace:*",
     "react-mockframe": "1.1.0"
   },
   "peerDependencies": {

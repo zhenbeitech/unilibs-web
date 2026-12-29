@@ -1,4 +1,4 @@
-# @unilibs/rest-client
+# @zhenbei/unilibs-rest-client
 
 REST 标准协议包（框架 REST 标准的前端消费/构造镜像）：problem+json 错误解析 +
 分页/游标/计数信封 + `q`/`filter`/`page`/`size`/`sort` 列表查询装配。
@@ -13,7 +13,7 @@ REST 标准协议包（框架 REST 标准的前端消费/构造镜像）：probl
 ## 最小用法
 
 ```ts
-import { buildListQuery, parseProblem } from '@unilibs/rest-client';
+import { buildListQuery, parseProblem } from '@zhenbei/unilibs-rest-client';
 
 const params = buildListQuery({ page: 1, size: 20, filter: 'status==active' });
 const problem = parseProblem(errorBody);

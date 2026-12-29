@@ -3,7 +3,7 @@
  * 后端各栈 rest 模块查询协议（Go rest/query、Kotlin unilibs-query）的前端对应件。
  *
  * rsql 构造实现（buildRsqlFilter/buildRsqlSort/camelToSnake 与 ProTable 参数映射）
- * 的正本暂驻 @unilibs/utils（先于本包存在，消费方在用其根入口）；本模块聚合
+ * 的正本暂驻 @zhenbei/unilibs-utils（先于本包存在，消费方在用其根入口）；本模块聚合
  * re-export 该构造面，并补齐「一次装配整组标准 query 参数」的入口 buildListQuery。
  * RSQL 解析器不在本包：前端是构造侧，解析归服务端（正本 §十四）。
  */
@@ -21,7 +21,7 @@ import {
   type RsqlOrGroup,
   type RsqlSortField,
   type StandardListParams,
-} from '@unilibs/utils';
+} from '@zhenbei/unilibs-utils';
 
 import { DEFAULT_PAGE, DEFAULT_SIZE, clampPage, clampSize } from './pagination';
 

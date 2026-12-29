@@ -1,6 +1,6 @@
 /**
- * UI 双轨分层守卫（kernel-layering 模式）：@unilibs/ui-kit-antd 是 console 轨的 antd 包装层。
- * 为什么禁止 @unilibs/ui——双轨制约定 console=antd 轨、portal/user=shadcn 轨，
+ * UI 双轨分层守卫（kernel-layering 模式）：@zhenbei/unilibs-ui-kit-antd 是 console 轨的 antd 包装层。
+ * 为什么禁止 @zhenbei/unilibs-ui——双轨制约定 console=antd 轨、portal/user=shadcn 轨，
  * 同一个 app 内不混用两套组件体系；kit 若引用 shadcn 组件，console 页面会被动拉入
  * 第二套组件系统与 oklch 令牌（_workspace 规则：不引入第二个企业组件系统_）。
  * 文件系统扫描源码，违反即测试失败（可执行的层级封装）。
@@ -23,7 +23,7 @@ function collectSourceFiles(dir: string): string[] {
   return files;
 }
 
-describe('@unilibs/ui-kit-antd 双轨分层守卫', () => {
+describe('@zhenbei/unilibs-ui-kit-antd 双轨分层守卫', () => {
   const srcDir = join(__dirname);
   const files = collectSourceFiles(srcDir);
 
@@ -32,8 +32,8 @@ describe('@unilibs/ui-kit-antd 双轨分层守卫', () => {
     expect(files.some((file) => file.includes(join('src', 'nav')))).toBe(true);
   });
 
-  it('禁止 import @unilibs/ui（两轨不混用）', () => {
-    const offenders = files.filter((file) => /@unilibs\/ui['"]/.test(readFileSync(file, 'utf-8')));
-    expect(offenders, `kit 引用了 shadcn 轨的 @unilibs/ui：${offenders.join(', ')}`).toEqual([]);
+  it('禁止 import @zhenbei/unilibs-ui（两轨不混用）', () => {
+    const offenders = files.filter((file) => /@zhenbei\/unilibs-ui['"]/.test(readFileSync(file, 'utf-8')));
+    expect(offenders, `kit 引用了 shadcn 轨的 @zhenbei/unilibs-ui：${offenders.join(', ')}`).toEqual([]);
   });
 });

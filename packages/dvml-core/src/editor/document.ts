@@ -2,7 +2,7 @@
  * DocumentModel（原方案 §12/§13）：编辑器唯一事实源。
  * 禁止绕过 Command 修改文档（原方案 §87.5）；zustand 等只存 UI 态（§61）。
  */
-import { SCHEMA_VERSION } from '@unilibs/dvml-schema';
+import { SCHEMA_VERSION } from '@zhenbei/unilibs-dvml-schema';
 
 import { deepClone, normalizePage } from '../normalizer';
 import { createBuiltinMaterialRegistry } from '../registry';
@@ -14,7 +14,7 @@ import { createNodeIdAllocator } from './ids';
 import type { DocInternals } from './commands';
 import type { PageValidationResult } from '../validator';
 import type { MaterialRegistry } from '../registry';
-import type { ComponentManifest, NodeStyle, PageDataSource, PageNode, PageSchema, ThemeTokens } from '@unilibs/dvml-schema';
+import type { ComponentManifest, NodeStyle, PageDataSource, PageNode, PageSchema, ThemeTokens } from '@zhenbei/unilibs-dvml-schema';
 
 export interface NodeModel {
   readonly id: string;

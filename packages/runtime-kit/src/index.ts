@@ -1,5 +1,5 @@
 /**
- * @unilibs/runtime-kit —— 控制台运行时机制层
+ * @zhenbei/unilibs-runtime-kit —— 控制台运行时机制层
  * （access / navigation / logger / auth / feedback / query / telemetry / plugin / preferences）
  *
  * 分层契约（2026-09-16，接口优先）：

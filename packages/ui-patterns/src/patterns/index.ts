@@ -1,4 +1,4 @@
-// @unilibs/ui-patterns/patterns - 页面布局模式
+// @zhenbei/unilibs-ui-patterns/patterns - 页面布局模式
 export * from './page-container';
 export * from './page-patterns';
 export * from './form-page-shell';

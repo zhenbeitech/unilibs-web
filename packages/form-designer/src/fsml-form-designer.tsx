@@ -23,9 +23,9 @@ import {
   PlusOutlined,
 } from "@ant-design/icons";
 
-import { defaultFormFieldRegistry, validateFormDsl } from "@unilibs/form-schema";
-import type { FormFieldRegistry, FormLogicRule } from "@unilibs/form-schema";
-import type { FormDsl, FormElement, FormElementType, FormPage } from "@unilibs/form-schema";
+import { defaultFormFieldRegistry, validateFormDsl } from "@zhenbei/unilibs-form-schema";
+import type { FormFieldRegistry, FormLogicRule } from "@zhenbei/unilibs-form-schema";
+import type { FormDsl, FormElement, FormElementType, FormPage } from "@zhenbei/unilibs-form-schema";
 
 let idSeed = 0;
 function genId(prefix: string) {

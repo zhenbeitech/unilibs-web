@@ -1,6 +1,6 @@
 {
-  "name": "@unilibs/utils",
-  "version": "0.7.20",
+  "name": "@zhenbei/unilibs-utils",
+  "version": "0.8.0",
   "type": "module",
   "main": "./src/index.ts",
   "exports": {

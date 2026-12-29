@@ -11,7 +11,7 @@
     "isolatedModules": true,
     "types": ["node"],
     "paths": {
-      "@unilibs/shadcn-ui/*": ["./src/*"]
+      "@zhenbei/unilibs-shadcn-ui/*": ["./src/*"]
     }
   },
   "include": ["src"]

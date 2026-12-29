@@ -1,5 +1,5 @@
 /**
- * 通用轻量 logger（@unilibs/utils）
+ * 通用轻量 logger（@zhenbei/unilibs-utils）
  *
  * @description 纯函数、零依赖、零副作用，供所有 packages/* 与非 console 宿主使用。
  *

@@ -92,3 +92,21 @@ describe('useNavOpenKeys（派生 + 会话内合并，通用规则 4）', () => 
     expect(harness).toHaveBeenCalledWith([]);
   });
 });
+
+describe('NavMenu 前端业务域分组（section）', () => {
+  it('展开态渲染 section 分组小标题，折叠态隐藏文本分组标题避免截断', () => {
+    const sectionedNodes: Array<NavMenuNode> = [
+      { key: '/', label: '仪表盘', section: '概览' },
+      { key: '/users', label: '用户管理', section: '身份与访问' },
+      { key: '/roles', label: '角色管理', section: '身份与访问' },
+    ];
+
+    const { rerender } = render(<NavMenu nodes={sectionedNodes} activeKey='/' onActivate={() => {}} collapsed={false} />);
+    expect(screen.getByText('概览')).toBeTruthy();
+    expect(screen.getByText('身份与访问')).toBeTruthy();
+
+    rerender(<NavMenu nodes={sectionedNodes} activeKey='/' onActivate={() => {}} collapsed />);
+    expect(screen.queryByText('概览')).toBeNull();
+    expect(screen.queryByText('身份与访问')).toBeNull();
+  });
+});

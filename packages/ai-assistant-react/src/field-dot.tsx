@@ -3,10 +3,10 @@ import { createPortal } from 'react-dom';
 import { Popover } from 'antd';
 import {
   createOverlayEngine, resolveAdapter, startFieldScanner,
-} from '@unilibs/ai-assistant-core';
+} from '@zhenbei/unilibs-ai-assistant-core';
 import { useAiAssistant, useAiStream } from './provider';
 import { AiResultCard } from './result-card';
-import type { AiAction } from '@unilibs/ai-assistant-core';
+import type { AiAction } from '@zhenbei/unilibs-ai-assistant-core';
 
 /** 创造性动作产出不稳定，不写结果缓存（spec §4.1）。 */
 const CREATIVE = new Set(['polish', 'expand', 'tone', 'continue']);

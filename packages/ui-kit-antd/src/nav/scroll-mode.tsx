@@ -13,7 +13,7 @@
 
 import { createContext, useContext } from 'react';
 import type { ReactNode } from 'react';
-import type { LayoutScrollMode } from '@unilibs/utils';
+import type { LayoutScrollMode } from '@zhenbei/unilibs-utils';
 
 export const NavScrollModeContext = createContext<LayoutScrollMode>('viewport');
 

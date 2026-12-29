@@ -1,11 +1,11 @@
 /**
- * 通用轻量偏好设置工具（@unilibs/utils · preferences 域）
+ * 通用轻量偏好设置工具（@zhenbei/unilibs-utils · preferences 域）
  *
  * @description 主题/偏好类型的纯函数读写（无 React、无运行时依赖）。
  *
- * ⚠ 类型权威源在 @unilibs/runtime-kit/src/preferences/schema.ts（家族运行时
+ * ⚠ 类型权威源在 @zhenbei/unilibs-runtime-kit/src/preferences/schema.ts（家族运行时
  * theme-provider/storage 均消费彼处）；本模块是给不依赖 runtime-kit 的宿主
- * （@unilibs/ui-kit-antd 等轻量场景）用的镜像。修改类型形状先改 kit 权威源、
+ * （@zhenbei/unilibs-ui-kit-antd 等轻量场景）用的镜像。修改类型形状先改 kit 权威源、
  * 再同步本镜像，禁止只改一边导致结构漂移。
  */
 
@@ -18,12 +18,68 @@ export type NavTheme = 'light' | 'dark';
 export type LayoutMode = 'side' | 'top' | 'mix';
 export type ContentWidth = 'Fluid' | 'Fixed';
 
-/**
- * 视觉风格轴（2026-10-12 theme-abstraction 设计，与 kit 权威源同步）。与明暗轴
- * （themeMode）正交：环境轴管明暗映射，风格轴管整套视觉语言包，4 象限全部有效
- * （见 theme-tokens.md §〇正交模型）。内部 id 正名 `airy`，UI 名「明快」。
- */
-export type UiStyleId = 'classic' | 'airy';
+export type BuiltinThemePackId = 'linear' | 'airy' | 'studio' | 'classic';
+export type UiStyleId = BuiltinThemePackId | (string & {});
+
+export type UiDensity = 'compact' | 'comfortable' | 'spacious';
+export type UiRadiusPreset = 'sharp' | 'medium' | 'round';
+export type UiSurfaceStyle = 'bordered' | 'elevated' | 'minimal';
+
+export interface ThemePackSurfacePalette {
+  bgLayout: string;
+  bgContainer: string;
+  bgElevated: string;
+  border: string;
+  borderSecondary: string;
+  split: string;
+  textHeading: string;
+  text: string;
+  textSecondary: string;
+  textTertiary: string;
+  tableHeaderBg: string;
+  tableHeaderColor: string;
+  tableRowHoverBg: string;
+  sidebarBg?: string;
+}
+
+export interface ThemePack {
+  schemaVersion: 1;
+  id: UiStyleId;
+  name: string;
+  description: string;
+  defaults: {
+    colorPrimary: string;
+    density: UiDensity;
+    radiusPreset: UiRadiusPreset;
+    surfaceStyle: UiSurfaceStyle;
+    colorSuccess?: string;
+    colorWarning?: string;
+    colorError?: string;
+  };
+  light?: ThemePackSurfacePalette;
+  dark?: ThemePackSurfacePalette;
+  chartPalette?: {
+    light: ReadonlyArray<string>;
+    dark: ReadonlyArray<string>;
+  };
+  cssScope?: string;
+  preview: {
+    light: { canvas: string; surface: string; sidebar: string; accent: string };
+    dark: { canvas: string; surface: string; sidebar: string; accent: string };
+  };
+}
+
+export interface PortableThemeProfile {
+  schemaVersion: 1;
+  uiStyle?: UiStyleId;
+  themeMode?: ThemeMode;
+  colorPrimary?: string;
+  density?: UiDensity;
+  radiusPreset?: UiRadiusPreset;
+  surfaceStyle?: UiSurfaceStyle;
+  navTheme?: NavTheme;
+  navLayout?: NavLayoutMode;
+}
 
 /** 视觉风格预设（与 kit 权威源 UiStylePreset 同形；cssScope/seeds 是声明性数据，classic 均无） */
 export interface UiStylePreset {
@@ -31,7 +87,7 @@ export interface UiStylePreset {
   /** UI 展示名 */
   name: string;
   /** CSS 作用域标记（classic 无 = 不挂 dataset；airy = `data-ui-style="airy"` 与 `.theme-scope-airy` 双作用域） */
-  cssScope?: 'airy';
+  cssScope?: string;
   /** 主题自带种子：应用时显式取键写入对应 ThemeSettings 字段（不整包 spread）；compactAlgorithm 缺省 = 不动 */
   seeds?: { colorPrimary: string; compactAlgorithm?: boolean };
 }
@@ -60,11 +116,14 @@ export interface ThemeSettings {
    * 对象字面量与旧存储零破坏；读路径缺省 `'classic'`。
    */
   uiStyle?: UiStyleId;
+  /** 界面密度档位（compact/comfortable/spacious，与 kit 权威源同步） */
+  density?: UiDensity;
+  /** 圆角刻度（sharp/medium/round） */
+  radiusPreset?: UiRadiusPreset;
+  /** 表面材质（bordered/elevated/minimal） */
+  surfaceStyle?: UiSurfaceStyle;
   /**
-   * 存储版本标记（2026-09-25 加法式，与 kit 权威源同步）。可选字段保证存量宿主
-   * 字面量零破坏；v1 = 无此字段的窗口期（602c7b5，旧映射 side→classic），v2 = 现行
-   * 映射 side→mixed + 读路径一次性纠偏。缺标记 + 旧映射推导值视为机器写回，
-   * 按现行映射重推导；带标记的值视为用户主动选择，不再改动。
+   * 存储版本标记（与 kit 权威源同步）。
    */
   settingsVersion?: number;
 }
@@ -75,6 +134,9 @@ export interface ThemePreferenceSettings {
   compactAlgorithm: boolean;
   /** 视觉风格轴（与 kit 权威源同步加法；可选，读路径缺省 classic） */
   uiStyle?: UiStyleId;
+  density?: UiDensity;
+  radiusPreset?: UiRadiusPreset;
+  surfaceStyle?: UiSurfaceStyle;
 }
 
 export interface LayoutPreferenceSettings {
@@ -109,8 +171,8 @@ export interface ThemeStorageWriteOptions {
 
 export const DEFAULT_THEME_SETTINGS_STORAGE_KEY = 'theme-settings';
 
-/** 主题设置存储版本（与 kit 权威源 THEME_SETTINGS_STORAGE_VERSION 同步：v2 = 现行映射 + 一次性纠偏 + 写路径盖章）。 */
-export const THEME_SETTINGS_STORAGE_VERSION = 2;
+/** 主题设置存储版本（与 kit 权威源 THEME_SETTINGS_STORAGE_VERSION 同步）。 */
+export const THEME_SETTINGS_STORAGE_VERSION = 4;
 
 export const defaultSettings: ThemeSettings = {
   themeMode: 'system',
@@ -175,10 +237,23 @@ export const THEME_COLOR_PRESETS = [
   { key: '酱紫', color: '#722ed1' },
 ] as const;
 
+export const MODERN_COLOR_PRESETS = [
+  { key: '电光紫', color: '#6c47ff' },
+  { key: '极简黑', color: '#18181b' },
+  { key: '靛蓝', color: '#635bff' },
+  { key: '钴蓝', color: '#2563eb' },
+  { key: '天青', color: '#0284c7' },
+  { key: '雅青', color: '#0d9488' },
+  { key: '翠绿', color: '#059669' },
+  { key: '琥珀', color: '#d97706' },
+  { key: '玫红', color: '#e11d48' },
+  { key: '紫罗兰', color: '#7c3aed' },
+] as const;
+
 /**
  * 视觉风格预设注册表（与 kit 权威源 UI_STYLE_PRESETS 同值镜像；漂移由
  * runtime-kit schema.test 镜像等价断言兜住）。airy 自带种子沿用家族已
- * 交付语义「明快=关紧凑」，CSS 形制映射随 @unilibs/ui-kit-antd/themes/airy.css 发行。
+ * 交付语义「明快=关紧凑」，CSS 形制映射随 @zhenbei/unilibs-ui-kit-antd/themes/airy.css 发行。
  */
 export const UI_STYLE_PRESETS: ReadonlyArray<UiStylePreset> = [
   { id: 'classic', name: '经典' },

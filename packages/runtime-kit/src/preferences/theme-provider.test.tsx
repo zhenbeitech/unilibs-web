@@ -14,6 +14,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { UI_STYLE_PRESETS, createDefaultSettings } from './schema';
 import type { ThemeSettings, UiStylePreset } from './schema';
+import { BUILTIN_THEME_PACKS } from './theme-packs';
+import { createUnilibsThemeConfig } from './theme-config';
 import { createThemeSettingsStorage } from './storage';
 import { createThemeProvider } from './theme-provider';
 import type { ThemeContextValue } from './theme-provider';
@@ -203,5 +205,175 @@ describe('createThemeProvider · context 顶层 uiStyle（抽屉「主题」段�
     act(() => current().applyUiStyle('airy'));
 
     expect(current().uiStyle).toBe('airy');
+  });
+});
+
+describe('createThemeProvider · ThemePack 模式（opt-in）与 legacy 隔离', () => {
+  function createThemePackHarness() {
+    storageKey = `test-theme-pack-${Math.random().toString(36).slice(2)}`;
+    const defaults: ThemeSettings = {
+      ...createDefaultSettings('#6c47ff'),
+      uiStyle: 'clerk',
+      compactAlgorithm: false,
+      density: 'comfortable',
+      radiusPreset: 'medium',
+      surfaceStyle: 'bordered',
+    };
+    const { ThemeProvider, useThemeContext } = createThemeProvider({
+      createThemeConfig: createUnilibsThemeConfig,
+      defaults,
+      storage: createThemeSettingsStorage({ storageKey, defaults, migrateOnUpgrade: true }),
+      themePacks: BUILTIN_THEME_PACKS,
+    });
+
+    let latest: ThemeContextValue | undefined;
+    function Probe() {
+      latest = useThemeContext();
+      return null;
+    }
+    render(
+      <ThemeProvider>
+        <Probe />
+      </ThemeProvider>,
+    );
+    return () => latest!;
+  }
+
+  it('legacy 模式未传 themePacks 时：themePacks 为 undefined 且不挂 surfaceStyle/density dataset', () => {
+    delete document.documentElement.dataset.surfaceStyle;
+    delete document.documentElement.dataset.density;
+    const { renderProvider, current } = createHarness();
+    renderProvider();
+
+    expect(current().themePacks).toBeUndefined();
+    expect(document.documentElement.dataset.surfaceStyle).toBeUndefined();
+    expect(document.documentElement.dataset.density).toBeUndefined();
+  });
+
+  it('ThemePack 模式下切 pack 始终应用目标 pack.defaults（含切到 classic），resetThemeOverrides 恢复当前 pack 默认', () => {
+    const current = createThemePackHarness();
+    expect(current().uiStyle).toBe('clerk');
+    expect(document.documentElement.dataset.uiStyle).toBe('clerk');
+    expect(document.documentElement.dataset.surfaceStyle).toBe('bordered');
+    expect(document.documentElement.dataset.density).toBe('comfortable');
+
+    act(() => current().applyUiStyle('stripe'));
+    expect(current().uiStyle).toBe('stripe');
+    expect(current().themePreferences.colorPrimary).toBe('#635bff');
+    expect(current().themePreferences.surfaceStyle).toBe('elevated');
+    expect(document.documentElement.dataset.uiStyle).toBe('stripe');
+    expect(document.documentElement.dataset.surfaceStyle).toBe('elevated');
+
+    // 用户自定义微调后再一键恢复当前主题默认
+    act(() => current().updateThemePreferences({ colorPrimary: '#7c3aed', radiusPreset: 'sharp', density: 'compact' }));
+    expect(current().themePreferences.compactAlgorithm).toBe(true);
+    expect(current().themePreferences.radiusPreset).toBe('sharp');
+
+    act(() => current().resetThemeOverrides());
+    expect(current().themePreferences.colorPrimary).toBe('#635bff');
+    expect(current().themePreferences.radiusPreset).toBe('round');
+    expect(current().themePreferences.density).toBe('comfortable');
+    expect(current().themePreferences.compactAlgorithm).toBe(false);
+
+    // 切到 classic 无条件应用 classic.defaults（不走旧快照红线 2）
+    act(() => current().applyUiStyle('classic'));
+    expect(current().uiStyle).toBe('classic');
+    expect(current().themePreferences.colorPrimary).toBe('#1677ff');
+    expect(current().themePreferences.density).toBe('compact');
+    expect(current().themePreferences.radiusPreset).toBe('sharp');
+
+    // 导入 profile 生效
+    act(() =>
+      current().applyThemeProfile({
+        uiStyle: 'linear',
+        themeMode: 'dark',
+        colorPrimary: '#18181b',
+        density: 'spacious',
+        radiusPreset: 'sharp',
+        surfaceStyle: 'bordered',
+      }),
+    );
+    expect(current().uiStyle).toBe('linear');
+    expect(current().isDarkMode).toBe(true);
+    expect(current().themePreferences.colorPrimary).toBe('#18181b');
+    expect(current().exportCurrentThemeProfile().uiStyle).toBe('linear');
+  });
+
+  it('applyThemeProfile 省略 uiStyle 时保留用户既有微调字段，不回落覆盖为 activeThemePack.defaults', () => {
+    const current = createThemePackHarness();
+    act(() => current().updateThemePreferences({ colorPrimary: '#7c3aed', radiusPreset: 'round', density: 'compact', surfaceStyle: 'elevated' }));
+
+    // 仅导入 themeMode，不携带 uiStyle：既有微调必须完整保留
+    act(() => current().applyThemeProfile({ themeMode: 'dark' }));
+    expect(current().isDarkMode).toBe(true);
+    expect(current().themePreferences.colorPrimary).toBe('#7c3aed');
+    expect(current().themePreferences.radiusPreset).toBe('round');
+    expect(current().themePreferences.density).toBe('compact');
+    expect(current().themePreferences.surfaceStyle).toBe('elevated');
+  });
+
+  it('externalThemeProfile 作为默认层注入：本地已有用户偏好时用户偏好赢；异步到达且无本地偏好时自动生效', () => {
+    const keyWithStored = `test-ext-stored-${Math.random().toString(36).slice(2)}`;
+    const defaults: ThemeSettings = {
+      ...createDefaultSettings('#4f46e5'),
+      uiStyle: 'linear',
+      compactAlgorithm: false,
+      density: 'comfortable',
+      radiusPreset: 'medium',
+      surfaceStyle: 'bordered',
+    };
+    window.localStorage.setItem(
+      keyWithStored,
+      JSON.stringify({ ...defaults, uiStyle: 'studio', colorPrimary: '#7c3aed' }),
+    );
+    const { ThemeProvider: StoredProvider, useThemeContext: useStored } = createThemeProvider({
+      createThemeConfig: createUnilibsThemeConfig,
+      defaults,
+      storage: createThemeSettingsStorage({ storageKey: keyWithStored, defaults, migrateOnUpgrade: true }),
+      themePacks: BUILTIN_THEME_PACKS,
+    });
+    let storedCtx: ThemeContextValue | undefined;
+    function StoredProbe() {
+      storedCtx = useStored();
+      return null;
+    }
+    render(
+      <StoredProvider externalThemeProfile={{ uiStyle: 'airy', colorPrimary: '#e11d48' }}>
+        <StoredProbe />
+      </StoredProvider>,
+    );
+    // 已持久化的用户偏好优先于 externalThemeProfile
+    expect(storedCtx!.uiStyle).toBe('studio');
+    expect(storedCtx!.themePreferences.colorPrimary).toBe('#7c3aed');
+    window.localStorage.removeItem(keyWithStored);
+
+    // 异步 post-mount 注入：本地尚无用户存储时，externalThemeProfile 更新应生效
+    const keyAsync = `test-ext-async-${Math.random().toString(36).slice(2)}`;
+    const { ThemeProvider: AsyncProvider, useThemeContext: useAsync } = createThemeProvider({
+      createThemeConfig: createUnilibsThemeConfig,
+      defaults,
+      storage: createThemeSettingsStorage({ storageKey: keyAsync, defaults, migrateOnUpgrade: true }),
+      themePacks: BUILTIN_THEME_PACKS,
+    });
+    let asyncCtx: ThemeContextValue | undefined;
+    function AsyncProbe() {
+      asyncCtx = useAsync();
+      return null;
+    }
+    const { rerender } = render(
+      <AsyncProvider>
+        <AsyncProbe />
+      </AsyncProvider>,
+    );
+    expect(asyncCtx!.uiStyle).toBe('linear');
+
+    rerender(
+      <AsyncProvider externalThemeProfile={{ uiStyle: 'stripe', colorPrimary: '#635bff' }}>
+        <AsyncProbe />
+      </AsyncProvider>,
+    );
+    expect(asyncCtx!.uiStyle).toBe('stripe');
+    expect(asyncCtx!.themePreferences.colorPrimary).toBe('#635bff');
+    window.localStorage.removeItem(keyAsync);
   });
 });

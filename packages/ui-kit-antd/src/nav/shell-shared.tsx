@@ -10,7 +10,7 @@ import { MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons';
 import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 import type { ThemeConfig } from 'antd';
 import type { MenuProps } from 'antd';
-import type { LayoutScreenMode, LayoutScrollMode } from '@unilibs/utils';
+import type { LayoutScreenMode, LayoutScrollMode } from '@zhenbei/unilibs-utils';
 import type { NavMenuNode } from './contracts';
 import { NavAnchor, NavMenu, isModifiedClick } from './nav-menu';
 import { firstLeafPath } from './selection';
@@ -20,8 +20,8 @@ export const NAV_HEADER_HEIGHT = 56;
 export const NAV_SUB_HEADER_HEIGHT = 48;
 /** rail 图标轨宽度（设计 §5.4：64px 常驻） */
 export const NAV_RAIL_WIDTH = 64;
-/** 侧栏品牌区高度（现状 h-16 口径） */
-export const NAV_SIDEBAR_HEADER_HEIGHT = 64;
+/** 侧栏品牌区高度（与顶栏 56px 精确齐平，消除错台感） */
+export const NAV_SIDEBAR_HEADER_HEIGHT = 56;
 /** trailing 槽内间距：36px 图标热区之间的最小呼吸位（2px 会贴死，badge/聚焦环撞邻） */
 export const NAV_HEADER_TRAILING_GAP = 8;
 
@@ -114,7 +114,6 @@ export function NavHeaderBar({ screenMode, fixedHeader, height = NAV_HEADER_HEIG
     paddingInline: navContentPadding(screenMode),
     background: token.colorBgContainer,
     borderBottom: `1px solid ${token.colorBorderSecondary}`,
-    boxShadow: subtle ? undefined : token.boxShadowSecondary,
   };
 
   // center 双形态（2026-09-25 修订）：带模块条的顶栏（top/mixed 虽已不再传 center）
@@ -123,7 +122,7 @@ export function NavHeaderBar({ screenMode, fixedHeader, height = NAV_HEADER_HEIG
   const flexCenter = moduleBar && center ? <div style={{ flex: '1 1 0%', minWidth: 0, overflow: 'hidden', paddingInline: 8 }}>{center}</div> : null;
 
   return (
-    <div style={surfaceStyle}>
+    <div className={fixedHeader && !subtle ? 'unilibs-nav-header unilibs-nav-header--fixed' : 'unilibs-nav-header'} style={surfaceStyle}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 4, minWidth: 0, flex: '1 1 auto' }}>
         {hamburger}
         {leading}
@@ -162,26 +161,39 @@ export interface NavSidebarSurfaceProps {
   children: ReactNode;
 }
 
-/** 侧栏内表面：品牌头（现状 h-16 口径）+ 可滚动菜单体 */
+/** 侧栏内表面：品牌头（56px 与顶栏齐平）+ 细分隔线 + 可滚动菜单体 */
 export function NavSidebarSurface({ brand, collapsed = false, children }: NavSidebarSurfaceProps) {
+  const { token } = antdTheme.useToken();
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
+    <div
+      className='unilibs-nav-sider-surface'
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        height: '100%',
+        overflow: 'hidden',
+        borderInlineEnd: `1px solid ${token.colorBorderSecondary}`,
+      }}
+    >
       {brand ? (
         <div
+          className='unilibs-nav-sider-brand'
           style={{
             height: NAV_SIDEBAR_HEADER_HEIGHT,
             flex: 'none',
             display: 'flex',
             alignItems: 'center',
             gap: 12,
-            paddingInline: collapsed ? 16 : 24,
+            paddingInline: collapsed ? 16 : 20,
             overflow: 'hidden',
+            borderBottom: `1px solid ${token.colorBorderSecondary}`,
           }}
         >
           {brand}
         </div>
       ) : null}
-      <div style={{ flex: '1 1 0%', minHeight: 0, overflow: 'auto', paddingInline: 8, paddingBlockEnd: 12 }}>{children}</div>
+      <div style={{ flex: '1 1 0%', minHeight: 0, overflow: 'auto', paddingInline: 6, paddingBlock: 8 }}>{children}</div>
     </div>
   );
 }

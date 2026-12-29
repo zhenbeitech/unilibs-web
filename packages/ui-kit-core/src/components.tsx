@@ -5,7 +5,7 @@
 
 import type { ReactNode } from 'react';
 
-import type { Tone } from '@unilibs/design-tokens';
+import type { Tone } from '@zhenbei/unilibs-design-tokens';
 
 import type { UiKit } from './kit';
 

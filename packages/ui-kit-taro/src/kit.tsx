@@ -11,8 +11,8 @@
 import { Button as NutButton, Empty as NutEmpty } from '@nutui/nutui-react-taro';
 import { Text as TaroText, View as TaroView } from '@tarojs/components';
 
-import { toneColors, toneWeakColors } from '@unilibs/design-tokens';
-import type { Tone, UiKit } from '@unilibs/ui-kit-core';
+import { toneColors, toneWeakColors } from '@zhenbei/unilibs-design-tokens';
+import type { Tone, UiKit } from '@zhenbei/unilibs-ui-kit-core';
 
 function InlineTag(props: { text: string; tone: Tone }) {
   return (

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { App, Input, Modal, Typography } from 'antd';
-import { resolveAdapter } from '@unilibs/ai-assistant-core';
+import { resolveAdapter } from '@zhenbei/unilibs-ai-assistant-core';
 import { useAiAssistant } from './provider';
 import type { InputRef } from 'antd';
 

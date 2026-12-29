@@ -1,7 +1,7 @@
-# @unilibs/http
+# @zhenbei/unilibs-http
 
 `HttpAdapter` 核心包：fetch 平台标准实现 + 401 单飞刷新 + token 存储 + SSE 帧解析。
-零第三方传输依赖（ky 见 `@unilibs/http-ky`、Taro 见 `@unilibs/http-taro`）。
+零第三方传输依赖（ky 见 `@zhenbei/unilibs-http-ky`、Taro 见 `@zhenbei/unilibs-http-taro`）。
 
 ## 核心导出
 
@@ -14,7 +14,7 @@
 ## 最小用法
 
 ```ts
-import { FetchHttpAdapter, createAuthHooks } from '@unilibs/http';
+import { FetchHttpAdapter, createAuthHooks } from '@zhenbei/unilibs-http';
 
 const adapter = new FetchHttpAdapter();
 const hooks = createAuthHooks({ /* refresh / onSessionExpired 等宿主端口 */ });

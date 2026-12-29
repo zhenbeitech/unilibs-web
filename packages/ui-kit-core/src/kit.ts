@@ -7,7 +7,7 @@
 
 import type { CSSProperties, ReactNode } from 'react';
 
-import type { Tone } from '@unilibs/design-tokens';
+import type { Tone } from '@zhenbei/unilibs-design-tokens';
 
 /** 平台原语：返回 ReactNode 而非组件引用——kit 实现可自由映射到 antd/NutUI/RN */
 export interface UiKit {

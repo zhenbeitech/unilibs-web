@@ -3,7 +3,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { bindComponents } from '@unilibs/ui-kit-core';
+import { bindComponents } from '@zhenbei/unilibs-ui-kit-core';
 import { createDomKit } from './kit';
 
 describe('ui-kit-dom', () => {

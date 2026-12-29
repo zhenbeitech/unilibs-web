@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { createAuthHooks } from './auth-hooks';
 import type { TokenManager } from './auth-hooks';
-import type { ResponseHookContext } from '@unilibs/utils';
+import type { ResponseHookContext } from '@zhenbei/unilibs-utils';
 
 function createContext(partial: Partial<ResponseHookContext> = {}): ResponseHookContext {
   return {

@@ -3,7 +3,7 @@
  *
  * @description
  * 声量份额/引用分类两处复用。主题走 option 通道：EchartsChart
- * （@unilibs/ui-kit-antd/echarts-chart）不持 theme 参数，AIRY_ECHARTS_THEME
+ * （@zhenbei/unilibs-ui-kit-antd/echarts-chart）不持 theme 参数，AIRY_ECHARTS_THEME
  * 的 option 同构键（color/legend/tooltip）并入 option，pie 系列默认键（空心
  * ['58%','78%']）并入 series——registerTheme 通道在 EchartsChart 封装下不生效
  * （见 airy-theme.ts 头注）。环偏左给右侧竖排图例让位，环心可挂一份额大数。

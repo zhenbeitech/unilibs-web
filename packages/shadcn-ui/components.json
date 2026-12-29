@@ -11,10 +11,10 @@
   },
   "iconLibrary": "lucide",
   "aliases": {
-    "components": "@unilibs/shadcn-ui/components",
-    "ui": "@unilibs/shadcn-ui/components/ui",
-    "utils": "@unilibs/shadcn-ui/lib/utils",
-    "hooks": "@unilibs/shadcn-ui/hooks",
-    "lib": "@unilibs/shadcn-ui/lib"
+    "components": "@zhenbei/unilibs-shadcn-ui/components",
+    "ui": "@zhenbei/unilibs-shadcn-ui/components/ui",
+    "utils": "@zhenbei/unilibs-shadcn-ui/lib/utils",
+    "hooks": "@zhenbei/unilibs-shadcn-ui/hooks",
+    "lib": "@zhenbei/unilibs-shadcn-ui/lib"
   }
 }

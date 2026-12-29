@@ -1,5 +1,5 @@
 /**
- * 主题设置持久化（@unilibs/runtime-kit · preferences）
+ * 主题设置持久化（@zhenbei/unilibs-runtime-kit · preferences）
  *
  * 存储键与默认值经工厂注入（键名是产品决策，如 console-theme-settings）；
   * 读写防御（SSR 守卫 + 坏 JSON 吞错回落）是机制。
@@ -24,7 +24,7 @@
  * 回切 classic 时 pop 整组恢复（读即清，防快照永久泄漏）；坏 JSON 吞错按缺失处理。
  */
 
-import { legacyLayoutToNavLayout, legacyLayoutToNavLayoutV1 } from '@unilibs/utils';
+import { legacyLayoutToNavLayout, legacyLayoutToNavLayoutV1 } from '@zhenbei/unilibs-utils';
 import { THEME_SETTINGS_STORAGE_VERSION } from './schema';
 import type { ThemeSettings } from './schema';
 
@@ -35,8 +35,10 @@ export interface UiStyleSnapshot {
 }
 
 export interface ThemeSettingsStorage {
-  readStoredThemeSettings: (initialSettings?: Partial<ThemeSettings>) => ThemeSettings;
+  readStoredThemeSettings: (initialSettings?: Partial<ThemeSettings>, baseOverrides?: Partial<ThemeSettings>) => ThemeSettings;
   persistThemeSettings: (themeSettings: ThemeSettings) => void;
+  /** 可选：判断当前浏览器存储中是否已存在有效用户持久化记录（供 externalThemeProfile 判定用户优先权） */
+  hasStoredThemeSettings?: () => boolean;
   /**
    * 应用非 classic 预设前暂存主题偏好快照；已有快照不覆盖（防嵌套切换丢底）。
    * **可选**（2026-10-12 加法式）：kit createThemeSettingsStorage 产物恒带；
@@ -48,8 +50,8 @@ export interface ThemeSettingsStorage {
   popUiStyleSnapshot?: () => UiStyleSnapshot | null;
 }
 
-export function createThemeSettingsStorage(options: { storageKey: string; defaults: ThemeSettings }): ThemeSettingsStorage {
-  const { storageKey, defaults } = options;
+export function createThemeSettingsStorage(options: { storageKey: string; defaults: ThemeSettings; migrateOnUpgrade?: boolean }): ThemeSettingsStorage {
+  const { storageKey, defaults, migrateOnUpgrade = false } = options;
 
   // 快照 side-key：随宿主 storageKey 作用域隔离，多宿主同 localStorage 互不可见
   const uiStyleSnapshotKey = `${storageKey}:ui-style-snapshot`;
@@ -98,32 +100,71 @@ export function createThemeSettingsStorage(options: { storageKey: string; defaul
   return {
     stashUiStyleSnapshot,
     popUiStyleSnapshot,
-    readStoredThemeSettings(initialSettings?: Partial<ThemeSettings>): ThemeSettings {
+    hasStoredThemeSettings(): boolean {
       if (typeof window === 'undefined') {
-        return { ...defaults, ...initialSettings };
+        return false;
+      }
+      try {
+        const stored = window.localStorage.getItem(storageKey);
+        if (!stored) return false;
+        const parsed = JSON.parse(stored) as { settingsVersion?: unknown };
+        if (migrateOnUpgrade) {
+          const storedVersion = typeof parsed?.settingsVersion === 'number' ? parsed.settingsVersion : 0;
+          if (storedVersion < THEME_SETTINGS_STORAGE_VERSION) {
+            return false;
+          }
+        }
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    readStoredThemeSettings(initialSettings?: Partial<ThemeSettings>, baseOverrides?: Partial<ThemeSettings>): ThemeSettings {
+      const filteredBaseOverrides = baseOverrides
+        ? (Object.fromEntries(
+            Object.entries(baseOverrides).filter(([_, value]) => value !== undefined),
+          ) as Partial<ThemeSettings>)
+        : {};
+      const filteredInitialSettings = initialSettings
+        ? (Object.fromEntries(
+            Object.entries(initialSettings).filter(([_, value]) => value !== undefined),
+          ) as Partial<ThemeSettings>)
+        : {};
+
+      if (typeof window === 'undefined') {
+        return { ...defaults, ...filteredBaseOverrides, ...filteredInitialSettings };
       }
 
       try {
         const stored = window.localStorage.getItem(storageKey);
 
         if (!stored) {
-          return { ...defaults, ...initialSettings };
+          return { ...defaults, ...filteredBaseOverrides, ...filteredInitialSettings };
         }
 
         const parsedSettings = JSON.parse(stored);
 
-        // 过滤掉 initialSettings 中的 undefined 值，避免覆盖有效值
-        const filteredInitialSettings = initialSettings
-          ? (Object.fromEntries(
-              Object.entries(initialSettings).filter(([_, value]) => value !== undefined),
-            ) as Partial<ThemeSettings>)
-          : {};
+        // 宿主显式启用 migrateOnUpgrade 时，旧版本存储直接按新默认重建（适用于无存量兼容包袱的新项目）
+        const storedVersion = typeof parsedSettings.settingsVersion === 'number' ? parsedSettings.settingsVersion : 0;
+        if (migrateOnUpgrade && storedVersion < THEME_SETTINGS_STORAGE_VERSION) {
+          return {
+            ...defaults,
+            ...filteredBaseOverrides,
+            ...filteredInitialSettings,
+          };
+        }
 
         const merged: ThemeSettings = {
           ...defaults,
+          ...filteredBaseOverrides,
           ...parsedSettings,
           ...filteredInitialSettings,
         };
+
+        // 存量存储未写 density 时，从 compactAlgorithm 派生（compactAlgorithm=true → compact；false → comfortable）
+        if (parsedSettings.density === undefined && filteredInitialSettings.density === undefined && typeof parsedSettings.compactAlgorithm === 'boolean') {
+          merged.density = parsedSettings.compactAlgorithm ? 'compact' : 'comfortable';
+        }
 
         // 旧 layout 偏好迁移：仅当存储与 initialSettings 都未显式给出 navLayout 时推导
         if (parsedSettings.navLayout === undefined && filteredInitialSettings.navLayout === undefined && parsedSettings.layout !== undefined) {

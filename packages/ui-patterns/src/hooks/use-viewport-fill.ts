@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { useNavScrollMode } from '@unilibs/ui-kit-antd';
+import { useNavScrollMode } from '@zhenbei/unilibs-ui-kit-antd';
 
 /** 面板最小内容高度：仅极小视口兜底（避免卡片被压没）。 */
 export const VIEWPORT_FILL_MIN_HEIGHT = 200;

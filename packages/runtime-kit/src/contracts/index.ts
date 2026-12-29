@@ -1,5 +1,5 @@
 /**
- * 控制台运行时契约（@unilibs/runtime-kit · contracts）
+ * 控制台运行时契约（@zhenbei/unilibs-runtime-kit · contracts）
  *
  * @description access/navigation 域的中立类型与常量。形状取自两仓 api-sdk 中
  * 已逐字一致的契约文件（`common/current-user.ts` 与 `navigation/menu.ts`）：

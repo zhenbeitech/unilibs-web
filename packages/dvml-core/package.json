@@ -1,6 +1,6 @@
 {
-  "name": "@unilibs/dvml-core",
-  "version": "0.7.20",
+  "name": "@zhenbei/unilibs-dvml-core",
+  "version": "0.8.0",
   "type": "module",
   "main": "./src/index.ts",
   "scripts": {
@@ -8,7 +8,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@unilibs/dvml-schema": "workspace:*"
+    "@zhenbei/unilibs-dvml-schema": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "catalog:",

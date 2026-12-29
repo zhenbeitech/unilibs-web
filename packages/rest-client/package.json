@@ -1,6 +1,6 @@
 {
-  "name": "@unilibs/rest-client",
-  "version": "0.7.20",
+  "name": "@zhenbei/unilibs-rest-client",
+  "version": "0.8.0",
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
@@ -15,7 +15,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@unilibs/utils": "workspace:*"
+    "@zhenbei/unilibs-utils": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "catalog:",

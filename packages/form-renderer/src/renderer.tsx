@@ -1,7 +1,7 @@
 /**
  * 表单渲染器（FSML 运行时，同页面引擎 §19 Renderer Registry 哲学）：
  * 单实现 + kit 注入。职责：值状态、逻辑可见性、提交前校验（与
- * @unilibs/form-schema validateSubmission 同语义）、错误内联展示、提交回调。
+ * @zhenbei/unilibs-form-schema validateSubmission 同语义）、错误内联展示、提交回调。
  * 成功态由调用方渲染（console 预览内联提示 / user 端 ResultPage）。
  */
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -13,8 +13,8 @@ import {
   normalizeFormDsl,
   validateFormDsl,
   validateSubmission,
-} from "@unilibs/form-schema";
-import type { FormFieldRegistry, FormDsl, FormElement } from "@unilibs/form-schema";
+} from "@zhenbei/unilibs-form-schema";
+import type { FormFieldRegistry, FormDsl, FormElement } from "@zhenbei/unilibs-form-schema";
 
 import type { FormKit, FormPickedFile } from "./kit";
 

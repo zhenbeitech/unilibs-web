@@ -12,7 +12,7 @@
 import { useMemo } from 'react';
 import { Layout, Tooltip, Typography, theme as antdTheme } from 'antd';
 import { MenuFoldOutlined } from '@ant-design/icons';
-import { getInlineSidebarWidth, isOverlaySidebarEnabled } from '@unilibs/utils';
+import { getInlineSidebarWidth, isOverlaySidebarEnabled } from '@zhenbei/unilibs-utils';
 import type { CSSProperties, MouseEvent } from 'react';
 import type { NavMenuNode, NavShellProps } from './contracts';
 import { NavMenu, isModifiedClick } from './nav-menu';
@@ -113,7 +113,17 @@ export function RailNavShell(props: NavShellProps) {
         <NavSidebarRegion themeConfig={navRegionsTheme?.sidebar}>
           <Sider width={NAV_RAIL_WIDTH} theme={theme} trigger={null} style={railSurfaceStyle}>
             <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
-              <div style={{ height: 64, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+              <div
+                style={{
+                  height: 56,
+                  flex: 'none',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  overflow: 'hidden',
+                  borderBottom: `1px solid ${token.colorBorderSecondary}`,
+                }}
+              >
                 {brand}
               </div>
               <nav style={{ flex: '1 1 0%', minHeight: 0, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 4, paddingBlock: 8 }}>
@@ -220,6 +230,7 @@ function RailItem({ moduleNode, active, screenMode, activeColorPrimary, activeCo
   const firstLeaf = firstLeafPath(moduleNode);
   const isDesktop = screenMode === 'desktop';
 
+  const { token } = antdTheme.useToken();
   const itemStyle: CSSProperties = {
     display: 'flex',
     alignItems: 'center',
@@ -227,7 +238,7 @@ function RailItem({ moduleNode, active, screenMode, activeColorPrimary, activeCo
     width: 40,
     height: 40,
     marginInline: 'auto',
-    borderRadius: 8,
+    borderRadius: token.borderRadius,
     fontSize: 18,
     color: active ? activeColorPrimary : idleColor,
     background: active ? activeColorBg : 'transparent',

@@ -1,5 +1,5 @@
-import { BUILTIN_MATERIALS, validateManifestJson } from '@unilibs/dvml-schema';
-import type { ComponentManifest } from '@unilibs/dvml-schema';
+import { BUILTIN_MATERIALS, validateManifestJson } from '@zhenbei/unilibs-dvml-schema';
+import type { ComponentManifest } from '@zhenbei/unilibs-dvml-schema';
 
 /**
  * Material Registry（原方案 §29）：type → manifest 的唯一查询点。

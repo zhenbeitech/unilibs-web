@@ -10,7 +10,7 @@
 
 import { useMemo } from 'react';
 import { Layout, theme as antdTheme } from 'antd';
-import { SIDEBAR_COLLAPSED_WIDTH, getInlineSidebarWidth, isOverlaySidebarEnabled } from '@unilibs/utils';
+import { SIDEBAR_COLLAPSED_WIDTH, getInlineSidebarWidth, isOverlaySidebarEnabled } from '@zhenbei/unilibs-utils';
 import type { NavShellProps } from './contracts';
 import { NavMenu } from './nav-menu';
 import { stripNavModuleLayer } from './selection';
@@ -79,7 +79,7 @@ export function ClassicNavShell(props: NavShellProps) {
   );
 
   return (
-    <Layout style={{ minHeight: '100vh', background: token.colorBgLayout }}>
+    <Layout className='unilibs-nav-shell' style={{ minHeight: '100vh', background: token.colorBgLayout }}>
       {overlayEnabled && (
         <NavOverlayDrawer
           open={overlayOpen}
@@ -94,6 +94,7 @@ export function ClassicNavShell(props: NavShellProps) {
       {siderWidth > 0 && (
         <NavSidebarRegion themeConfig={navRegionsTheme?.sidebar}>
           <Sider
+            className='unilibs-nav-sider'
             width={siderWidth}
             collapsed={effectiveCollapsed}
             collapsedWidth={SIDEBAR_COLLAPSED_WIDTH}
@@ -118,6 +119,7 @@ export function ClassicNavShell(props: NavShellProps) {
       )}
 
       <Layout
+        className='unilibs-nav-main'
         style={{
           marginLeft: siderWidth,
           ...navContentLayoutStyle(scrollMode),

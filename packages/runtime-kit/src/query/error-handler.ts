@@ -1,17 +1,17 @@
 /**
  * 应用级错误处理（UI 层）
  *
- * 纯错误类型从 @unilibs/utils 导入，UI 处理逻辑（antd 提示、QueryCache）在此文件中
+ * 纯错误类型从 @zhenbei/unilibs-utils 导入，UI 处理逻辑（antd 提示、QueryCache）在此文件中
  */
 
-// 重导出纯错误类型（来自 @unilibs/utils）
+// 重导出纯错误类型（来自 @zhenbei/unilibs-utils）
 import * as React from 'react';
 import { MutationCache, QueryCache } from '@tanstack/react-query';
-import { AppError } from '@unilibs/utils';
+import { AppError } from '@zhenbei/unilibs-utils';
 import { feedback } from '../feedback/index';
-import type { ErrorHandlerConfig, ValidationError } from '@unilibs/utils';
+import type { ErrorHandlerConfig, ValidationError } from '@zhenbei/unilibs-utils';
 
-export { AppError, ApiError, ValidationError, NetworkError, type ErrorHandlerConfig } from '@unilibs/utils';
+export { AppError, ApiError, ValidationError, NetworkError, type ErrorHandlerConfig } from '@zhenbei/unilibs-utils';
 
 // ============================================================================
 // 默认配置

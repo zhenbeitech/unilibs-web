@@ -30,12 +30,23 @@
  * ```
  */
 
-import { CheckOutlined } from '@ant-design/icons';
-import { ColorPicker, Drawer, Flex, Radio, Segmented, Space, Switch, Typography, theme as antdTheme } from 'antd';
-import { THEME_COLOR_PRESETS } from '@unilibs/runtime-kit';
-import type { DisplayPreferenceSettings, LayoutPreferenceSettings, NavTheme, ThemePreferenceSettings, UiStyleId, UiStylePreset } from '@unilibs/runtime-kit';
-import type { LayoutScrollMode } from '@unilibs/utils';
-import type { NavLayoutMode } from '@unilibs/utils';
+import { CheckOutlined, UndoOutlined } from '@ant-design/icons';
+import { Button, ColorPicker, Drawer, Flex, Radio, Segmented, Space, Switch, Typography, theme as antdTheme } from 'antd';
+import { MODERN_COLOR_PRESETS, THEME_COLOR_PRESETS } from '@zhenbei/unilibs-runtime-kit';
+import type {
+  DisplayPreferenceSettings,
+  LayoutPreferenceSettings,
+  NavTheme,
+  ThemePack,
+  ThemePreferenceSettings,
+  UiDensity,
+  UiRadiusPreset,
+  UiStyleId,
+  UiStylePreset,
+  UiSurfaceStyle,
+} from '@zhenbei/unilibs-runtime-kit';
+import type { LayoutScrollMode } from '@zhenbei/unilibs-utils';
+import type { NavLayoutMode } from '@zhenbei/unilibs-utils';
 import type { ReactNode } from 'react';
 
 interface SettingsDrawerProps {
@@ -77,6 +88,16 @@ export interface SettingsDrawerContext {
    * 视觉风格预设（provider 工厂选项是唯一注入面，抽屉展示与 applyUiStyle 行为同源）
    */
   uiStylePresets?: ReadonlyArray<UiStylePreset>;
+
+  /**
+   * 声明式主题包列表（opt-in）。传入后启用 2×2 可视化主题卡 + 圆角/密度/表面材质三轴定制。
+   */
+  themePacks?: ReadonlyArray<ThemePack>;
+
+  /**
+   * 重置主色/圆角/密度/表面材质为当前主题包默认值
+   */
+  resetThemeOverrides?: () => void;
 
   /**
    * 应用视觉风格预设（机制在 provider：写 uiStyle + 种子、回切经存储快照恢复）
@@ -137,10 +158,13 @@ export interface CreateSettingsDrawerOptions {
 
   /**
    * 宿主自定义扩展段（渲染在抽屉最顶部，先于「主题」段），入参为偏好读写上下文。
-   * 通用注入口：产品级偏好（如视觉风格主题包）不进 kit 时由宿主经此挂载，
-   * 视觉沿用既有段落节奏（宿主自绘标题/描述/内容）。
    */
   renderExtraSections?: (context: SettingsDrawerContext) => ReactNode;
+
+  /**
+   * 抽屉底部扩展区（如「进入完整主题工作台」快捷入口）
+   */
+  footer?: (context: SettingsDrawerContext) => ReactNode;
 }
 
 function PreferenceSection({ title, description, children, divider = true }: { title: string; description: string; children: ReactNode; divider?: boolean }) {
@@ -363,6 +387,86 @@ function UiStyleCards({ presets, value, onSelect }: { presets: ReadonlyArray<UiS
 }
 
 /**
+ * 声明式 ThemePack 2×2 可视化预览卡片组（仅 ThemePack 模式渲染）
+ */
+function ThemePackCards({
+  packs,
+  value,
+  isDarkMode,
+  onSelect,
+}: {
+  packs: ReadonlyArray<ThemePack>;
+  value: UiStyleId;
+  isDarkMode: boolean;
+  onSelect: (id: UiStyleId) => void;
+}) {
+  const { token } = antdTheme.useToken();
+
+  return (
+    <div className='grid grid-cols-2 gap-3'>
+      {packs.map((pack) => {
+        const isActive = value === pack.id;
+        const swatch = isDarkMode ? pack.preview.dark : pack.preview.light;
+
+        return (
+          <button
+            key={pack.id}
+            type='button'
+            aria-label={pack.name}
+            aria-pressed={isActive}
+            className='group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border bg-transparent p-0 text-left transition-all hover:-translate-y-0.5'
+            style={{
+              borderColor: isActive ? token.colorPrimary : token.colorBorderSecondary,
+              boxShadow: isActive ? `0 0 0 1px ${token.colorPrimary}` : 'none',
+              background: token.colorBgContainer,
+            }}
+            onClick={() => onSelect(pack.id)}
+          >
+            {/* 迷你主题画布缩略图（侧栏 + 顶栏 + 内容卡片 + 主色强调） */}
+            <div className='relative flex h-[60px] w-full overflow-hidden p-1.5' style={{ background: swatch.canvas }}>
+              <div
+                className='mr-1.5 flex h-full w-7 shrink-0 flex-col gap-1 rounded p-1'
+                style={{ background: swatch.sidebar, border: `1px solid ${token.colorBorderSecondary}` }}
+              >
+                <span className='block h-1.5 w-full rounded-sm' style={{ background: swatch.accent }} />
+                <span className='block h-1 w-3/4 rounded-sm opacity-30' style={{ background: token.colorText }} />
+                <span className='block h-1 w-4/5 rounded-sm opacity-20' style={{ background: token.colorText }} />
+              </div>
+              <div className='flex min-w-0 flex-1 flex-col gap-1'>
+                <div className='h-2.5 w-full rounded-sm' style={{ background: swatch.surface }} />
+                <div className='flex flex-1 gap-1'>
+                  <div className='flex-1 rounded-sm' style={{ background: swatch.surface }} />
+                  <div className='flex-1 rounded-sm' style={{ background: swatch.surface }} />
+                </div>
+              </div>
+              {isActive ? (
+                <span
+                  className='absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full text-[10px]'
+                  style={{ background: token.colorPrimary, color: token.colorTextLightSolid }}
+                >
+                  <CheckOutlined />
+                </span>
+              ) : null}
+            </div>
+            <div className='px-2.5 py-2'>
+              <div className='flex items-center justify-between gap-1'>
+                <Typography.Text strong className='truncate text-xs leading-4'>
+                  {pack.name}
+                </Typography.Text>
+                <span className='inline-block h-2.5 w-2.5 shrink-0 rounded-full' style={{ backgroundColor: swatch.accent }} />
+              </div>
+              <Typography.Text type='secondary' className='mt-0.5 block truncate text-[11px] leading-4'>
+                {pack.description}
+              </Typography.Text>
+            </div>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
  * 创建偏好设置抽屉（宿主注入偏好契约、布局 registry 与预览线框）
  */
 export function createSettingsDrawer({
@@ -370,22 +474,36 @@ export function createSettingsDrawer({
   navLayouts,
   renderLayoutPreview,
   renderThemePreview,
-  colorPresets = THEME_COLOR_PRESETS,
+  colorPresets,
   defaultNavLayout,
   title = '偏好设置',
   renderExtraSections,
+  footer,
 }: CreateSettingsDrawerOptions) {
   /**
    * 设置抽屉组件
-   * 提供主题 / 布局 / 显示三类偏好设置。
+   * 提供主题 / 风格 / 视觉定制（ThemePack 模式）/ 布局 / 显示偏好设置。
    */
   function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
     const settings = useSettings();
-    const { updateThemePreferences, updateLayoutPreferences, updateDisplayPreferences, themePreferences, layoutPreferences, displayPreferences, isDarkMode, uiStyle, uiStylePresets, applyUiStyle } = settings;
+    const {
+      updateThemePreferences,
+      updateLayoutPreferences,
+      updateDisplayPreferences,
+      themePreferences,
+      layoutPreferences,
+      displayPreferences,
+      isDarkMode,
+      uiStyle,
+      uiStylePresets,
+      themePacks,
+      resetThemeOverrides,
+      applyUiStyle,
+    } = settings;
 
-    // 布局模式选项由 registry 驱动：label/description 来自 definition，预览线框
-    // 是宿主绑定；「默认模式」是产品决策（defaultNavLayout 标注）。
-    // 预览侧栏取色跟随真实生效的 siderTheme：应用暗色恒暗，亮色应用随 navTheme 偏好。
+    const isThemePackMode = Boolean(themePacks && themePacks.length > 0);
+    const effectiveColorPresets = colorPresets ?? (isThemePackMode ? MODERN_COLOR_PRESETS : THEME_COLOR_PRESETS);
+
     const siderTheme: NavTheme = isDarkMode ? 'dark' : layoutPreferences.navTheme;
     const navLayoutOptions = navLayouts.list().map((definition) => ({
       key: definition.mode,
@@ -396,18 +514,35 @@ export function createSettingsDrawer({
     const activeNavLayoutDefinition = navLayouts.get(layoutPreferences.navLayout);
     const fixSidebarDisabled = activeNavLayoutDefinition ? !activeNavLayoutDefinition.supportsCollapse : false;
 
+    const activeDensity: UiDensity = themePreferences.density ?? (themePreferences.compactAlgorithm ? 'compact' : 'comfortable');
+    const activeRadius: UiRadiusPreset = themePreferences.radiusPreset ?? 'medium';
+    const activeSurface: UiSurfaceStyle = themePreferences.surfaceStyle ?? 'bordered';
+
     return (
-      <Drawer title={title} placement='right' onClose={onClose} open={open} size={320} styles={{ body: { padding: '20px 24px' } }}>
-        {/* size={0}：段间节奏由各段自身的段尾分隔线（上下 32px）提供，Space 不再叠加 */}
+      <Drawer
+        title={title}
+        placement='right'
+        onClose={onClose}
+        open={open}
+        size={isThemePackMode ? 360 : 320}
+        styles={{ body: { padding: '20px 24px' } }}
+        footer={footer?.(settings)}
+      >
         <Space orientation='vertical' size={0} className='w-full'>
-          {/* 扩展段入参 = useSettings() 原对象透传（非重组）：上下文可选增字段
-              （uiStyle 族）不被丢弃，宿主段与 kit 段看到同一份偏好上下文 */}
           {renderExtraSections?.(settings)}
 
-          {/* 主题段（2026-10-12 术语重定义：主题 = uiStyle 视觉语言包，抽屉最顶部）。
-              三字段全部可选——宿主上下文未注入（如手搓绑定的存量宿主）时本段整体
-              不渲染，零破坏；渲染时预设与行为同源自 context，抽屉不持有第二份。 */}
-          {uiStyle !== undefined && uiStylePresets !== undefined && applyUiStyle !== undefined ? (
+          {isThemePackMode && uiStyle !== undefined && applyUiStyle !== undefined ? (
+            <PreferenceSection title='主题' description='选择整体视觉语言包，下方所有微调均可随时一键恢复默认。'>
+              <ThemePackCards packs={themePacks!} value={uiStyle} isDarkMode={isDarkMode} onSelect={applyUiStyle} />
+              {resetThemeOverrides ? (
+                <div className='flex justify-end'>
+                  <Button type='link' size='small' icon={<UndoOutlined />} onClick={resetThemeOverrides} className='!px-0'>
+                    恢复默认
+                  </Button>
+                </div>
+              ) : null}
+            </PreferenceSection>
+          ) : uiStyle !== undefined && uiStylePresets !== undefined && applyUiStyle !== undefined ? (
             <PreferenceSection title='主题' description='选择整体视觉语言包，与下方明暗、主题色相互独立。'>
               <UiStyleCards presets={uiStylePresets} value={uiStyle} onSelect={applyUiStyle} />
             </PreferenceSection>
@@ -449,7 +584,7 @@ export function createSettingsDrawer({
                     <Typography.Text type='secondary' className='mb-2 block text-xs'>
                       预设颜色
                     </Typography.Text>
-                    <ThemeColorSelector colors={colorPresets} value={themePreferences.colorPrimary} onChange={(val) => updateThemePreferences({ colorPrimary: val })} />
+                    <ThemeColorSelector colors={effectiveColorPresets} value={themePreferences.colorPrimary} onChange={(val) => updateThemePreferences({ colorPrimary: val })} />
                   </div>
                   <div>
                     <Typography.Text type='secondary' className='mb-2 block text-xs'>
@@ -460,10 +595,67 @@ export function createSettingsDrawer({
                 </Space>
               }
             />
+
+            {isThemePackMode ? (
+              <>
+                <SettingField
+                  title='圆角风格'
+                  description='调节按钮、输入框与卡片的圆角弧度。'
+                  stacked
+                  control={
+                    <Segmented
+                      block
+                      value={activeRadius}
+                      onChange={(value) => updateThemePreferences({ radiusPreset: value as UiRadiusPreset })}
+                      options={[
+                        { label: '锐利', value: 'sharp' },
+                        { label: '适中', value: 'medium' },
+                        { label: '圆润', value: 'round' },
+                      ]}
+                    />
+                  }
+                />
+
+                <SettingField
+                  title='界面密度'
+                  description='控制控件高度、表格行高与卡片留白。'
+                  stacked
+                  control={
+                    <Segmented
+                      block
+                      value={activeDensity}
+                      onChange={(value) => updateThemePreferences({ density: value as UiDensity })}
+                      options={[
+                        { label: '紧凑', value: 'compact' },
+                        { label: '舒适', value: 'comfortable' },
+                        { label: '宽松', value: 'spacious' },
+                      ]}
+                    />
+                  }
+                />
+
+                <SettingField
+                  title='表面材质'
+                  description='切换卡片与面板的分层表现形式。'
+                  stacked
+                  control={
+                    <Segmented
+                      block
+                      value={activeSurface}
+                      onChange={(value) => updateThemePreferences({ surfaceStyle: value as UiSurfaceStyle })}
+                      options={[
+                        { label: '细描边', value: 'bordered' },
+                        { label: '柔和浮层', value: 'elevated' },
+                        { label: '极简', value: 'minimal' },
+                      ]}
+                    />
+                  }
+                />
+              </>
+            ) : null}
           </PreferenceSection>
 
-          {/* 布局段（2026-10-12 术语重定义）：紧凑模式自「风格」（原「主题」）段归入此处——
-              密度属于版式维度；字段仍是 themePreferences.compactAlgorithm（偏好归属不变，仅 UI 分组） */}
+          {/* 布局段 */}
           <PreferenceSection title='布局' description='控制菜单形态、显示密度与内容区排版。'>
             <SettingField
               title='布局模式'
@@ -472,12 +664,14 @@ export function createSettingsDrawer({
               control={<BlockCheckbox list={navLayoutOptions} value={layoutPreferences.navLayout} onChange={(mode) => updateLayoutPreferences({ navLayout: mode })} />}
             />
 
-            <SettingRow
-              title='紧凑模式'
-              description='减少组件间距与留白，适合信息密度更高的后台视图。'
-              checked={themePreferences.compactAlgorithm}
-              onChange={(checked) => updateThemePreferences({ compactAlgorithm: checked })}
-            />
+            {!isThemePackMode ? (
+              <SettingRow
+                title='紧凑模式'
+                description='减少组件间距与留白，适合信息密度更高的后台视图。'
+                checked={themePreferences.compactAlgorithm}
+                onChange={(checked) => updateThemePreferences({ compactAlgorithm: checked })}
+              />
+            ) : null}
 
             <SettingField
               title='导航主题'

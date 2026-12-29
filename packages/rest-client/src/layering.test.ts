@@ -1,7 +1,7 @@
 /**
  * 包层级纪律守卫（kernel-layering 模式，同 http / utils）。
- * 断言：@unilibs/rest-client 零宿主耦合，不消费组件/形态层（shadcn-ui / ui-kit-* /
- * ui-patterns / portal-kit）。rsql 构造正本暂驻 @unilibs/utils（允许依赖，
+ * 断言：@zhenbei/unilibs-rest-client 零宿主耦合，不消费组件/形态层（shadcn-ui / ui-kit-* /
+ * ui-patterns / portal-kit）。rsql 构造正本暂驻 @zhenbei/unilibs-utils（允许依赖，
  * http 包依赖 utils 契约的先例）。
  */
 
@@ -44,10 +44,10 @@ function collectImports(dir: string): Map<string, Set<string>> {
 }
 
 const COMPONENT_LAYER_PREFIXES = [
-  '@unilibs/shadcn-ui',
-  '@unilibs/ui-kit-',
-  '@unilibs/ui-patterns',
-  '@unilibs/portal-kit',
+  '@zhenbei/unilibs-shadcn-ui',
+  '@zhenbei/unilibs-ui-kit-',
+  '@zhenbei/unilibs-ui-patterns',
+  '@zhenbei/unilibs-portal-kit',
 ];
 
 describe('rest-client 层级纪律', () => {

@@ -4,7 +4,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * @unilibs/shadcn-ui 令牌骨架 —— shadcn CLI 的写入目标（新增组件需要新变量时落在这里）。
+ * @zhenbei/unilibs-shadcn-ui 令牌骨架 —— shadcn CLI 的写入目标（新增组件需要新变量时落在这里）。
  * 取值是中性占位，**不是任何应用的主题**：各应用的取值以自己的 src/styles.css 为准，
  * 词汇表与派生公式沿用 shadcn 主题词汇契约（语义 token 全集）。
  * CLI 在此新增变量后，需按契约同步流程补进各应用。

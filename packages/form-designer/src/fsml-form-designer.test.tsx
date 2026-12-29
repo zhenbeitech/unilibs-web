@@ -193,7 +193,7 @@ describe("FSML 设计器 V2 物料（file-upload / matrix / image-choice）", ()
 });
 
 it("registered fields supply palette, scaffold and declarative config editors", async () => {
-  const { createFormFieldRegistry } = await import("@unilibs/form-schema");
+  const { createFormFieldRegistry } = await import("@zhenbei/unilibs-form-schema");
   const registry = createFormFieldRegistry([
     {
       type: "test-code",

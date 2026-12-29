@@ -1,10 +1,10 @@
 /**
  * nav 域 selection 辅助：机制一律薄 re-wrap 库内已有泛型版
- * （@unilibs/utils/navigation 的 resolveSelectedMenuKey/getOpenKeys——叶级精确优先、
+ * （@zhenbei/unilibs-utils/navigation 的 resolveSelectedMenuKey/getOpenKeys——叶级精确优先、
  * 其余最长前缀匹配），宿主不复制第二份。
  */
 
-import { resolveSelectedMenuKey } from '@unilibs/utils';
+import { resolveSelectedMenuKey } from '@zhenbei/unilibs-utils';
 import type { NavMenuNode } from './contracts';
 
 /** 深度优先第一个叶子（无子节点）的 key；模块条/rail 图标/分区标题的落地首叶 */
@@ -75,9 +75,13 @@ export function resolveActiveModuleKey(nodes: Array<NavMenuNode>, activeKey?: st
   return undefined;
 }
 
-/** 摘掉模块层：classic 现状口径是两级树（分组→叶），把各模块子树按序拼接 */
+/** 摘掉模块层：classic 现状口径是两级树（分组→叶），把各模块子树按序拼接，并透传模块级 section 分组标注 */
 export function stripNavModuleLayer(nodes: Array<NavMenuNode>): Array<NavMenuNode> {
-  return nodes.flatMap((moduleNode) => moduleNode.children ?? []);
+  return nodes.flatMap((moduleNode) =>
+    (moduleNode.children ?? []).map((child) =>
+      moduleNode.section && !child.section ? { ...child, section: moduleNode.section } : child,
+    ),
+  );
 }
 
 /** 取模块子树（mixed 二级栏 / rail 次级栏 / top 次行）；未命中返回 undefined（空态回落） */

@@ -5,8 +5,8 @@
 
 import { Button as AntButton, Empty as AntEmpty, Tag as AntTag, Flex } from 'antd';
 
-import { toneColors } from '@unilibs/design-tokens';
-import type { Tone, UiKit } from '@unilibs/ui-kit-core';
+import { toneColors } from '@zhenbei/unilibs-design-tokens';
+import type { Tone, UiKit } from '@zhenbei/unilibs-ui-kit-core';
 
 const TAG_ANTD_COLOR: Record<Tone, string> = {
   primary: 'blue',

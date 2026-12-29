@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AiAssistantProvider } from './provider';
 import { AiPageBall } from './page-ball';
 import { registerPageContext } from './page-context';
-import type { AiInvokeAdapter } from '@unilibs/ai-assistant-core';
+import type { AiInvokeAdapter } from '@zhenbei/unilibs-ai-assistant-core';
 
 function sse(text: string): Response {
   const stream = new ReadableStream<Uint8Array>({ start(c) { c.enqueue(new TextEncoder().encode(`data: ${text}\n\n`)); c.close(); } });

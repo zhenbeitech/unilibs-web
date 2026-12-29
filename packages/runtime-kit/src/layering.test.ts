@@ -1,8 +1,8 @@
 /**
- * 包层级纪律守卫（kernel-layering 模式，同 @unilibs/utils / ui-patterns）
+ * 包层级纪律守卫（kernel-layering 模式，同 @zhenbei/unilibs-utils / ui-patterns）
  *
  * 断言：runtime-kit 零宿主耦合（不 import 任何宿主应用的包），
- * 且不消费 shadcn 阵营组件层（@unilibs/shadcn-ui——本包是 antd 阵营机制层）。
+ * 且不消费 shadcn 阵营组件层（@zhenbei/unilibs-shadcn-ui——本包是 antd 阵营机制层）。
  * 接口优先纪律的执行面：宿主实现端口，本包只定义与消费端口。
  */
 
@@ -47,11 +47,11 @@ function collectImports(dir: string): Map<string, Set<string>> {
 describe('runtime-kit 层级纪律', () => {
   const imports = collectImports(SRC_ROOT);
 
-  it('不消费 shadcn 阵营组件层（@unilibs/shadcn-ui）', () => {
+  it('不消费 shadcn 阵营组件层（@zhenbei/unilibs-shadcn-ui）', () => {
     const violations: Array<string> = [];
     for (const [file, specs] of imports) {
       for (const spec of specs) {
-        if (spec === '@unilibs/shadcn-ui' || spec.startsWith('@unilibs/ui/')) {
+        if (spec === '@zhenbei/unilibs-shadcn-ui' || spec.startsWith('@zhenbei/unilibs-ui/')) {
           violations.push(`${file.replace(SRC_ROOT, '.')} → ${spec}`);
         }
       }

@@ -1,4 +1,4 @@
-# @unilibs/dvml-schema
+# @zhenbei/unilibs-dvml-schema
 
 DVML schema 定义与 ajv 校验：页面 JSON / 物料 manifest 的协议正本与校验器编译。
 
@@ -13,7 +13,7 @@ DVML schema 定义与 ajv 校验：页面 JSON / 物料 manifest 的协议正本
 ## 最小用法
 
 ```ts
-import { validatePageJson } from '@unilibs/dvml-schema';
+import { validatePageJson } from '@zhenbei/unilibs-dvml-schema';
 
 const result = validatePageJson(pageJson);
 if (!result.valid) console.error(result.errors);

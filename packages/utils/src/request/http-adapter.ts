@@ -2,7 +2,7 @@
  * HttpAdapter — HTTP 适配器公开契约
  *
  * 定义 HTTP 请求的统一接口，任何 HTTP 库（ky、axios、fetch 等）均可实现此接口。
- * 实现见 @unilibs/http（Fetch）与传输薄包 @unilibs/http-ky（ky）/ @unilibs/http-taro（Taro）。
+ * 实现见 @zhenbei/unilibs-http（Fetch）与传输薄包 @zhenbei/unilibs-http-ky（ky）/ @zhenbei/unilibs-http-taro（Taro）。
  */
 
 export interface ApiRequestConfig {

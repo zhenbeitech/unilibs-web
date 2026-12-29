@@ -1,4 +1,4 @@
-# @unilibs/shadcn-ui —— shadcn/ui 基础件共享包
+# @zhenbei/unilibs-shadcn-ui —— shadcn/ui 基础件共享包
 
 > shadcn/ui + Tailwind CSS 应用共用的**无业务 UI 基础件**。
 > 姊妹包：`packages/ui-kit-antd`（AntD 阵营，console 用）。两者平行，不混用。
@@ -20,7 +20,7 @@
 
 ```jsonc
 // apps/<你的应用>/package.json
-"dependencies": { "@unilibs/shadcn-ui": "workspace:*" }
+"dependencies": { "@zhenbei/unilibs-shadcn-ui": "workspace:*" }
 ```
 
 ```css
@@ -29,7 +29,7 @@
 ```
 
 ```tsx
-import { Button, Sidebar } from '@unilibs/shadcn-ui';
+import { Button, Sidebar } from '@zhenbei/unilibs-shadcn-ui';
 ```
 
 组件只含语义槽位（`bg-primary` 等），**颜色取值由各 App 自己的令牌文件决定**
@@ -41,6 +41,6 @@ import { Button, Sidebar } from '@unilibs/shadcn-ui';
 cd packages/shadcn-ui && npx shadcn add <component>
 ```
 
-CLI 按本包 components.json 的别名生成 `@unilibs/shadcn-ui/...` 自引用导入，无需手工改路径；
+CLI 按本包 components.json 的别名生成 `@zhenbei/unilibs-shadcn-ui/...` 自引用导入，无需手工改路径；
 若组件需要新 CSS 变量，会写入 `src/styles.css` 骨架——记得按契约同步流程补进各 App。
 加完更新 `src/index.ts` 的 re-export，并跑一次使用方 typecheck。

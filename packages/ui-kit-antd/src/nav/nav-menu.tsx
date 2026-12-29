@@ -10,7 +10,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Menu } from 'antd';
-import { getOpenKeys } from '@unilibs/utils';
+import { getOpenKeys } from '@zhenbei/unilibs-utils';
 import type { MouseEvent, ReactNode } from 'react';
 import type { MenuProps } from 'antd';
 import type { NavMenuNode } from './contracts';
@@ -73,23 +73,58 @@ export function NavAnchor({ href, children }: { href: string; children: ReactNod
   );
 }
 
-function buildNavMenuItems(nodes: Array<NavMenuNode>): MenuProps['items'] {
-  return nodes.map((node) => {
-    if (node.children?.length) {
-      return {
-        key: node.key,
-        icon: node.icon,
-        label: node.label,
-        children: buildNavMenuItems(node.children),
-      };
-    }
-
+function buildSingleNodeItem(node: NavMenuNode): NonNullable<MenuProps['items']>[number] {
+  if (node.children?.length) {
     return {
       key: node.key,
       icon: node.icon,
-      label: <NavAnchor href={node.key}>{node.label}</NavAnchor>,
+      label: node.label,
+      children: buildNavMenuItems(node.children, false),
     };
-  });
+  }
+
+  return {
+    key: node.key,
+    icon: node.icon,
+    label: <NavAnchor href={node.key}>{node.label}</NavAnchor>,
+  };
+}
+
+function buildNavMenuItems(nodes: Array<NavMenuNode>, enableSections: boolean): MenuProps['items'] {
+  if (!enableSections || !nodes.some((node) => Boolean(node.section))) {
+    return nodes.map(buildSingleNodeItem);
+  }
+
+  const grouped: NonNullable<MenuProps['items']> = [];
+  let currentSection: string | undefined;
+  let bucket: Array<NavMenuNode> = [];
+  let groupIndex = 0;
+
+  const flush = () => {
+    if (bucket.length === 0) return;
+    if (currentSection) {
+      grouped.push({
+        type: 'group',
+        key: `section-${groupIndex++}-${currentSection}`,
+        label: currentSection,
+        children: bucket.map(buildSingleNodeItem),
+      });
+    } else {
+      grouped.push(...bucket.map(buildSingleNodeItem));
+    }
+    bucket = [];
+  };
+
+  for (const node of nodes) {
+    if (node.section !== currentSection) {
+      flush();
+      currentSection = node.section;
+    }
+    bucket.push(node);
+  }
+  flush();
+
+  return grouped;
 }
 
 export interface NavMenuProps {
@@ -107,7 +142,7 @@ export interface NavMenuProps {
 export function NavMenu({ nodes, activeKey, onActivate, theme = 'light', mode = 'inline', collapsed = false, deriveOpenKeys = true }: NavMenuProps) {
   const isInline = mode === 'inline';
   const { openKeys, onOpenChange } = useNavOpenKeys(nodes, activeKey, isInline && deriveOpenKeys && !collapsed);
-  const items = useMemo(() => buildNavMenuItems(nodes), [nodes]);
+  const items = useMemo(() => buildNavMenuItems(nodes, isInline && !collapsed), [nodes, isInline, collapsed]);
 
   const handleItemClick: MenuProps['onClick'] = ({ key, domEvent }) => {
     if (domEvent && isModifiedClick(domEvent as MouseEvent<HTMLElement>)) {

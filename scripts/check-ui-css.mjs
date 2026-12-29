@@ -10,12 +10,12 @@ const root = new URL('..', import.meta.url).pathname;
 
 const PKGS = [
   {
-    name: '@unilibs/ui-kit-antd',
+    name: '@zhenbei/unilibs-ui-kit-antd',
     dir: 'ui-kit-antd',
     sentinels: ['.w-9', '.h-9', 'hover\\:bg-accent', '.animate-logo-draw', 'logo-pulse-dot', '.bg-primary', '.bg-background'],
   },
   {
-    name: '@unilibs/ui-patterns',
+    name: '@zhenbei/unilibs-ui-patterns',
     dir: 'ui-patterns',
     sentinels: ['.min-h-12', '.lg\\:p-8', '.bg-background', '.border-border'],
   },

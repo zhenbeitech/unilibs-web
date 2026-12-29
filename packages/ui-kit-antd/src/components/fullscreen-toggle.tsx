@@ -1,6 +1,6 @@
 import { FullscreenExitOutlined, FullscreenOutlined } from '@ant-design/icons';
 import { useEffect, useState } from 'react';
-import { createCategoryLogger } from '@unilibs/utils';
+import { createCategoryLogger } from '@zhenbei/unilibs-utils';
 
 import { IconButton } from './icon-button';
 

@@ -274,7 +274,7 @@ importers:
 
   packages/ai-assistant-react:
     dependencies:
-      '@unilibs/ai-assistant-core':
+      '@zhenbei/unilibs-ai-assistant-core':
         specifier: workspace:*
         version: link:../ai-assistant-core
     devDependencies:
@@ -320,7 +320,7 @@ importers:
 
   packages/dvml-core:
     dependencies:
-      '@unilibs/dvml-schema':
+      '@zhenbei/unilibs-dvml-schema':
         specifier: workspace:*
         version: link:../dvml-schema
     devDependencies:
@@ -336,10 +336,10 @@ importers:
 
   packages/dvml-renderer:
     dependencies:
-      '@unilibs/dvml-core':
+      '@zhenbei/unilibs-dvml-core':
         specifier: workspace:*
         version: link:../dvml-core
-      '@unilibs/dvml-schema':
+      '@zhenbei/unilibs-dvml-schema':
         specifier: workspace:*
         version: link:../dvml-schema
     devDependencies:
@@ -383,7 +383,7 @@ importers:
 
   packages/form-designer:
     dependencies:
-      '@unilibs/form-schema':
+      '@zhenbei/unilibs-form-schema':
         specifier: workspace:*
         version: link:../form-schema
     devDependencies:
@@ -423,7 +423,7 @@ importers:
 
   packages/form-renderer:
     dependencies:
-      '@unilibs/form-schema':
+      '@zhenbei/unilibs-form-schema':
         specifier: workspace:*
         version: link:../form-schema
     devDependencies:
@@ -470,7 +470,7 @@ importers:
 
   packages/http:
     dependencies:
-      '@unilibs/utils':
+      '@zhenbei/unilibs-utils':
         specifier: workspace:*
         version: link:../utils
     devDependencies:
@@ -489,7 +489,7 @@ importers:
 
   packages/http-ky:
     dependencies:
-      '@unilibs/utils':
+      '@zhenbei/unilibs-utils':
         specifier: workspace:*
         version: link:../utils
       ky:
@@ -511,10 +511,10 @@ importers:
 
   packages/http-taro:
     dependencies:
-      '@unilibs/http':
+      '@zhenbei/unilibs-http':
         specifier: workspace:*
         version: link:../http
-      '@unilibs/utils':
+      '@zhenbei/unilibs-utils':
         specifier: workspace:*
         version: link:../utils
     devDependencies:
@@ -563,7 +563,7 @@ importers:
 
   packages/rest-client:
     dependencies:
-      '@unilibs/utils':
+      '@zhenbei/unilibs-utils':
         specifier: workspace:*
         version: link:../utils
     devDependencies:
@@ -579,7 +579,7 @@ importers:
 
   packages/runtime-kit:
     dependencies:
-      '@unilibs/utils':
+      '@zhenbei/unilibs-utils':
         specifier: workspace:*
         version: link:../utils
     devDependencies:
@@ -692,7 +692,7 @@ importers:
 
   packages/ui-kit-antd:
     dependencies:
-      '@unilibs/utils':
+      '@zhenbei/unilibs-utils':
         specifier: workspace:*
         version: link:../utils
       react-mockframe:
@@ -753,7 +753,7 @@ importers:
 
   packages/ui-kit-core:
     dependencies:
-      '@unilibs/design-tokens':
+      '@zhenbei/unilibs-design-tokens':
         specifier: workspace:*
         version: link:../design-tokens
     devDependencies:
@@ -784,10 +784,10 @@ importers:
 
   packages/ui-kit-dom:
     dependencies:
-      '@unilibs/design-tokens':
+      '@zhenbei/unilibs-design-tokens':
         specifier: workspace:*
         version: link:../design-tokens
-      '@unilibs/ui-kit-core':
+      '@zhenbei/unilibs-ui-kit-core':
         specifier: workspace:*
         version: link:../ui-kit-core
     devDependencies:
@@ -827,10 +827,10 @@ importers:
       '@nutui/nutui-react-taro':
         specifier: 4.0.0-beta.6
         version: 4.0.0-beta.6(react-dom@18.3.1(react@19.3.0))(react@19.3.0)(supports-color@5.5.0)
-      '@unilibs/design-tokens':
+      '@zhenbei/unilibs-design-tokens':
         specifier: workspace:*
         version: link:../design-tokens
-      '@unilibs/ui-kit-core':
+      '@zhenbei/unilibs-ui-kit-core':
         specifier: workspace:*
         version: link:../ui-kit-core
     devDependencies:
@@ -846,13 +846,13 @@ importers:
 
   packages/ui-patterns:
     dependencies:
-      '@unilibs/runtime-kit':
+      '@zhenbei/unilibs-runtime-kit':
         specifier: workspace:*
         version: link:../runtime-kit
-      '@unilibs/ui-kit-antd':
+      '@zhenbei/unilibs-ui-kit-antd':
         specifier: workspace:*
         version: link:../ui-kit-antd
-      '@unilibs/utils':
+      '@zhenbei/unilibs-utils':
         specifier: workspace:*
         version: link:../utils
     devDependencies:

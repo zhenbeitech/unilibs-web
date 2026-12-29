@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
-import type { LayoutScreenMode } from '@unilibs/utils';
-import type { NavLayoutMode } from '@unilibs/utils';
+import type { LayoutScreenMode } from '@zhenbei/unilibs-utils';
+import type { NavLayoutMode } from '@zhenbei/unilibs-utils';
 
 import { Logo } from '../components/logo';
 
