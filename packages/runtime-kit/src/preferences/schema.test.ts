@@ -4,7 +4,7 @@
  * - 默认值与主题色板基线（createDefaultSettings 注入式主色 + uiStyle 显式 classic）；
  * - UiStyle 预设注册表（2026-10-12 theme-abstraction 设计）：classic 无 seeds，
  *   airy 自带种子（colorPrimary #ff3b5c + 关紧凑算法），cssScope 挂 dataset 用；
- * - utils 镜像等价（@zhenbei/unilibs-utils/preferences 同名同形，结构漂移即测试红）。
+ * - utils 镜像等价（@zhenbei/unilibs-web-utils/preferences 同名同形，结构漂移即测试红）。
  */
 
 import { describe, expect, expectTypeOf, it } from 'vitest';
@@ -14,13 +14,13 @@ import {
   createDefaultSettings,
 } from './schema';
 import type { ThemePreferenceSettings, ThemeSettings, UiStyleId, UiStylePreset } from './schema';
-import { UI_STYLE_PRESETS as MIRROR_UI_STYLE_PRESETS, defaultSettings as mirrorDefaultSettings } from '@zhenbei/unilibs-utils';
+import { UI_STYLE_PRESETS as MIRROR_UI_STYLE_PRESETS, defaultSettings as mirrorDefaultSettings } from '@zhenbei/unilibs-web-utils';
 import type {
   ThemePreferenceSettings as MirrorThemePreferenceSettings,
   ThemeSettings as MirrorThemeSettings,
   UiStyleId as MirrorUiStyleId,
   UiStylePreset as MirrorUiStylePreset,
-} from '@zhenbei/unilibs-utils';
+} from '@zhenbei/unilibs-web-utils';
 
 describe('createDefaultSettings', () => {
   it('显式携带 uiStyle:classic（读路径缺省基线，存量宿主零破坏）', () => {
@@ -79,7 +79,7 @@ describe('uiStyle 类型面（可选字段，编译期断言）', () => {
   });
 });
 
-describe('utils 镜像等价（@zhenbei/unilibs-utils/preferences 同名同形，结构漂移即红）', () => {
+describe('utils 镜像等价（@zhenbei/unilibs-web-utils/preferences 同名同形，结构漂移即红）', () => {
   it('UI_STYLE_PRESETS 两侧深等价（预设是数据，镜像漂移即测试红）', () => {
     expect(JSON.parse(JSON.stringify(MIRROR_UI_STYLE_PRESETS))).toEqual(JSON.parse(JSON.stringify(UI_STYLE_PRESETS)));
   });

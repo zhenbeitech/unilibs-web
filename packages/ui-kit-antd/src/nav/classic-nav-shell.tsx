@@ -10,7 +10,7 @@
 
 import { useMemo } from 'react';
 import { Layout, theme as antdTheme } from 'antd';
-import { SIDEBAR_COLLAPSED_WIDTH, getInlineSidebarWidth, isOverlaySidebarEnabled } from '@zhenbei/unilibs-utils';
+import { SIDEBAR_COLLAPSED_WIDTH, getInlineSidebarWidth, isOverlaySidebarEnabled } from '@zhenbei/unilibs-web-utils';
 import type { NavShellProps } from './contracts';
 import { NavMenu } from './nav-menu';
 import { stripNavModuleLayer } from './selection';

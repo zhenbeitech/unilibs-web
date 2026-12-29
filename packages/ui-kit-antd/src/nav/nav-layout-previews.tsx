@@ -14,7 +14,7 @@
 import { Fragment, useMemo } from 'react';
 import { theme as antdTheme } from 'antd';
 import type { MappingAlgorithm } from 'antd';
-import type { NavLayoutMode } from '@zhenbei/unilibs-utils';
+import type { NavLayoutMode } from '@zhenbei/unilibs-web-utils';
 import type { ReactElement, ReactNode } from 'react';
 
 /** token 集（useToken().token 与 getDesignToken() 的公共形态） */

@@ -24,7 +24,7 @@
  * 回切 classic 时 pop 整组恢复（读即清，防快照永久泄漏）；坏 JSON 吞错按缺失处理。
  */
 
-import { legacyLayoutToNavLayout, legacyLayoutToNavLayoutV1 } from '@zhenbei/unilibs-utils';
+import { legacyLayoutToNavLayout, legacyLayoutToNavLayoutV1 } from '@zhenbei/unilibs-web-utils';
 import { THEME_SETTINGS_STORAGE_VERSION } from './schema';
 import type { ThemeSettings } from './schema';
 

@@ -1,6 +1,6 @@
 {
   "name": "@zhenbei/unilibs-ui-patterns",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "type": "module",
   "main": "./src/index.ts",
   "scripts": {
@@ -11,7 +11,7 @@
   "dependencies": {
     "@zhenbei/unilibs-runtime-kit": "workspace:*",
     "@zhenbei/unilibs-ui-kit-antd": "workspace:*",
-    "@zhenbei/unilibs-utils": "workspace:*"
+    "@zhenbei/unilibs-web-utils": "workspace:*"
   },
   "peerDependencies": {
     "@ant-design/icons": "*",

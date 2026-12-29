@@ -1,10 +1,10 @@
 /**
  * nav 域 selection 辅助：机制一律薄 re-wrap 库内已有泛型版
- * （@zhenbei/unilibs-utils/navigation 的 resolveSelectedMenuKey/getOpenKeys——叶级精确优先、
+ * （@zhenbei/unilibs-web-utils/navigation 的 resolveSelectedMenuKey/getOpenKeys——叶级精确优先、
  * 其余最长前缀匹配），宿主不复制第二份。
  */
 
-import { resolveSelectedMenuKey } from '@zhenbei/unilibs-utils';
+import { resolveSelectedMenuKey } from '@zhenbei/unilibs-web-utils';
 import type { NavMenuNode } from './contracts';
 
 /** 深度优先第一个叶子（无子节点）的 key；模块条/rail 图标/分区标题的落地首叶 */

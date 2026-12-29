@@ -3,14 +3,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "pnpm build:css",
+    "build": "pnpm build:web-utils && pnpm build:css",
+    "build:web-utils": "pnpm --filter @zhenbei/unilibs-web-utils run build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "build:css": "pnpm --filter @zhenbei/unilibs-ui-kit-antd build:css && pnpm --filter @zhenbei/unilibs-ui-patterns build:css",
     "check:ui-css": "node scripts/check-ui-css.mjs",
     "lint": "oxlint . && node scripts/check-ui-css.mjs && node scripts/check-single-export.mjs",
     "format": "oxfmt .",
-    "publish:npm": "pnpm --filter @zhenbei/unilibs-ui-kit-antd --filter @zhenbei/unilibs-ui-patterns --filter @zhenbei/unilibs-shadcn-ui run build:css && pnpm -r publish --no-git-checks --access public --registry=https://registry.npmjs.org/"
+    "publish:npm": "pnpm build:web-utils && pnpm --filter @zhenbei/unilibs-ui-kit-antd --filter @zhenbei/unilibs-ui-patterns --filter @zhenbei/unilibs-shadcn-ui run build:css && pnpm -r publish --no-git-checks --access public --registry=https://registry.npmjs.org/"
   },
   "engines": {
     "node": ">=22.0.0",
@@ -23,7 +24,7 @@
     "tailwindcss": "catalog:",
     "typescript": "catalog:"
   },
-  "description": "unilibs-web — shared frontend template layer monorepo: design tokens, UI kits, HTTP stack, DVML/FSML, form renderer, and runtime mechanisms",
+  "description": "Browser utilities, UI kits, Taro transport, DVML and FSML renderers, form design and React runtime packages",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

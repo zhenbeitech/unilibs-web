@@ -10,7 +10,7 @@ import { MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons';
 import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 import type { ThemeConfig } from 'antd';
 import type { MenuProps } from 'antd';
-import type { LayoutScreenMode, LayoutScrollMode } from '@zhenbei/unilibs-utils';
+import type { LayoutScreenMode, LayoutScrollMode } from '@zhenbei/unilibs-web-utils';
 import type { NavMenuNode } from './contracts';
 import { NavAnchor, NavMenu, isModifiedClick } from './nav-menu';
 import { firstLeafPath } from './selection';

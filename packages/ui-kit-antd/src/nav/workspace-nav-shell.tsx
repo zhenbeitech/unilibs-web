@@ -11,7 +11,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Empty, Input, Layout, Modal, Typography, theme as antdTheme } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
-import { getInlineSidebarWidth, isOverlaySidebarEnabled } from '@zhenbei/unilibs-utils';
+import { getInlineSidebarWidth, isOverlaySidebarEnabled } from '@zhenbei/unilibs-web-utils';
 import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react';
 import type { NavMenuNode, NavShellProps } from './contracts';
 import { isModifiedClick } from './nav-menu';

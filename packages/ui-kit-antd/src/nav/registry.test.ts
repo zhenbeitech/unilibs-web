@@ -4,8 +4,8 @@
  * 每个定义字段齐备、未知/未注册模式回落 classic（永不白屏）。
  */
 
-import { NAV_LAYOUT_MODES } from '@zhenbei/unilibs-utils';
-import type { NavLayoutMode } from '@zhenbei/unilibs-utils';
+import { NAV_LAYOUT_MODES } from '@zhenbei/unilibs-web-utils';
+import type { NavLayoutMode } from '@zhenbei/unilibs-web-utils';
 import { describe, expect, it } from 'vitest';
 
 import { builtinNavLayouts } from './builtin-nav-layouts';

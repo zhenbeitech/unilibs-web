@@ -1,6 +1,6 @@
 {
   "name": "@zhenbei/unilibs-runtime-kit",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "React runtime mechanisms: access, navigation, auth, feedback, query, preferences, and more",
   "license": "Apache-2.0",
   "repository": {
@@ -19,11 +19,13 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@zhenbei/unilibs-utils": "workspace:*"
+    "@zhenbei/unilibs-utils": "0.9.0",
+    "@zhenbei/unilibs-web-utils": "workspace:*"
   },
   "peerDependencies": {
     "@ant-design/icons": "*",
     "@tanstack/react-query": "*",
+    "@tanstack/store": "*",
     "@tanstack/react-router": "*",
     "antd": "*",
     "react": "*",
@@ -32,6 +34,7 @@
   "devDependencies": {
     "@ant-design/icons": "catalog:",
     "@tanstack/react-query": "catalog:",
+    "@tanstack/store": "catalog:",
     "@tanstack/react-router": "catalog:",
     "@testing-library/react": "catalog:",
     "@types/node": "catalog:",

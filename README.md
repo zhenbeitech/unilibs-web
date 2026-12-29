@@ -3,8 +3,10 @@
 > Part of the [unilibs](https://github.com/zhenbeitech) family.
 
 Shared frontend template layer for TypeScript web and mini-app applications: a pnpm
-monorepo of 22 packages covering design tokens, UI kits, an HTTP stack, document/form
-DSLs (DVML/FSML), a form renderer, and React runtime mechanisms.
+monorepo of 15 packages covering browser utilities, UI kits, Taro transport,
+DVML and FSML rendering, form design and React runtime mechanisms.
+The [shared TypeScript packages](https://github.com/zhenbeitech/unilibs-ts#shared-packages)
+provide design tokens, HTTP and REST clients, schemas and the DVML engine.
 
 Everything here is infrastructure — zero business domain code, zero host coupling.
 Host differences (branding, menu vocabularies, theme values, backend endpoints) enter
@@ -17,17 +19,13 @@ host application code.
 
 | Package | Description |
 |---|---|
-| `@zhenbei/unilibs-design-tokens` | Design tokens L0: tone semantics and the `defineTokens` composition API (structure lives here, color values are owned by the host) |
-| `@zhenbei/unilibs-utils` | Isomorphic utility layer in 22 domains: `cn`, `rsql`, `safe-storage`, `transformers`, layout helpers, logging, and more |
+| [`@zhenbei/unilibs-web-utils`](packages/web-utils/) | Framework-independent clipboard, storage, layout, navigation, class names and theme utilities |
 
-### HTTP stack
+### Taro transport
 
 | Package | Description |
 |---|---|
-| `@zhenbei/unilibs-http` | `HttpAdapter` core: fetch platform implementation, single-flight 401 refresh, token storage, SSE parsing (zero third-party transport dependencies) |
-| `@zhenbei/unilibs-http-ky` | ky v2 transport (`KyHttpAdapter`: automatic 5xx retry, hooks mapping, single-flight 401 refresh) |
 | `@zhenbei/unilibs-http-taro` | Taro platform transport (`TaroHttpAdapter` + `TaroTokenStorage`); install only in Taro hosts |
-| `@zhenbei/unilibs-rest-client` | REST standard protocol package: `problem+json` error parsing, pagination/cursor/count envelopes, list query assembly |
 
 ### UI kits (dual-track)
 
@@ -45,15 +43,12 @@ host application code.
 
 | Package | Description |
 |---|---|
-| `@zhenbei/unilibs-dvml-schema` | DVML schema definitions and ajv validation |
-| `@zhenbei/unilibs-dvml-core` | DVML engine: document patch / diff / apply data kernel (no React) |
 | `@zhenbei/unilibs-dvml-renderer` | React renderer for DVML documents |
 
 ### FSML (form DSL)
 
 | Package | Description |
 |---|---|
-| `@zhenbei/unilibs-form-schema` | FSML form schema and ajv validation |
 | `@zhenbei/unilibs-form-renderer` | React form renderer for FSML forms |
 | `@zhenbei/unilibs-form-designer` | Optional AntD form designer for FSML |
 
@@ -80,15 +75,23 @@ api-sdk  ←  api-client  ←  runtime  ←  apps        (host-owned layers)
                 ↑            ↑
         @zhenbei/unilibs-http    @zhenbei/unilibs-runtime-kit, @zhenbei/unilibs-ui-*
                      ↑
-          @zhenbei/unilibs-utils, @zhenbei/unilibs-design-tokens  (this repo's base)
+          @zhenbei/unilibs-utils (unilibs-ts)    @zhenbei/unilibs-web-utils
 ```
 
 - Host-owned layers (`api-sdk`, `api-client`, `runtime`, `apps`) sit on top and wire
   in ports/props.
 - Guard tests across packages enforce this at CI time (layering tests scan imports
   and fail on upward dependencies).
-- Each package exposes a single export entry (`src/index.ts`); prebuilt CSS artifacts
-  (`ui.css`) are the only additional release surface.
+- Each package exposes one code entry. Web Utils ships ESM and declarations in
+  `dist`. Other packages retain their TypeScript entry points and CSS assets.
+
+## Migration to 0.9
+
+All 15 packages share the same version as the 12 packages in unilibs-ts.
+Use [the migration guide](packages/web-utils/README.md) to update imports.
+The workspace installs the matching shared TypeScript packages from npm.
+For local integration with unpublished changes, build and pack unilibs-ts
+and use temporary `file:` overrides for the affected packages.
 
 ## Getting started
 
@@ -96,6 +99,7 @@ Requirements: Node.js >= 22, pnpm >= 12.
 
 ```bash
 pnpm install
+pnpm build       # compile web-utils and build CSS
 pnpm typecheck   # typecheck all packages
 pnpm test        # run all package test suites
 ```
@@ -104,11 +108,13 @@ Consume a package from a host app:
 
 ```jsonc
 // package.json
-"dependencies": { "@zhenbei/unilibs-http": "workspace:*" }
+"dependencies": { "@zhenbei/unilibs-web-utils": "0.9.0" }
 ```
 
 ```ts
-import { FetchHttpAdapter } from '@zhenbei/unilibs-http';
+import { resolveScreenMode } from '@zhenbei/unilibs-web-utils';
+
+const mode = resolveScreenMode(window.innerWidth);
 ```
 
 ## License

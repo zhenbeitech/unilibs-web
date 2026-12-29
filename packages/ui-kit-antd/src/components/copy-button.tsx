@@ -33,7 +33,7 @@ export interface CopyButtonProps {
   text: string;
   /** 未复制态文案 */
   label?: string;
-  /** 复制实现口：宿主可注入（如 @zhenbei/unilibs-utils/clipboard 版 copyText）；缺省用内置降级实现 */
+  /** 复制实现口：宿主可注入（如 @zhenbei/unilibs-web-utils/clipboard 版 copyText）；缺省用内置降级实现 */
   onCopy?: (text: string) => Promise<boolean> | boolean;
 }
 

@@ -45,8 +45,8 @@ import type {
   UiStylePreset,
   UiSurfaceStyle,
 } from '@zhenbei/unilibs-runtime-kit';
-import type { LayoutScrollMode } from '@zhenbei/unilibs-utils';
-import type { NavLayoutMode } from '@zhenbei/unilibs-utils';
+import type { LayoutScrollMode } from '@zhenbei/unilibs-web-utils';
+import type { NavLayoutMode } from '@zhenbei/unilibs-web-utils';
 import type { ReactNode } from 'react';
 
 interface SettingsDrawerProps {

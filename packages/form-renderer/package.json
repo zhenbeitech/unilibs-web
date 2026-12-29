@@ -1,6 +1,6 @@
 {
   "name": "@zhenbei/unilibs-form-renderer",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "type": "module",
   "main": "./src/index.ts",
   "scripts": {
@@ -8,7 +8,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@zhenbei/unilibs-form-schema": "workspace:*"
+    "@zhenbei/unilibs-form-schema": "0.9.0"
   },
   "peerDependencies": {
     "react": "*"
@@ -24,7 +24,8 @@
     "vitest": "catalog:"
   },
   "files": [
-    "src"
+    "src",
+    "!src/**/*.test.tsx"
   ],
   "description": "React form renderer for FSML forms",
   "license": "Apache-2.0",

@@ -5,7 +5,7 @@
  * 白名单与十六进制色值正则防御非法输入或 CSS 注入，供主题工作台与未来租户主题接口共用。
  */
 
-import type { NavLayoutMode } from '@zhenbei/unilibs-utils';
+import type { NavLayoutMode } from '@zhenbei/unilibs-web-utils';
 import type { NavTheme, PortableThemeProfile, ThemeMode, ThemeSettings, UiDensity, UiRadiusPreset, UiSurfaceStyle } from './schema';
 
 const HEX_COLOR_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;

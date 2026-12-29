@@ -2,21 +2,21 @@
  * Console 运行时偏好设置 schema（@zhenbei/unilibs-runtime-kit · preferences）
  *
  * 类型权威源：console 运行时 theme-provider/storage/use-design-tokens 均消费
- * 此处；@zhenbei/unilibs-utils/src/preferences.ts 是给不依赖 runtime 的宿主用的轻量
+ * 此处；@zhenbei/unilibs-web-utils/src/preferences/schema.ts 是给不依赖 runtime 的宿主用的轻量
  * 镜像。修改类型形状先改这里、再同步 utils 镜像，禁止只改一边导致结构漂移。
  *
  * 产品默认主色经 createDefaultSettings(primaryColor) 注入——kit 不内置品牌色。
  *
  * navLayout（2026-09-24 加法式，设计 F1）：NavLayoutMode 枚举正本在
- * @zhenbei/unilibs-utils/navigation，本包与 utils 镜像共同消费；存量 layout 字段标弃用
+ * @zhenbei/unilibs-web-utils/navigation，本包与 utils 镜像共同消费；存量 layout 字段标弃用
  * 保留（各宿主 settings-drawer 硬编码消费，替换会当场打破宿主），
  * 旧值经 createThemeSettingsStorage 读路径迁移吸收（见 storage.ts）。
  */
 
-import type { LayoutScrollMode } from '@zhenbei/unilibs-utils';
-import type { NavLayoutMode } from '@zhenbei/unilibs-utils';
+import type { LayoutScrollMode } from '@zhenbei/unilibs-web-utils';
+import type { NavLayoutMode } from '@zhenbei/unilibs-web-utils';
 
-/** 枚举正本在 @zhenbei/unilibs-utils/layout；经本包转发给宿主（宿主不必直依赖 utils 取该类型） */
+/** 枚举正本在 @zhenbei/unilibs-web-utils/layout；经本包转发给宿主（宿主不必直依赖 utils 取该类型） */
 export type { LayoutScrollMode };
 
 export type ThemeMode = 'light' | 'dark' | 'system';
@@ -114,7 +114,7 @@ export interface ThemeSettings {
   /** 导航布局模式（classic/mixed/top/rail/workspace） */
   navLayout: NavLayoutMode;
   contentWidth: ContentWidth;
-  /** 内容区滚动模式（page=整页滚动 / viewport=视口固定局部滚动；枚举正本在 @zhenbei/unilibs-utils/layout） */
+  /** 内容区滚动模式（page=整页滚动 / viewport=视口固定局部滚动；枚举正本在 @zhenbei/unilibs-web-utils/layout） */
   scrollMode: LayoutScrollMode;
   fixedHeader: boolean;
   fixSidebar: boolean;

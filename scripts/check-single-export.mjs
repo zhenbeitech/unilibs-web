@@ -2,13 +2,8 @@
 /**
  * 全家族「单一导出」守卫（2026-10-12）
  *
- * 标准（CONVENTIONS「发行物单一标准」）：TS 主轨每包 exports 只许一个 "." 口
- * （types/default → ./src/index.ts，main 同步）；CSS 预编译产物口（*.css）是
- * 唯一豁免。没有 exports 字段的裸 main 包视同违例（深度导入不设防）。
- * 家族单一版本：18 包必须同版步进。
- * scope 撞名（历史规则）：web 家族已迁 @zhenbei/unilibs-*（@unilibs 公共 npm scope
- * 被他人占用），unilibs-ts 仍驻 @unilibs——scope 不同天然互斥；检查保留，
- * 以备 unilibs-ts 将来同迁 @zhenbei 时重新承重。
+ * Web 工具供无框架、SSR 等环境直接加载，发布编译后的 ESM 和声明。
+ * 其余包保持原有源码入口与 CSS 产物。两个仓库共用版本，禁止重复发布同名包。
  *
  * 单入口的承重结论：optimizeDeps 收录粒度是 specifier，一个口 = 宿主配置在
  * 包内没有可操作的裂缝，「同文件双模块实例」失去前提（runtime-kit 事故沉淀）。
@@ -19,6 +14,7 @@ import { join } from 'node:path';
 const packagesRoot = new URL('../packages/', import.meta.url).pathname;
 const violations = [];
 const versions = new Map();
+const dependencies = new Map();
 let checked = 0;
 
 for (const d of readdirSync(packagesRoot).filter((x) => !x.startsWith('.'))) {
@@ -42,12 +38,24 @@ for (const d of readdirSync(packagesRoot).filter((x) => !x.startsWith('.'))) {
   }
 
   const entry = exports['.'];
-  const expected = { types: './src/index.ts', default: './src/index.ts' };
-  if (JSON.stringify(entry) !== JSON.stringify(expected)) {
-    violations.push(`${name}: exports["."] 必须指向 src/index.ts，实际 ${JSON.stringify(entry)}`);
+  const compiled = name === '@zhenbei/unilibs-web-utils';
+  const expected = compiled
+    ? { types: './dist/index.d.ts', default: './dist/index.js' }
+    : { types: './src/index.ts', default: './src/index.ts' };
+  if (entry?.types !== expected.types || entry?.default !== expected.default || Object.keys(entry).length !== 2) {
+    violations.push(`${name}: incorrect root export, expected ${JSON.stringify(expected)}`);
   }
-  if (pkg.main !== './src/index.ts') {
-    violations.push(`${name}: main 必须为 ./src/index.ts，实际 ${pkg.main}`);
+  if (pkg.main !== expected.default || (compiled && pkg.types !== expected.types)) {
+    violations.push(`${name}: main/types do not match the package entry`);
+  }
+  dependencies.set(name, pkg.dependencies ?? {});
+}
+
+for (const [name, deps] of dependencies) {
+  for (const [dependency, version] of Object.entries(deps)) {
+    if (!dependency.startsWith('@zhenbei/unilibs-')) continue;
+    const expected = versions.has(dependency) ? 'workspace:*' : versions.get(name);
+    if (version !== expected) violations.push(`${name}: expected ${dependency}@${expected}, got ${version}`);
   }
 }
 
@@ -56,7 +64,7 @@ if (violations.length) {
   for (const v of violations) console.error('  ✗ ' + v);
   process.exit(1);
 }
-console.log(`✓ 单一导出检查通过（${checked} 包 exports 单口 × src/index.ts；CSS 产物口豁免）`);
+console.log(`✓ 单一导出检查通过（${checked} 包 exports 单口；CSS 产物口豁免）`);
 
 // 家族单一版本：全部包必须同版步进
 const distinct = [...new Set(versions.values())];
@@ -66,26 +74,15 @@ if (distinct.length > 1) {
 }
 console.log(`✓ 家族单一版本 ${distinct[0]}（${versions.size} 包）`);
 
-// scope 撞名（2026-11-24 rest 撞名沉淀，当时 @unilibs 为两仓共用 scope）：同
-// registry 同名即混入同一条版本线——latest 归后发布方，消费方按范围解析可
-// 拿到另一家族的包。web 家族现已迁 @zhenbei/unilibs-*、unilibs-ts 仍驻
-// @unilibs，scope 不同天然互斥；若将来 unilibs-ts 同迁 @zhenbei 则本检查
-// 重新承重。兄弟仓不在位（CI / 独立 checkout）时无从比对，跳过。
+// 独立检出时仍检查每个跨仓依赖的声明版本。并列检出时同时检查发布归属。
 const siblingFamily = new URL('../../unilibs-ts/packages/', import.meta.url).pathname;
 if (existsSync(siblingFamily)) {
-  const siblingNames = new Set(
-    readdirSync(siblingFamily)
-      .filter((x) => !x.startsWith('.'))
-      .map((d) => {
-        const pkgPath = join(siblingFamily, d, 'package.json');
-        return existsSync(pkgPath) ? JSON.parse(readFileSync(pkgPath, 'utf8')).name : null;
-      })
-      .filter(Boolean),
-  );
-  const clashes = [...versions.keys()].filter((n) => siblingNames.has(n));
-  if (clashes.length) {
-    console.error('scope 撞名（unilibs-ts 已占用同名包）：' + clashes.join(', '));
-    process.exit(1);
+  for (const dir of readdirSync(siblingFamily)) {
+    const path = join(siblingFamily, dir, 'package.json');
+    if (!existsSync(path)) continue;
+    const { name, version } = JSON.parse(readFileSync(path, 'utf8'));
+    if (versions.has(name)) throw new Error(`Duplicate package in unilibs-ts: ${name}`);
+    if (version !== distinct[0]) throw new Error(`${name}@${version} must match web version ${distinct[0]}`);
   }
-  console.log(`✓ scope 无撞名（与 unilibs-ts ${siblingNames.size} 包互斥）`);
+  console.log('✓ unilibs-ts and unilibs-web have matching versions and unique names');
 }

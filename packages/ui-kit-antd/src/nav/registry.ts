@@ -1,11 +1,11 @@
 /**
  * 导航布局统一注册（模式 key → 实现，2026-09-24 设计 §3.3）。
  * 三条纪律：设置抽屉选项由 registry 驱动（宿主裁剪模式时选项自动收敛）；
- * 模式枚举只有一份（@zhenbei/unilibs-utils 的 NavLayoutMode）；新模式 = 库内新 shell +
+ * 模式枚举只有一份（@zhenbei/unilibs-web-utils 的 NavLayoutMode）；新模式 = 库内新 shell +
  * builtinNavLayouts 追加一项，宿主业务代码零改动。
  */
 
-import type { NavLayoutMode } from '@zhenbei/unilibs-utils';
+import type { NavLayoutMode } from '@zhenbei/unilibs-web-utils';
 import type { NavLayoutDefinition, NavLayoutRegistry } from './contracts';
 
 export function createNavLayoutRegistry(definitions: Array<NavLayoutDefinition>): NavLayoutRegistry {

@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import customerSurvey from "../../form-schema/src/examples/customer-survey.json";
+import customerSurvey from "../test/fixtures/customer-survey.json";
 
 import { FormRenderer } from "./renderer";
 import type { FormKit } from "./kit";
