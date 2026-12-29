@@ -93,6 +93,25 @@ The workspace installs the matching shared TypeScript packages from npm.
 For local integration with unpublished changes, build and pack unilibs-ts
 and use temporary `file:` overrides for the affected packages.
 
+## Console content width
+
+The settings drawer from `@zhenbei/unilibs-ui-patterns` lets users choose
+`Fluid` (default) or `Fixed` (centered, up to 1440px). The runtime theme
+provider persists `layoutPreferences.contentWidth`. All five built-in navigation
+layouts apply it to page content, keeping navigation and scrollbars in place.
+
+Custom layouts can wrap their page outlet with `NavScrollModeProvider` from
+`@zhenbei/unilibs-ui-kit-antd` inside the full-width scroll container. For a
+custom settings panel, import `ContentWidthSelector` from
+`@zhenbei/unilibs-ui-patterns` and bind it to the same preferences.
+
+```tsx
+<ContentWidthSelector
+  value={layoutPreferences.contentWidth}
+  onChange={(contentWidth) => updateLayoutPreferences({ contentWidth })}
+/>
+```
+
 ## Getting started
 
 Requirements: Node.js >= 22, pnpm >= 12.

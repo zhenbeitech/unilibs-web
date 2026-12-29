@@ -13,7 +13,7 @@
  *   2026-10-12 术语：主题 = uiStyle 视觉语言包）
  * - 风格段：主题模式（浅色/系统/深色）+ 主题色（预设色板 + 自定义 ColorPicker）
  * - 布局段：导航主题双预览卡 + 布局模式 registry 驱动预览卡组 + 紧凑模式
- *   + 内容宽度（禁用占位）+ 固定 Header / 固定侧边菜单（无侧栏布局自动禁用）
+ *   + 内容宽度（居中 / 撑满）+ 固定 Header / 固定侧边菜单（无侧栏布局自动禁用）
  * - 显示段：色弱模式 / 灰色模式
  * 端口化边界：「默认模式」标注（defaultNavLayout）、色板预设（缺省
  * runtime-kit THEME_COLOR_PRESETS）、预览线框（宿主 NavLayoutPreview 绑定）、
@@ -34,6 +34,7 @@ import { CheckOutlined, UndoOutlined } from '@ant-design/icons';
 import { Button, ColorPicker, Drawer, Flex, Radio, Segmented, Space, Switch, Typography, theme as antdTheme } from 'antd';
 import { MODERN_COLOR_PRESETS, THEME_COLOR_PRESETS } from '@zhenbei/unilibs-runtime-kit';
 import type {
+  ContentWidth,
   DisplayPreferenceSettings,
   LayoutPreferenceSettings,
   NavTheme,
@@ -48,6 +49,21 @@ import type {
 import type { LayoutScrollMode } from '@zhenbei/unilibs-web-utils';
 import type { NavLayoutMode } from '@zhenbei/unilibs-web-utils';
 import type { ReactNode } from 'react';
+
+export function ContentWidthSelector({ value, onChange }: { value: ContentWidth; onChange: (value: ContentWidth) => void }) {
+  return (
+    <Segmented<ContentWidth>
+      aria-label='内容宽度'
+      block
+      value={value}
+      onChange={onChange}
+      options={[
+        { label: '居中', value: 'Fixed' },
+        { label: '撑满', value: 'Fluid' },
+      ]}
+    />
+  );
+}
 
 interface SettingsDrawerProps {
   open: boolean;
@@ -718,19 +734,10 @@ export function createSettingsDrawer({
 
             <SettingField
               title='内容宽度'
-              description='内容宽度将在后续版本开放。'
+              description='居中时限制正文最大宽度，撑满时使用全部可用空间。'
               stacked
               control={
-                <Segmented
-                  block
-                  value={layoutPreferences.contentWidth}
-                  onChange={(value) => updateLayoutPreferences({ contentWidth: value as 'Fixed' | 'Fluid' })}
-                  disabled
-                  options={[
-                    { label: '流式', value: 'Fluid' },
-                    { label: '固定', value: 'Fixed' },
-                  ]}
-                />
+                <ContentWidthSelector value={layoutPreferences.contentWidth} onChange={(contentWidth) => updateLayoutPreferences({ contentWidth })} />
               }
             />
 

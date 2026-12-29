@@ -29,6 +29,18 @@ export const NavScrollModeContext = createContext<LayoutScrollMode>('viewport');
  * 上下对称、垂直居中（viewport 模式分页器钉底，不在此规则内）。
  */
 export const NAV_SCROLL_MODE_CSS = `
+/* 只收窄正文，滚动条、挂载到 Content 的抽屉和导航始终占用原有空间。 */
+.unilibs-nav-content-inner {
+  display: contents;
+}
+
+html[data-content-width='fixed'] .unilibs-nav-content-inner {
+  display: block;
+  max-width: 1440px;
+  height: 100%;
+  margin-inline: auto;
+}
+
 [data-nav-scroll-mode='page'] .ant-table-body,
 [data-nav-scroll-mode='page'] .ant-table-content {
   max-height: none !important;
@@ -50,7 +62,9 @@ export function NavScrollModeProvider({ value, children }: NavScrollModeProvider
   return (
     <>
       <style href='unilibs-nav-scroll-mode' precedence='medium'>{NAV_SCROLL_MODE_CSS}</style>
-      <NavScrollModeContext.Provider value={value}>{children}</NavScrollModeContext.Provider>
+      <NavScrollModeContext.Provider value={value}>
+        <div className='unilibs-nav-content-inner'>{children}</div>
+      </NavScrollModeContext.Provider>
     </>
   );
 }

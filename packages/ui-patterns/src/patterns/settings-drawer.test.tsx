@@ -102,6 +102,17 @@ describe('createSettingsDrawer', () => {
     expect(context.updateThemePreferences).toHaveBeenCalledWith({ compactAlgorithm: true });
   });
 
+  it('内容宽度在居中和撑满间切换，只更新 contentWidth', () => {
+    const context = setup();
+    fireEvent.click(screen.getByText('居中'));
+    expect(context.updateLayoutPreferences).toHaveBeenCalledWith({ contentWidth: 'Fixed' });
+
+    cleanup();
+    const centered = setup({ layoutPreferences: { ...makeContext().layoutPreferences, contentWidth: 'Fixed' } });
+    fireEvent.click(screen.getByText('撑满'));
+    expect(centered.updateLayoutPreferences).toHaveBeenCalledWith({ contentWidth: 'Fluid' });
+  });
+
   it('滚动模式切换透传 scrollMode 偏好（整页滚动/视口固定）', () => {
     const context = setup();
     expect(screen.getByText('滚动模式', { selector: 'strong' })).toBeTruthy();
