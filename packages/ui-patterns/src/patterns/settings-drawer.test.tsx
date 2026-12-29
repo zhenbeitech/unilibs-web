@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createSettingsDrawer } from './settings-drawer';
-import type { SettingsDrawerContext } from './settings-drawer';
+import type { CreateSettingsDrawerOptions, SettingsDrawerContext } from './settings-drawer';
 
 import { BUILTIN_THEME_PACKS } from '@zhenbei/unilibs-runtime-kit';
 import type { UiStylePreset } from '@zhenbei/unilibs-runtime-kit';
@@ -38,7 +38,7 @@ function makeContext(overrides: Partial<SettingsDrawerContext> = {}): SettingsDr
   };
 }
 
-function setup(overrides: Partial<SettingsDrawerContext> = {}, defaultNavLayout?: 'mixed' | 'top') {
+function setup(overrides: Partial<SettingsDrawerContext> = {}, defaultNavLayout?: 'mixed' | 'top', customizeSections?: CreateSettingsDrawerOptions['customizeSections']) {
   const context = makeContext(overrides);
   const SettingsDrawer = createSettingsDrawer({
     useSettings: () => context,
@@ -46,6 +46,7 @@ function setup(overrides: Partial<SettingsDrawerContext> = {}, defaultNavLayout?
     renderLayoutPreview: (mode) => <div data-testid={`preview-${mode}`} />,
     renderThemePreview: (variant) => <div data-testid={`theme-preview-${variant}`} />,
     defaultNavLayout,
+    customizeSections,
   });
   render(<SettingsDrawer open onClose={() => {}} />);
   return context;
@@ -77,19 +78,17 @@ describe('createSettingsDrawer', () => {
   });
 
   it('当前布局无侧栏（supportsCollapse 缺省）时固定侧边菜单禁用', () => {
-    setup(
-      {
-        layoutPreferences: {
-          navTheme: 'light',
-          layout: 'side',
-          navLayout: 'top',
-          contentWidth: 'Fluid',
-          scrollMode: 'viewport',
-          fixedHeader: true,
-          fixSidebar: false,
-        },
+    setup({
+      layoutPreferences: {
+        navTheme: 'light',
+        layout: 'side',
+        navLayout: 'top',
+        contentWidth: 'Fluid',
+        scrollMode: 'viewport',
+        fixedHeader: true,
+        fixSidebar: false,
       },
-    );
+    });
     expect(screen.getByText('当前布局无侧边栏。')).toBeTruthy();
   });
 
@@ -132,7 +131,10 @@ describe('createSettingsDrawer', () => {
       navLayouts: { list: () => LAYOUTS, get: (mode) => LAYOUTS.find((item) => item.mode === mode) },
       renderLayoutPreview: (mode) => <div data-testid={`preview-${mode}`} />,
       renderThemePreview: (variant) => <div data-testid={`theme-preview-${variant}`} />,
-      colorPresets: [{ key: '#1677ff', color: '#1677ff' }, { key: '#722ed1', color: '#722ed1' }],
+      colorPresets: [
+        { key: '#1677ff', color: '#1677ff' },
+        { key: '#722ed1', color: '#722ed1' },
+      ],
     });
     render(<SettingsDrawer open onClose={() => {}} />);
     fireEvent.click(screen.getByRole('button', { name: '#1677ff' }));
@@ -243,5 +245,61 @@ describe('createSettingsDrawer', () => {
 
     fireEvent.click(screen.getByText('柔和浮层'));
     expect(context.updateThemePreferences).toHaveBeenCalledWith({ surfaceStyle: 'elevated' });
+  });
+
+  it('按稳定 id 隐藏、替换和重排内置项，插入宿主内容并保留偏好回调', () => {
+    const context = setup({}, undefined, (sections, settings) => {
+      const layout = sections.find((section) => section.id === 'layout')!;
+      const width = layout.items.find((item) => item.id === 'contentWidth')!;
+      const nav = layout.items.find((item) => item.id === 'navLayout')!;
+      return [
+        {
+          ...layout,
+          title: '工作台',
+          items: [
+            width,
+            { id: 'custom:workspace', content: <span>默认工作区</span> },
+            { ...nav, content: <button onClick={() => settings.updateLayoutPreferences({ navLayout: 'top' })}>切到顶栏</button> },
+          ],
+        },
+        ...sections.filter((section) => section.id === 'style'),
+      ];
+    });
+    expect(screen.getAllByRole('heading', { level: 5 }).map((el) => el.textContent)).toEqual(['工作台', '风格']);
+    expect(screen.queryByText('固定 Header')).toBeNull();
+    expect(screen.queryByText('布局模式')).toBeNull();
+    const layout = screen.getByText('工作台').closest('section')!;
+    expect(layout.textContent).toMatch(/内容宽度.*默认工作区.*切到顶栏/);
+    fireEvent.click(screen.getByText('切到顶栏'));
+    expect(context.updateLayoutPreferences).toHaveBeenCalledWith({ navLayout: 'top' });
+    fireEvent.click(screen.getByText('居中'));
+    expect(context.updateLayoutPreferences).toHaveBeenCalledWith({ contentWidth: 'Fixed' });
+  });
+
+  it('仅暴露当前模式可见的项，隐藏空段，定制不影响另一个宿主', () => {
+    let ids: string[] = [];
+    setup({ uiStyle: 'linear', themePacks: BUILTIN_THEME_PACKS, applyUiStyle: vi.fn() }, undefined, (sections) => {
+      ids = sections.flatMap((section) => section.items.map((item) => item.id));
+      return sections.map((section) => (section.id === 'display' ? { ...section, items: [] } : section));
+    });
+    expect(ids).toContain('density');
+    expect(ids).not.toContain('compactAlgorithm');
+    expect(screen.queryByRole('heading', { name: '显示' })).toBeNull();
+    cleanup();
+    setup();
+    expect(screen.getByRole('heading', { name: '显示' })).toBeTruthy();
+    expect(screen.getByText('紧凑模式')).toBeTruthy();
+  });
+
+  it('配置存在重复标识时指出冲突，避免 React 复用错误的设置项', () => {
+    expect(() => setup({}, undefined, (sections) => [...sections, sections[0]!])).toThrow(/Duplicate settings section: style/);
+    expect(() =>
+      setup({}, undefined, (sections) =>
+        sections.map((section) => ({
+          ...section,
+          items: [...section.items, section.items[0]!],
+        })),
+      ),
+    ).toThrow(/Duplicate settings item: style.themeMode/);
   });
 });

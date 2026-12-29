@@ -43,3 +43,54 @@ function ThingPanel() {
   双端共用件（空态、状态标签等）——console 页面主体不要为了"跨端"绕开本包。
 - app-local 的 fill-card / filter-card / panel-empty 为存量供给：新页面不再使用；
   迁移时以 `TablePage`（+ `domComponents.EmptyState`）替代。
+
+## 自定义偏好设置抽屉
+
+在应用的布局模块调用一次 `createSettingsDrawer`。布局根组件挂载
+`<SettingsDrawer open={open} onClose={close} />`，各个入口共用同一份开关状态。
+为每个应用指定独立的偏好存储键。实际初始布局由偏好默认值决定，`defaultNavLayout` 只控制默认标记。
+
+下面的示例隐藏显示分组，把内容宽度移到布局分组首位，用项目的导航选择器替换内置项，再添加工作区选择器。
+
+```tsx
+import { createSettingsDrawer } from '@zhenbei/unilibs-ui-patterns';
+
+const SettingsDrawer = createSettingsDrawer({
+  useSettings: useThemeContext,
+  navLayouts: navLayoutRegistry,
+  renderLayoutPreview: (mode, siderTheme) => <NavLayoutPreview mode={mode} siderTheme={siderTheme} />,
+  renderThemePreview: (variant) => <NavThemePreview variant={variant} />,
+  customizeSections: (sections, settings) => sections
+    .filter(section => section.id !== 'display')
+    .map(section => {
+      if (section.id !== 'layout') return section;
+      const width = section.items.filter(item => item.id === 'contentWidth');
+      const rest = section.items.filter(item => item.id !== 'contentWidth');
+      return {
+        ...section,
+        items: [
+          ...width,
+          ...rest.map(item => item.id === 'navLayout' ? {
+            ...item,
+            content: <NavigationPicker
+              value={settings.layoutPreferences.navLayout}
+              onChange={navLayout => settings.updateLayoutPreferences({ navLayout })}
+            />,
+          } : item),
+          { id: 'custom:workspace', content: <WorkspacePicker /> },
+        ],
+      };
+    }),
+});
+```
+
+`customizeSections` 在每次渲染时接收当前可用的只读分组。按返回顺序渲染，省略空分组。
+分组标识必须唯一，条目标识在所属分组内唯一。项目自定义标识使用 `custom:` 前缀。
+把项目状态和 Hooks 放在自定义组件中。使用 `renderExtraSections` 或 `footer` 可独立扩展顶部或底部。
+
+| 分组 | 内置条目标识 |
+| --- | --- |
+| `theme` | `uiStyle`, `resetThemeOverrides` |
+| `style` | `themeMode`, `colorPrimary`, `radiusPreset`, `density`, `surfaceStyle` |
+| `layout` | `navLayout`, `compactAlgorithm`, `navTheme`, `scrollMode`, `contentWidth`, `fixedHeader`, `fixSidebar` |
+| `display` | `colorWeak`, `grayMode` |

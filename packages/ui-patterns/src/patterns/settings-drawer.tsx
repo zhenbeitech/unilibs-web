@@ -1,23 +1,8 @@
 /**
  * 偏好设置抽屉工厂 —— console「主题 / 风格 / 布局 / 显示」段式设置面板
  *
- * @description
- * createSettingsDrawer 工厂：宿主注入偏好读写（useSettings，runtime-kit
- * preferences 契约形状）、导航布局 registry（list/get）与预览线框渲染器，
- * 返回 SettingsDrawer 组件。内层 PreferenceSection/SettingField/SettingRow/
- * BlockCheckbox/ThemeColorSelector 与三仓同名文件逐字同源（2026-10-07 上移，
- * 宿主超集形态为骨）：
- * - 主题段（可选，抽屉最顶部）：视觉风格包卡片组（名称 + seeds 迷你色点 +
- *   选中勾），预设/选中态/动作全来自 useSettings() 的 uiStyle/uiStylePresets/
- *   applyUiStyle——宿主上下文未注入时整段不渲染（2026-10-12 加法式，
- *   2026-10-12 术语：主题 = uiStyle 视觉语言包）
- * - 风格段：主题模式（浅色/系统/深色）+ 主题色（预设色板 + 自定义 ColorPicker）
- * - 布局段：导航主题双预览卡 + 布局模式 registry 驱动预览卡组 + 紧凑模式
- *   + 内容宽度（居中 / 撑满）+ 固定 Header / 固定侧边菜单（无侧栏布局自动禁用）
- * - 显示段：色弱模式 / 灰色模式
- * 端口化边界：「默认模式」标注（defaultNavLayout）、色板预设（缺省
- * runtime-kit THEME_COLOR_PRESETS）、预览线框（宿主 NavLayoutPreview 绑定）、
- * 宿主自定义扩展段（renderExtraSections，渲染于抽屉最顶部、主题段之前）。
+ * 由项目提供偏好读写、导航布局和预览。按当前主题能力生成默认分组，
+ * customizeSections 负责组合分组与条目。顶部扩展和页脚独立于分组。
  *
  * @example
  * ```tsx
@@ -48,7 +33,7 @@ import type {
 } from '@zhenbei/unilibs-runtime-kit';
 import type { LayoutScrollMode } from '@zhenbei/unilibs-web-utils';
 import type { NavLayoutMode } from '@zhenbei/unilibs-web-utils';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 
 export function ContentWidthSelector({ value, onChange }: { value: ContentWidth; onChange: (value: ContentWidth) => void }) {
   return (
@@ -135,12 +120,46 @@ export interface NavLayoutsPort {
   get(mode: NavLayoutMode): NavLayoutDefinitionLike | undefined;
 }
 
+export type SettingsDrawerItemId =
+  | 'uiStyle'
+  | 'resetThemeOverrides'
+  | 'themeMode'
+  | 'colorPrimary'
+  | 'radiusPreset'
+  | 'density'
+  | 'surfaceStyle'
+  | 'navLayout'
+  | 'compactAlgorithm'
+  | 'navTheme'
+  | 'scrollMode'
+  | 'contentWidth'
+  | 'fixedHeader'
+  | 'fixSidebar'
+  | 'colorWeak'
+  | 'grayMode'
+  | `custom:${string}`;
+
+export interface SettingsDrawerItem {
+  readonly id: SettingsDrawerItemId;
+  readonly content: ReactNode;
+}
+
+export interface SettingsDrawerSection {
+  readonly id: 'theme' | 'style' | 'layout' | 'display' | `custom:${string}`;
+  readonly title: string;
+  readonly description?: string;
+  readonly items: readonly SettingsDrawerItem[];
+}
+
 /** 工厂选项 */
 export interface CreateSettingsDrawerOptions {
   /**
    * 宿主偏好读写 hook（各仓 theme-context 形状）
    */
   useSettings: () => SettingsDrawerContext;
+
+  /** 按当前能力生成默认分组后调用。返回新的分组与条目顺序，扩展标识以 custom: 开头。 */
+  customizeSections?: (sections: readonly SettingsDrawerSection[], settings: SettingsDrawerContext) => readonly SettingsDrawerSection[];
 
   /**
    * 导航布局 registry（list 驱动布局模式选项、get 驱动侧栏禁用态）
@@ -183,17 +202,38 @@ export interface CreateSettingsDrawerOptions {
   footer?: (context: SettingsDrawerContext) => ReactNode;
 }
 
-function PreferenceSection({ title, description, children, divider = true }: { title: string; description: string; children: ReactNode; divider?: boolean }) {
+function item(id: SettingsDrawerItemId, content: ReactNode): SettingsDrawerItem {
+  return { id, content };
+}
+
+function validateSections(sections: readonly SettingsDrawerSection[]) {
+  const sectionIds = new Set<string>();
+  for (const section of sections) {
+    if (sectionIds.has(section.id)) throw new Error(`Duplicate settings section: ${section.id}`);
+    sectionIds.add(section.id);
+    const itemIds = new Set<string>();
+    for (const entry of section.items) {
+      if (itemIds.has(entry.id)) throw new Error(`Duplicate settings item: ${section.id}.${entry.id}`);
+      itemIds.add(entry.id);
+    }
+  }
+}
+
+function PreferenceSection({ title, description, items, divider }: SettingsDrawerSection & { divider: boolean }) {
   return (
     <section className='w-full'>
       <Typography.Title level={5} className='!mb-1'>
         {title}
       </Typography.Title>
-      <Typography.Paragraph type='secondary' className='!mb-4'>
-        {description}
-      </Typography.Paragraph>
+      {description && (
+        <Typography.Paragraph type='secondary' className='!mb-4'>
+          {description}
+        </Typography.Paragraph>
+      )}
       <Space orientation='vertical' size='large' className='w-full'>
-        {children}
+        {items.map((entry) => (
+          <Fragment key={entry.id}>{entry.content}</Fragment>
+        ))}
       </Space>
       {/* 段尾分隔线：居中于两段之间的留白（上下各 32px）。纯 CSS——颜色解析在
           浏览器层（cssVar 模式下 --ant-color-split 恒在组件作用域），主题层按
@@ -482,57 +522,344 @@ function ThemePackCards({
   );
 }
 
-/**
- * 创建偏好设置抽屉（宿主注入偏好契约、布局 registry 与预览线框）
- */
-export function createSettingsDrawer({
-  useSettings,
-  navLayouts,
-  renderLayoutPreview,
-  renderThemePreview,
-  colorPresets,
-  defaultNavLayout,
-  title = '偏好设置',
-  renderExtraSections,
-  footer,
-}: CreateSettingsDrawerOptions) {
-  /**
-   * 设置抽屉组件
-   * 提供主题 / 风格 / 视觉定制（ThemePack 模式）/ 布局 / 显示偏好设置。
-   */
-  function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
+function buildDefaultSections(
+  settings: SettingsDrawerContext,
+  { navLayouts, renderLayoutPreview, renderThemePreview, colorPresets, defaultNavLayout }: CreateSettingsDrawerOptions,
+): SettingsDrawerSection[] {
+  const {
+    updateThemePreferences,
+    updateLayoutPreferences,
+    updateDisplayPreferences,
+    themePreferences,
+    layoutPreferences,
+    displayPreferences,
+    isDarkMode,
+    uiStyle,
+    uiStylePresets,
+    themePacks,
+    resetThemeOverrides,
+    applyUiStyle,
+  } = settings;
+
+  const isThemePackMode = Boolean(themePacks && themePacks.length > 0);
+  const effectiveColorPresets = colorPresets ?? (isThemePackMode ? MODERN_COLOR_PRESETS : THEME_COLOR_PRESETS);
+
+  const siderTheme: NavTheme = isDarkMode ? 'dark' : layoutPreferences.navTheme;
+  const navLayoutOptions = navLayouts.list().map((definition) => ({
+    key: definition.mode,
+    title: definition.mode === defaultNavLayout ? `${definition.label}（默认模式）` : definition.label,
+    description: definition.description,
+    preview: renderLayoutPreview(definition.mode, siderTheme),
+  }));
+  const activeNavLayoutDefinition = navLayouts.get(layoutPreferences.navLayout);
+  const fixSidebarDisabled = activeNavLayoutDefinition ? !activeNavLayoutDefinition.supportsCollapse : false;
+
+  const activeDensity: UiDensity = themePreferences.density ?? (themePreferences.compactAlgorithm ? 'compact' : 'comfortable');
+  const activeRadius: UiRadiusPreset = themePreferences.radiusPreset ?? 'medium';
+  const activeSurface: UiSurfaceStyle = themePreferences.surfaceStyle ?? 'bordered';
+
+  const sections: SettingsDrawerSection[] = [];
+  if (uiStyle !== undefined && applyUiStyle) {
+    if (themePacks?.length) {
+      const items = [item('uiStyle', <ThemePackCards packs={themePacks} value={uiStyle} isDarkMode={isDarkMode} onSelect={applyUiStyle} />)];
+      if (resetThemeOverrides) {
+        items.push(
+          item(
+            'resetThemeOverrides',
+            <div className='flex justify-end'>
+              <Button type='link' size='small' icon={<ResetIcon />} onClick={resetThemeOverrides} className='!px-0'>
+                恢复默认
+              </Button>
+            </div>,
+          ),
+        );
+      }
+      sections.push({ id: 'theme', title: '主题', description: '选择整体视觉语言包，下方所有微调均可随时一键恢复默认。', items });
+    } else if (uiStylePresets) {
+      sections.push({
+        id: 'theme',
+        title: '主题',
+        description: '选择整体视觉语言包，与下方明暗、主题色相互独立。',
+        items: [item('uiStyle', <UiStyleCards presets={uiStylePresets} value={uiStyle} onSelect={applyUiStyle} />)],
+      });
+    }
+  }
+
+  sections.push({
+    id: 'style',
+    title: '风格',
+    description: '控制主题色与明暗模式。',
+    items: [
+      item(
+        'themeMode',
+        <SettingField
+          title='主题模式'
+          description='切换系统整体明暗外观，可跟随操作系统自动同步。'
+          stacked
+          control={
+            <Radio.Group
+              value={themePreferences.themeMode}
+              onChange={(e) => updateThemePreferences({ themeMode: e.target.value })}
+              optionType='button'
+              buttonStyle='solid'
+              className='w-full'
+            >
+              <Radio.Button value='light' className='w-1/3 text-center'>
+                浅色
+              </Radio.Button>
+              <Radio.Button value='system' className='w-1/3 text-center'>
+                系统
+              </Radio.Button>
+              <Radio.Button value='dark' className='w-1/3 text-center'>
+                深色
+              </Radio.Button>
+            </Radio.Group>
+          }
+        />,
+      ),
+      item(
+        'colorPrimary',
+        <SettingField
+          title='主题色'
+          description='上方选择预设颜色，下方可进一步指定自定义主色。'
+          stacked
+          control={
+            <Space orientation='vertical' size='middle' className='w-full'>
+              <div>
+                <Typography.Text type='secondary' className='mb-2 block text-xs'>
+                  预设颜色
+                </Typography.Text>
+                <ThemeColorSelector
+                  colors={effectiveColorPresets}
+                  value={themePreferences.colorPrimary}
+                  onChange={(val) => updateThemePreferences({ colorPrimary: val })}
+                />
+              </div>
+              <div>
+                <Typography.Text type='secondary' className='mb-2 block text-xs'>
+                  自定义颜色
+                </Typography.Text>
+                <ColorPicker
+                  value={themePreferences.colorPrimary}
+                  onChangeComplete={(color) => updateThemePreferences({ colorPrimary: color.toHexString() })}
+                  showText
+                  format='hex'
+                />
+              </div>
+            </Space>
+          }
+        />,
+      ),
+      ...(isThemePackMode
+        ? [
+            item(
+              'radiusPreset',
+              <SettingField
+                title='圆角风格'
+                description='调节按钮、输入框与卡片的圆角弧度。'
+                stacked
+                control={
+                  <Segmented
+                    block
+                    value={activeRadius}
+                    onChange={(value) => updateThemePreferences({ radiusPreset: value as UiRadiusPreset })}
+                    options={[
+                      { label: '锐利', value: 'sharp' },
+                      { label: '适中', value: 'medium' },
+                      { label: '圆润', value: 'round' },
+                    ]}
+                  />
+                }
+              />,
+            ),
+            item(
+              'density',
+              <SettingField
+                title='界面密度'
+                description='控制控件高度、表格行高与卡片留白。'
+                stacked
+                control={
+                  <Segmented
+                    block
+                    value={activeDensity}
+                    onChange={(value) => updateThemePreferences({ density: value as UiDensity })}
+                    options={[
+                      { label: '紧凑', value: 'compact' },
+                      { label: '舒适', value: 'comfortable' },
+                      { label: '宽松', value: 'spacious' },
+                    ]}
+                  />
+                }
+              />,
+            ),
+            item(
+              'surfaceStyle',
+              <SettingField
+                title='表面材质'
+                description='切换卡片与面板的分层表现形式。'
+                stacked
+                control={
+                  <Segmented
+                    block
+                    value={activeSurface}
+                    onChange={(value) => updateThemePreferences({ surfaceStyle: value as UiSurfaceStyle })}
+                    options={[
+                      { label: '细描边', value: 'bordered' },
+                      { label: '柔和浮层', value: 'elevated' },
+                      { label: '极简', value: 'minimal' },
+                    ]}
+                  />
+                }
+              />,
+            ),
+          ]
+        : []),
+    ],
+  });
+
+  sections.push({
+    id: 'layout',
+    title: '布局',
+    description: '控制菜单形态、显示密度与内容区排版。',
+    items: [
+      item(
+        'navLayout',
+        <SettingField
+          title='布局模式'
+          description='选择应用导航结构，切换即时生效且各模式的折叠状态独立记忆。'
+          stacked
+          control={<BlockCheckbox list={navLayoutOptions} value={layoutPreferences.navLayout} onChange={(mode) => updateLayoutPreferences({ navLayout: mode })} />}
+        />,
+      ),
+      ...(!isThemePackMode
+        ? [
+            item(
+              'compactAlgorithm',
+              <SettingRow
+                title='紧凑模式'
+                description='减少组件间距与留白，适合信息密度更高的后台视图。'
+                checked={themePreferences.compactAlgorithm}
+                onChange={(checked) => updateThemePreferences({ compactAlgorithm: checked })}
+              />,
+            ),
+          ]
+        : []),
+      item(
+        'navTheme',
+        <SettingField
+          title='导航主题'
+          description='侧栏类导航区域的明暗视觉风格（顶栏恒跟随应用主题）。'
+          stacked
+          control={
+            <BlockCheckbox
+              list={[
+                {
+                  key: 'light',
+                  title: '亮色',
+                  description: '浅色菜单风格',
+                  preview: renderThemePreview('light'),
+                },
+                {
+                  key: 'dark',
+                  title: '暗色',
+                  description: '深色菜单风格',
+                  preview: renderThemePreview('dark'),
+                },
+              ]}
+              value={layoutPreferences.navTheme}
+              onChange={(key) => updateLayoutPreferences({ navTheme: key })}
+            />
+          }
+        />,
+      ),
+      item(
+        'scrollMode',
+        <SettingField
+          title='滚动模式'
+          description='整页滚动：页面随内容整体滚动，分页器位于内容末尾；视口固定：高度锁定视口，仅内容区局部滚动，分页器固定在底部。'
+          stacked
+          control={
+            <Segmented
+              block
+              value={layoutPreferences.scrollMode}
+              onChange={(value) => updateLayoutPreferences({ scrollMode: value as LayoutScrollMode })}
+              options={[
+                { label: '整页滚动', value: 'page' },
+                { label: '视口固定', value: 'viewport' },
+              ]}
+            />
+          }
+        />,
+      ),
+      item(
+        'contentWidth',
+        <SettingField
+          title='内容宽度'
+          description='居中时限制正文最大宽度，撑满时使用全部可用空间。'
+          stacked
+          control={<ContentWidthSelector value={layoutPreferences.contentWidth} onChange={(contentWidth) => updateLayoutPreferences({ contentWidth })} />}
+        />,
+      ),
+      item(
+        'fixedHeader',
+        <SettingRow
+          title='固定 Header'
+          description='页面滚动时保持顶部导航区域固定可见。'
+          checked={layoutPreferences.fixedHeader}
+          onChange={(checked) => updateLayoutPreferences({ fixedHeader: checked })}
+        />,
+      ),
+      item(
+        'fixSidebar',
+        <SettingRow
+          title='固定侧边菜单'
+          description={fixSidebarDisabled ? '当前布局无侧边栏。' : '页面内容滚动时保持侧边导航区域固定。'}
+          checked={layoutPreferences.fixSidebar}
+          onChange={(checked) => updateLayoutPreferences({ fixSidebar: checked })}
+          disabled={fixSidebarDisabled}
+        />,
+      ),
+    ],
+  });
+
+  sections.push({
+    id: 'display',
+    title: '显示',
+    description: '仅处理文档级显示副作用，例如灰度模式与色弱模式。',
+    items: [
+      item(
+        'colorWeak',
+        <SettingRow
+          title='色弱模式'
+          description='针对色彩识别场景提供更友好的对比方式。'
+          checked={displayPreferences.colorWeak}
+          onChange={(checked) => updateDisplayPreferences({ colorWeak: checked })}
+        />,
+      ),
+      item(
+        'grayMode',
+        <SettingRow
+          title='灰色模式'
+          description='将整体界面切换为灰度显示效果。'
+          checked={displayPreferences.grayMode}
+          onChange={(checked) => updateDisplayPreferences({ grayMode: checked })}
+        />,
+      ),
+    ],
+  });
+
+  return sections;
+}
+
+export function createSettingsDrawer(options: CreateSettingsDrawerOptions) {
+  const { useSettings, title = '偏好设置', renderExtraSections, customizeSections, footer } = options;
+
+  return function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
     const settings = useSettings();
-    const {
-      updateThemePreferences,
-      updateLayoutPreferences,
-      updateDisplayPreferences,
-      themePreferences,
-      layoutPreferences,
-      displayPreferences,
-      isDarkMode,
-      uiStyle,
-      uiStylePresets,
-      themePacks,
-      resetThemeOverrides,
-      applyUiStyle,
-    } = settings;
-
-    const isThemePackMode = Boolean(themePacks && themePacks.length > 0);
-    const effectiveColorPresets = colorPresets ?? (isThemePackMode ? MODERN_COLOR_PRESETS : THEME_COLOR_PRESETS);
-
-    const siderTheme: NavTheme = isDarkMode ? 'dark' : layoutPreferences.navTheme;
-    const navLayoutOptions = navLayouts.list().map((definition) => ({
-      key: definition.mode,
-      title: definition.mode === defaultNavLayout ? `${definition.label}（默认模式）` : definition.label,
-      description: definition.description,
-      preview: renderLayoutPreview(definition.mode, siderTheme),
-    }));
-    const activeNavLayoutDefinition = navLayouts.get(layoutPreferences.navLayout);
-    const fixSidebarDisabled = activeNavLayoutDefinition ? !activeNavLayoutDefinition.supportsCollapse : false;
-
-    const activeDensity: UiDensity = themePreferences.density ?? (themePreferences.compactAlgorithm ? 'compact' : 'comfortable');
-    const activeRadius: UiRadiusPreset = themePreferences.radiusPreset ?? 'medium';
-    const activeSurface: UiSurfaceStyle = themePreferences.surfaceStyle ?? 'bordered';
+    const sections = buildDefaultSections(settings, options);
+    const configured = customizeSections ? customizeSections(sections, settings) : sections;
+    if (customizeSections) validateSections(configured);
+    const visible = configured.filter((section) => section.items.length > 0);
 
     return (
       <Drawer
@@ -540,240 +867,18 @@ export function createSettingsDrawer({
         placement='right'
         onClose={onClose}
         open={open}
-        size={isThemePackMode ? 360 : 320}
+        size={settings.themePacks?.length ? 360 : 320}
         styles={{ body: { padding: '20px 24px' } }}
         footer={footer?.(settings)}
       >
         <Space orientation='vertical' size={0} className='w-full'>
           {renderExtraSections?.(settings)}
 
-          {isThemePackMode && uiStyle !== undefined && applyUiStyle !== undefined ? (
-            <PreferenceSection title='主题' description='选择整体视觉语言包，下方所有微调均可随时一键恢复默认。'>
-              <ThemePackCards packs={themePacks!} value={uiStyle} isDarkMode={isDarkMode} onSelect={applyUiStyle} />
-              {resetThemeOverrides ? (
-                <div className='flex justify-end'>
-                  <Button type='link' size='small' icon={<ResetIcon />} onClick={resetThemeOverrides} className='!px-0'>
-                    恢复默认
-                  </Button>
-                </div>
-              ) : null}
-            </PreferenceSection>
-          ) : uiStyle !== undefined && uiStylePresets !== undefined && applyUiStyle !== undefined ? (
-            <PreferenceSection title='主题' description='选择整体视觉语言包，与下方明暗、主题色相互独立。'>
-              <UiStyleCards presets={uiStylePresets} value={uiStyle} onSelect={applyUiStyle} />
-            </PreferenceSection>
-          ) : null}
-
-          <PreferenceSection title='风格' description='控制主题色与明暗模式。'>
-            <SettingField
-              title='主题模式'
-              description='切换系统整体明暗外观，可跟随操作系统自动同步。'
-              stacked
-              control={
-                <Radio.Group
-                  value={themePreferences.themeMode}
-                  onChange={(e) => updateThemePreferences({ themeMode: e.target.value })}
-                  optionType='button'
-                  buttonStyle='solid'
-                  className='w-full'
-                >
-                  <Radio.Button value='light' className='w-1/3 text-center'>
-                    浅色
-                  </Radio.Button>
-                  <Radio.Button value='system' className='w-1/3 text-center'>
-                    系统
-                  </Radio.Button>
-                  <Radio.Button value='dark' className='w-1/3 text-center'>
-                    深色
-                  </Radio.Button>
-                </Radio.Group>
-              }
-            />
-
-            <SettingField
-              title='主题色'
-              description='上方选择预设颜色，下方可进一步指定自定义主色。'
-              stacked
-              control={
-                <Space orientation='vertical' size='middle' className='w-full'>
-                  <div>
-                    <Typography.Text type='secondary' className='mb-2 block text-xs'>
-                      预设颜色
-                    </Typography.Text>
-                    <ThemeColorSelector colors={effectiveColorPresets} value={themePreferences.colorPrimary} onChange={(val) => updateThemePreferences({ colorPrimary: val })} />
-                  </div>
-                  <div>
-                    <Typography.Text type='secondary' className='mb-2 block text-xs'>
-                      自定义颜色
-                    </Typography.Text>
-                    <ColorPicker value={themePreferences.colorPrimary} onChangeComplete={(color) => updateThemePreferences({ colorPrimary: color.toHexString() })} showText format='hex' />
-                  </div>
-                </Space>
-              }
-            />
-
-            {isThemePackMode ? (
-              <>
-                <SettingField
-                  title='圆角风格'
-                  description='调节按钮、输入框与卡片的圆角弧度。'
-                  stacked
-                  control={
-                    <Segmented
-                      block
-                      value={activeRadius}
-                      onChange={(value) => updateThemePreferences({ radiusPreset: value as UiRadiusPreset })}
-                      options={[
-                        { label: '锐利', value: 'sharp' },
-                        { label: '适中', value: 'medium' },
-                        { label: '圆润', value: 'round' },
-                      ]}
-                    />
-                  }
-                />
-
-                <SettingField
-                  title='界面密度'
-                  description='控制控件高度、表格行高与卡片留白。'
-                  stacked
-                  control={
-                    <Segmented
-                      block
-                      value={activeDensity}
-                      onChange={(value) => updateThemePreferences({ density: value as UiDensity })}
-                      options={[
-                        { label: '紧凑', value: 'compact' },
-                        { label: '舒适', value: 'comfortable' },
-                        { label: '宽松', value: 'spacious' },
-                      ]}
-                    />
-                  }
-                />
-
-                <SettingField
-                  title='表面材质'
-                  description='切换卡片与面板的分层表现形式。'
-                  stacked
-                  control={
-                    <Segmented
-                      block
-                      value={activeSurface}
-                      onChange={(value) => updateThemePreferences({ surfaceStyle: value as UiSurfaceStyle })}
-                      options={[
-                        { label: '细描边', value: 'bordered' },
-                        { label: '柔和浮层', value: 'elevated' },
-                        { label: '极简', value: 'minimal' },
-                      ]}
-                    />
-                  }
-                />
-              </>
-            ) : null}
-          </PreferenceSection>
-
-          {/* 布局段 */}
-          <PreferenceSection title='布局' description='控制菜单形态、显示密度与内容区排版。'>
-            <SettingField
-              title='布局模式'
-              description='选择应用导航结构，切换即时生效且各模式的折叠状态独立记忆。'
-              stacked
-              control={<BlockCheckbox list={navLayoutOptions} value={layoutPreferences.navLayout} onChange={(mode) => updateLayoutPreferences({ navLayout: mode })} />}
-            />
-
-            {!isThemePackMode ? (
-              <SettingRow
-                title='紧凑模式'
-                description='减少组件间距与留白，适合信息密度更高的后台视图。'
-                checked={themePreferences.compactAlgorithm}
-                onChange={(checked) => updateThemePreferences({ compactAlgorithm: checked })}
-              />
-            ) : null}
-
-            <SettingField
-              title='导航主题'
-              description='侧栏类导航区域的明暗视觉风格（顶栏恒跟随应用主题）。'
-              stacked
-              control={
-                <BlockCheckbox
-                  list={[
-                    {
-                      key: 'light',
-                      title: '亮色',
-                      description: '浅色菜单风格',
-                      preview: renderThemePreview('light'),
-                    },
-                    {
-                      key: 'dark',
-                      title: '暗色',
-                      description: '深色菜单风格',
-                      preview: renderThemePreview('dark'),
-                    },
-                  ]}
-                  value={layoutPreferences.navTheme}
-                  onChange={(key) => updateLayoutPreferences({ navTheme: key })}
-                />
-              }
-            />
-
-            <SettingField
-              title='滚动模式'
-              description='整页滚动：页面随内容整体滚动，分页器位于内容末尾；视口固定：高度锁定视口，仅内容区局部滚动，分页器固定在底部。'
-              stacked
-              control={
-                <Segmented
-                  block
-                  value={layoutPreferences.scrollMode}
-                  onChange={(value) => updateLayoutPreferences({ scrollMode: value as LayoutScrollMode })}
-                  options={[
-                    { label: '整页滚动', value: 'page' },
-                    { label: '视口固定', value: 'viewport' },
-                  ]}
-                />
-              }
-            />
-
-            <SettingField
-              title='内容宽度'
-              description='居中时限制正文最大宽度，撑满时使用全部可用空间。'
-              stacked
-              control={
-                <ContentWidthSelector value={layoutPreferences.contentWidth} onChange={(contentWidth) => updateLayoutPreferences({ contentWidth })} />
-              }
-            />
-
-            <SettingRow
-              title='固定 Header'
-              description='页面滚动时保持顶部导航区域固定可见。'
-              checked={layoutPreferences.fixedHeader}
-              onChange={(checked) => updateLayoutPreferences({ fixedHeader: checked })}
-            />
-            <SettingRow
-              title='固定侧边菜单'
-              description={fixSidebarDisabled ? '当前布局无侧边栏。' : '页面内容滚动时保持侧边导航区域固定。'}
-              checked={layoutPreferences.fixSidebar}
-              onChange={(checked) => updateLayoutPreferences({ fixSidebar: checked })}
-              disabled={fixSidebarDisabled}
-            />
-          </PreferenceSection>
-
-          <PreferenceSection title='显示' description='仅处理文档级显示副作用，例如灰度模式与色弱模式。' divider={false}>
-            <SettingRow
-              title='色弱模式'
-              description='针对色彩识别场景提供更友好的对比方式。'
-              checked={displayPreferences.colorWeak}
-              onChange={(checked) => updateDisplayPreferences({ colorWeak: checked })}
-            />
-            <SettingRow
-              title='灰色模式'
-              description='将整体界面切换为灰度显示效果。'
-              checked={displayPreferences.grayMode}
-              onChange={(checked) => updateDisplayPreferences({ grayMode: checked })}
-            />
-          </PreferenceSection>
+          {visible.map((section, index) => (
+            <PreferenceSection key={section.id} {...section} divider={index < visible.length - 1} />
+          ))}
         </Space>
       </Drawer>
     );
-  }
-
-  return SettingsDrawer;
+  };
 }
