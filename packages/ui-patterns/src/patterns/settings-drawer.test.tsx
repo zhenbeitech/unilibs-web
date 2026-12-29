@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 /** createSettingsDrawer 工厂契约：三段式结构、registry 驱动布局选项、无侧栏禁用、偏好回调透传。 */
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { createSettingsDrawer } from './settings-drawer';
+import { createSettingsDrawer, SettingsChoiceGrid } from './settings-drawer';
 import type { CreateSettingsDrawerOptions, SettingsDrawerContext } from './settings-drawer';
 
 import { BUILTIN_THEME_PACKS } from '@zhenbei/unilibs-runtime-kit';
@@ -51,6 +51,16 @@ function setup(overrides: Partial<SettingsDrawerContext> = {}, defaultNavLayout?
   render(<SettingsDrawer open onClose={() => {}} />);
   return context;
 }
+
+describe('SettingsChoiceGrid', () => {
+  it('shows the detailed preview on keyboard focus without changing selection', async () => {
+    const onChange = vi.fn();
+    render(<SettingsChoiceGrid list={[{ key: 'side', title: '侧栏布局', preview: <span>缩略图</span>, detailPreview: <span>放大布局预览</span> }]} value='side' onChange={onChange} />);
+    fireEvent.focus(screen.getByRole('button', { name: '侧栏布局' }));
+    await waitFor(() => expect(screen.getByText('放大布局预览')).toBeTruthy());
+    expect(onChange).not.toHaveBeenCalled();
+  });
+});
 
 describe('createSettingsDrawer', () => {
   it('三段式结构渲染：风格 / 布局 / 显示（2026-10-12 术语：原「主题」段更名「风格」）', () => {

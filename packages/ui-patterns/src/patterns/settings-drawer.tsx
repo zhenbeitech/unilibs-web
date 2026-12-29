@@ -61,6 +61,8 @@ export type SettingsChoiceGridItem<TKey extends string> = {
   description?: string;
   /** 预览线框（主题感知的宿主组件） */
   preview: ReactNode;
+  /** 悬停或聚焦时展示的较大预览。 */
+  detailPreview?: ReactNode;
 };
 
 export type SettingsChoiceGridProps<TKey extends string> = {
@@ -309,10 +311,16 @@ export function SettingsChoiceGrid<TKey extends string>({ list, value, onChange 
 
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 118px), 1fr))', gap: 8 }}>
-      {list.map(({ key, title, description, preview }) => {
+      {list.map(({ key, title, description, preview, detailPreview }) => {
         const selected = value === key;
         return (
-          <Tooltip key={key} title={description} trigger={['hover', 'focus']} mouseEnterDelay={0.4}>
+          <Tooltip key={key} title={detailPreview ? (
+            <div style={{ width: 224, padding: 4 }}>
+              <div aria-hidden style={{ width: '100%', overflow: 'hidden', borderRadius: 4, background: token.colorBgContainer }}>{detailPreview}</div>
+              <div style={{ fontWeight: 600, marginTop: 8 }}>{title}</div>
+              {description && <div style={{ marginTop: 4 }}>{description}</div>}
+            </div>
+          ) : description} styles={{ root: { maxWidth: 248 } }} trigger={['hover', 'focus']} mouseEnterDelay={0.4}>
             <Button
               block
               aria-label={title}
@@ -453,6 +461,17 @@ export function ThemePackPicker({
           key: pack.id,
           title: pack.name,
           description: pack.description,
+          detailPreview: (
+            <div style={{ padding: 12, background: swatch.canvas }}>
+              <div style={{ display: 'flex', height: 112, gap: 8 }}>
+                <div style={{ width: 42, borderRadius: 4, background: swatch.accent }} />
+                <div style={{ flex: 1, borderRadius: 4, background: swatch.surface, padding: 10 }}>
+                  <div style={{ width: '45%', height: 7, borderRadius: 4, background: swatch.accent }} />
+                  <div style={{ marginTop: 12, height: 48, borderRadius: 4, background: swatch.canvas }} />
+                </div>
+              </div>
+            </div>
+          ),
           preview: (
             <span
               style={{
@@ -505,6 +524,7 @@ function buildDefaultSections(
     title: definition.mode === defaultNavLayout ? `${definition.label}（默认模式）` : definition.label,
     description: definition.description,
     preview: <span style={{ display: 'block', width: 40 }}>{renderLayoutPreview(definition.mode, siderTheme)}</span>,
+    detailPreview: renderLayoutPreview(definition.mode, siderTheme),
   }));
   const activeNavLayoutDefinition = navLayouts.get(layoutPreferences.navLayout);
   const fixSidebarDisabled = activeNavLayoutDefinition ? !activeNavLayoutDefinition.supportsCollapse : false;
