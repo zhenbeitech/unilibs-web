@@ -13,6 +13,7 @@ import { exportThemeProfile } from './profile-serialization';
 import { UI_STYLE_PRESETS } from './schema';
 import { findThemePack } from './theme-packs';
 import type { ThemeConfigInput } from './theme-config';
+import type { ConsolePreferenceStore } from './console-preferences';
 import type { ThemeSettingsStorage } from './storage';
 import type {
   DisplayPreferenceSettings,
@@ -30,21 +31,22 @@ import type { ConfigProviderProps } from 'antd';
 
 export type { ThemeConfigInput } from './theme-config';
 
-export interface ThemeProviderFactoryOptions {
+export type ThemeProviderFactoryOptions = {
   /** 产品主题配置工厂（宿主主题包或 createUnilibsThemeConfig） */
   createThemeConfig: (input: ThemeConfigInput) => ConfigProviderProps['theme'];
   /** 默认设置（含产品主色，来自宿主 schema 绑定） */
   defaults: ThemeSettings;
-  /** 存储件（键名绑定的宿主实例） */
-  storage: ThemeSettingsStorage;
   /** Legacy 视觉风格预设（未传 themePacks 时使用） */
   uiStylePresets?: ReadonlyArray<UiStylePreset>;
   /**
    * 声明式主题包注册表（opt-in）。传入后启用 ThemePack 轨：
-   * SettingsDrawer 解锁 2×2 预览卡 + 三轴微调，切换主题包应用目标 pack.defaults。
+   * SettingsDrawer 展示主题预览与三轴微调，切换主题包应用目标 pack.defaults。
    */
   themePacks?: ReadonlyArray<ThemePack>;
-}
+} & (
+  | { preferences: ConsolePreferenceStore; storage?: never }
+  | { storage: ThemeSettingsStorage; preferences?: never }
+);
 
 export interface ThemeContextValue {
   setThemeSettings: React.Dispatch<React.SetStateAction<ThemeSettings>>;
@@ -158,14 +160,13 @@ function profileToPartialSettings(profile?: Partial<PortableThemeProfile>): Part
 }
 
 export function createThemeProvider(options: ThemeProviderFactoryOptions) {
-  const { createThemeConfig, defaults, storage, themePacks } = options;
+  const { createThemeConfig, defaults, storage, preferences, themePacks } = options;
   const isThemePackMode = Boolean(themePacks && themePacks.length > 0);
   const uiStylePresets = isThemePackMode && themePacks ? themePacksToPresets(themePacks) : (options.uiStylePresets ?? UI_STYLE_PRESETS);
 
   const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-  function ThemeProvider({ children, defaultSettings: initialSettings, externalThemeProfile }: ThemeProviderProps) {
-    const systemTheme = useSyncExternalStore(subscribeSystemTheme, getSystemThemeSnapshot, () => 'light' as const);
+  function useLocalSettings(storage: ThemeSettingsStorage, initialSettings?: Partial<ThemeSettings>, externalThemeProfile?: Partial<PortableThemeProfile>) {
     const hasStoredOnMountRef = useRef<boolean | null>(null);
     if (hasStoredOnMountRef.current === null) {
       hasStoredOnMountRef.current = storage.hasStoredThemeSettings?.() ?? false;
@@ -211,6 +212,31 @@ export function createThemeProvider(options: ThemeProviderFactoryOptions) {
       });
     }, [externalThemeProfile]);
 
+    useEffect(() => {
+      const timeoutId = window.setTimeout(() => {
+        storage.persistThemeSettings(themeSettings);
+      }, 300);
+
+      return () => window.clearTimeout(timeoutId);
+    }, [themeSettings]);
+
+    return [themeSettings, setThemeSettings] as const;
+  }
+
+  // Choose once per factory. A console document owns the state, defaults and persistence.
+  const useSettings = preferences
+    ? function useConsoleSettings() {
+        const { subscribe, getThemeSnapshot, getServerThemeSnapshot, updateTheme } = preferences;
+        return [useSyncExternalStore(subscribe, getThemeSnapshot, getServerThemeSnapshot), updateTheme] as const;
+      }
+    : function useStoredSettings(initial?: Partial<ThemeSettings>, external?: Partial<PortableThemeProfile>) {
+        return useLocalSettings(storage, initial, external);
+      };
+
+  function ThemeProvider({ children, defaultSettings: initialSettings, externalThemeProfile }: ThemeProviderProps) {
+    const systemTheme = useSyncExternalStore(subscribeSystemTheme, getSystemThemeSnapshot, () => 'light' as const);
+    const [themeSettings, setThemeSettings] = useSettings(initialSettings, externalThemeProfile);
+
     const themePreferences = useMemo(() => getThemePreferences(themeSettings), [themeSettings]);
     const layoutPreferences = useMemo(() => getLayoutPreferences(themeSettings), [themeSettings]);
     const displayPreferences = useMemo(() => getDisplayPreferences(themeSettings), [themeSettings]);
@@ -255,14 +281,6 @@ export function createThemeProvider(options: ThemeProviderFactoryOptions) {
         themeSettings.compactAlgorithm,
       ],
     );
-
-    useEffect(() => {
-      const timeoutId = window.setTimeout(() => {
-        storage.persistThemeSettings(themeSettings);
-      }, 300);
-
-      return () => window.clearTimeout(timeoutId);
-    }, [themeSettings]);
 
     useEffect(() => {
       applyDocumentTheme(
@@ -342,7 +360,7 @@ export function createThemeProvider(options: ThemeProviderFactoryOptions) {
         }
 
         if (id === 'classic') {
-          const snapshot = storage.popUiStyleSnapshot?.() ?? null;
+          const snapshot = storage?.popUiStyleSnapshot?.() ?? null;
 
           if (snapshot) {
             updateThemePreferences({ uiStyle: 'classic', colorPrimary: snapshot.colorPrimary, compactAlgorithm: snapshot.compactAlgorithm });
@@ -362,7 +380,7 @@ export function createThemeProvider(options: ThemeProviderFactoryOptions) {
         }
 
         if (themeSettings.colorPrimary !== seeds.colorPrimary) {
-          storage.stashUiStyleSnapshot?.({ colorPrimary: themeSettings.colorPrimary, compactAlgorithm: themeSettings.compactAlgorithm });
+          storage?.stashUiStyleSnapshot?.({ colorPrimary: themeSettings.colorPrimary, compactAlgorithm: themeSettings.compactAlgorithm });
         }
 
         updateThemePreferences({

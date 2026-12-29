@@ -13,3 +13,4 @@ export * from './theme-config';
 export * from './theme-packs';
 export * from './theme-provider';
 export * from './use-design-tokens';
+export * from './console-preferences';

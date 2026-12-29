@@ -1,3 +1,4 @@
+import type { ConsolePreferenceStore } from '../preferences/console-preferences';
 import { Store } from '@tanstack/store';
 import { persistStore, useStore } from './store-utils';
 import { getInitialScreenMode, type LayoutScreenMode, type NavLayoutMode } from '@zhenbei/unilibs-web-utils';
@@ -59,16 +60,16 @@ function readLegacyLayoutStorage(legacyStorageKey: string): { collapse?: boolean
  * - 持久化到 localStorage（storageKey 由宿主注入，只持久化 perMode 分片）
  * - 初始化时一次性读 v1 旧键：collapse → perMode.classic.collapse
  */
-export function createPerModeLayoutStore(options: CreatePerModeLayoutStoreOptions) {
-  const { legacyStorageKey, storageKey } = options;
-  const legacyStorage = readLegacyLayoutStorage(legacyStorageKey);
+export function createPerModeLayoutStore(options: CreatePerModeLayoutStoreOptions | { preferences: ConsolePreferenceStore }) {
+  const preferences = 'preferences' in options ? options.preferences : undefined;
+  const legacyStorage = 'legacyStorageKey' in options ? readLegacyLayoutStorage(options.legacyStorageKey) : undefined;
   const initialScreenMode = getInitialScreenMode();
 
   const layoutStore = new Store<NavLayoutState>({
     isSidebarOpen: initialScreenMode === 'desktop',
     screenMode: initialScreenMode,
     isSettingsOpen: false,
-    perMode: {
+    perMode: preferences?.getSnapshot().layout.perMode ?? {
       classic: { collapse: legacyStorage?.collapse === true },
       mixed: { collapse: false },
       top: {},
@@ -77,22 +78,32 @@ export function createPerModeLayoutStore(options: CreatePerModeLayoutStoreOption
     },
   });
 
-  persistStore(layoutStore, {
-    key: storageKey,
-    partialize: (state) => ({
-      perMode: state.perMode,
-    }),
-  });
+  let dispose: () => void;
+  if ('preferences' in options) {
+    const sync = () => {
+      const perMode = options.preferences.getSnapshot().layout.perMode;
+      if (layoutStore.state.perMode !== perMode) layoutStore.setState(state => ({ ...state, perMode }));
+    };
+    dispose = options.preferences.subscribe(sync);
+  } else {
+    const { storageKey, legacyStorageKey } = options;
+    dispose = persistStore(layoutStore, {
+      key: storageKey,
+      partialize: (state) => ({
+        perMode: state.perMode,
+      }),
+    });
 
-  // 一次性迁移落盘：persistStore 的订阅只在状态变化时写盘，若用户升级后不再切换
-  // 折叠，迁移值会滞留内存——这里在旧键存在时立即写 v2 键并移除旧键。
-  // v2 键已有数据时（persistStore 已恢复、优先级高于旧键），重复写入无害。
-  if (legacyStorage && typeof window !== 'undefined' && window.localStorage) {
-    try {
-      window.localStorage.setItem(storageKey, JSON.stringify({ perMode: layoutStore.state.perMode }));
-      window.localStorage.removeItem(legacyStorageKey);
-    } catch {
-      // 存储不可用：persistStore 已告警过，迁移静默降级
+    // 一次性迁移落盘：persistStore 的订阅只在状态变化时写盘，若用户升级后不再切换
+    // 折叠，迁移值会滞留内存——这里在旧键存在时立即写 v2 键并移除旧键。
+    // v2 键已有数据时（persistStore 已恢复、优先级高于旧键），重复写入无害。
+    if (legacyStorage && typeof window !== 'undefined' && window.localStorage) {
+      try {
+        window.localStorage.setItem(storageKey, JSON.stringify({ perMode: layoutStore.state.perMode }));
+        window.localStorage.removeItem(legacyStorageKey);
+      } catch {
+        // 存储不可用：persistStore 已告警过，迁移静默降级
+      }
     }
   }
 
@@ -148,20 +159,20 @@ export function createPerModeLayoutStore(options: CreatePerModeLayoutStoreOption
    * 按片写折叠态：classic/mixed=collapse、rail=!docked、workspace=hidden、top 无侧栏 no-op
    */
   const setNavCollapsed = (mode: NavLayoutMode, collapsed: boolean) => {
-    layoutStore.setState((state) => {
+    if (mode === 'top') return;
+    const update = (perMode: PerModeLayoutState): PerModeLayoutState => {
       switch (mode) {
         case 'classic':
-          return { ...state, perMode: { ...state.perMode, classic: { collapse: collapsed } } };
         case 'mixed':
-          return { ...state, perMode: { ...state.perMode, mixed: { collapse: collapsed } } };
+          return { ...perMode, [mode]: { collapse: collapsed } };
         case 'rail':
-          return { ...state, perMode: { ...state.perMode, rail: { docked: !collapsed } } };
+          return { ...perMode, rail: { docked: !collapsed } };
         case 'workspace':
-          return { ...state, perMode: { ...state.perMode, workspace: { hidden: collapsed } } };
-        case 'top':
-          return state;
+          return { ...perMode, workspace: { hidden: collapsed } };
       }
-    });
+    };
+    if (preferences) preferences.updatePerMode(update);
+    else layoutStore.setState(state => ({ ...state, perMode: update(state.perMode) }));
   };
 
   /** 翻转当前模式的折叠态（汉堡按钮桌面语义） */
@@ -209,6 +220,7 @@ export function createPerModeLayoutStore(options: CreatePerModeLayoutStoreOption
   };
 
   return {
+    dispose,
     layoutStore,
     getNavCollapsed,
     useLayoutStore,

@@ -389,3 +389,40 @@ describe('createThemeProvider · ThemePack 模式（opt-in）与 legacy 隔离',
     window.localStorage.removeItem(keyAsync);
   });
 });
+
+it('binds the theme and navigation to one document without persisting transient flags', async () => {
+  const { createConsolePreferences } = await import('./console-preferences');
+  const { createPerModeLayoutStore } = await import('../stores/layout-store');
+  const defaults = createDefaultSettings('#1677ff');
+  const preferences = createConsolePreferences({
+    defaults, storageKey: 'test:console', shellModes: ['kit'], defaultShellMode: 'kit',
+    allowedPackIds: BUILTIN_THEME_PACKS.map(pack => pack.id),
+  });
+  const nav = createPerModeLayoutStore({ preferences });
+  const { ThemeProvider, useThemeContext } = createThemeProvider({
+    defaults, preferences, themePacks: BUILTIN_THEME_PACKS, createThemeConfig: createUnilibsThemeConfig,
+  });
+  let current!: ThemeContextValue;
+  function Reader() {
+    current = useThemeContext();
+    return null;
+  }
+  render(<ThemeProvider><Reader /></ThemeProvider>);
+  nav.setSettingsOpen(true);
+  nav.setSidebarOpen(true);
+  expect(localStorage.length).toBe(0);
+  act(() => current.updateLayoutPreferences({ contentWidth: 'Fixed' }));
+  act(() => nav.setNavCollapsed('classic', true));
+  expect(document.documentElement.dataset.contentWidth).toBe('fixed');
+  expect(JSON.parse(localStorage.getItem('test:console')!)).toEqual(preferences.getSnapshot());
+  expect(preferences.getSnapshot().layout.perMode.classic.collapse).toBe(true);
+  const exported = JSON.stringify(preferences.getSnapshot());
+  act(() => preferences.reset());
+  expect(nav.layoutStore.state.perMode.classic.collapse).toBe(false);
+  expect(nav.layoutStore.state.isSettingsOpen).toBe(true);
+  expect(document.documentElement.dataset.contentWidth).toBe('fluid');
+  act(() => { preferences.importJSON(exported); });
+  expect(nav.layoutStore.state.perMode.classic.collapse).toBe(true);
+  expect(document.documentElement.dataset.contentWidth).toBe('fixed');
+  nav.dispose();
+});

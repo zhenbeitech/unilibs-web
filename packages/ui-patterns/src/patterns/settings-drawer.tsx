@@ -16,7 +16,7 @@
  */
 
 import { CheckIcon, ResetIcon } from '@zhenbei/unilibs-icons';
-import { Button, ColorPicker, Drawer, Flex, Radio, Segmented, Space, Switch, Typography, theme as antdTheme } from 'antd';
+import { Button, ColorPicker, Drawer, Flex, Radio, Segmented, Space, Switch, Tooltip, Typography, theme as antdTheme } from 'antd';
 import { MODERN_COLOR_PRESETS, THEME_COLOR_PRESETS } from '@zhenbei/unilibs-runtime-kit';
 import type {
   ContentWidth,
@@ -55,7 +55,7 @@ interface SettingsDrawerProps {
   onClose: () => void;
 }
 
-type BlockCheckboxItem<TKey extends string> = {
+export type SettingsChoiceGridItem<TKey extends string> = {
   key: TKey;
   title: string;
   description?: string;
@@ -63,8 +63,8 @@ type BlockCheckboxItem<TKey extends string> = {
   preview: ReactNode;
 };
 
-type BlockCheckboxProps<TKey extends string> = {
-  list: ReadonlyArray<BlockCheckboxItem<TKey>>;
+export type SettingsChoiceGridProps<TKey extends string> = {
+  list: ReadonlyArray<SettingsChoiceGridItem<TKey>>;
   value: TKey;
   onChange: (key: TKey) => void;
 };
@@ -296,61 +296,49 @@ function SettingRow({
     <SettingField
       title={title}
       description={description}
-      control={<Switch checked={checked} onChange={onChange} checkedChildren={checkedChildren} unCheckedChildren={unCheckedChildren} disabled={disabled} />}
+      control={
+        <Switch aria-label={title} checked={checked} onChange={onChange} checkedChildren={checkedChildren} unCheckedChildren={unCheckedChildren} disabled={disabled} />
+      }
     />
   );
 }
 
-/**
- * 布局模式选择器组件
- * 使用预览线框让用户直观选择布局模式
- */
-function BlockCheckbox<TKey extends string>({ list, value, onChange }: BlockCheckboxProps<TKey>) {
+/* 预览做成缩略图，长说明交给悬停和键盘焦点提示。 */
+export function SettingsChoiceGrid<TKey extends string>({ list, value, onChange }: SettingsChoiceGridProps<TKey>) {
   const { token } = antdTheme.useToken();
 
   return (
-    <div className='flex flex-wrap gap-3'>
-      {list.map((item) => {
-        const isActive = value === item.key;
-
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 118px), 1fr))', gap: 8 }}>
+      {list.map(({ key, title, description, preview }) => {
+        const selected = value === key;
         return (
-          <button
-            key={item.key}
-            type='button'
-            aria-label={item.title}
-            className='relative flex w-[112px] cursor-pointer flex-col overflow-hidden rounded-xl border bg-transparent p-0 text-left transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50'
-            style={{
-              borderColor: isActive ? token.colorPrimary : token.colorBorderSecondary,
-              boxShadow: isActive ? token.boxShadowTertiary : 'none',
-              background: token.colorBgContainer,
-            }}
-            onClick={() => onChange(item.key)}
-          >
-            <div className='relative h-[72px] w-full overflow-hidden border-b' style={{ borderColor: token.colorSplit }}>
-              {item.preview}
-              {isActive ? (
-                <div
-                  className='absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full text-[11px]'
-                  style={{
-                    background: token.colorPrimary,
-                    color: token.colorTextLightSolid,
-                  }}
-                >
-                  <CheckIcon />
-                </div>
-              ) : null}
-            </div>
-            <div className='px-3 py-2'>
-              <Typography.Text strong className='block text-sm leading-5'>
-                {item.title}
-              </Typography.Text>
-              {item.description ? (
-                <Typography.Text type='secondary' className='mt-0.5 block text-xs leading-5'>
-                  {item.description}
-                </Typography.Text>
-              ) : null}
-            </div>
-          </button>
+          <Tooltip key={key} title={description} trigger={['hover', 'focus']} mouseEnterDelay={0.4}>
+            <Button
+              block
+              aria-label={title}
+              aria-pressed={selected}
+              onClick={() => onChange(key)}
+              style={{
+                height: 'auto',
+                minHeight: 40,
+                padding: '7px 9px',
+                gap: 8,
+                justifyContent: 'flex-start',
+                textAlign: 'left',
+                whiteSpace: 'normal',
+                fontSize: 12,
+                lineHeight: '17px',
+                boxShadow: 'none',
+                ...(selected && { borderColor: token.colorPrimary, background: token.colorPrimaryBg, color: token.colorText, fontWeight: 600 }),
+              }}
+            >
+              <span aria-hidden style={{ display: 'grid', flexShrink: 0, overflow: 'hidden', borderRadius: 4 }}>
+                {preview}
+              </span>
+              <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{title}</span>
+              {selected && <CheckIcon size={14} strokeWidth={2.5} style={{ color: token.colorPrimary, flexShrink: 0 }} />}
+            </Button>
+          </Tooltip>
         );
       })}
     </div>
@@ -442,10 +430,7 @@ function UiStyleCards({ presets, value, onSelect }: { presets: ReadonlyArray<UiS
   );
 }
 
-/**
- * 声明式 ThemePack 2×2 可视化预览卡片组（仅 ThemePack 模式渲染）
- */
-function ThemePackCards({
+export function ThemePackPicker({
   packs,
   value,
   isDarkMode,
@@ -459,66 +444,36 @@ function ThemePackCards({
   const { token } = antdTheme.useToken();
 
   return (
-    <div className='grid grid-cols-2 gap-3'>
-      {packs.map((pack) => {
-        const isActive = value === pack.id;
+    <SettingsChoiceGrid
+      value={value}
+      onChange={onSelect}
+      list={packs.map((pack) => {
         const swatch = isDarkMode ? pack.preview.dark : pack.preview.light;
-
-        return (
-          <button
-            key={pack.id}
-            type='button'
-            aria-label={pack.name}
-            aria-pressed={isActive}
-            className='group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border bg-transparent p-0 text-left transition-all hover:-translate-y-0.5'
-            style={{
-              borderColor: isActive ? token.colorPrimary : token.colorBorderSecondary,
-              boxShadow: isActive ? `0 0 0 1px ${token.colorPrimary}` : 'none',
-              background: token.colorBgContainer,
-            }}
-            onClick={() => onSelect(pack.id)}
-          >
-            {/* 迷你主题画布缩略图（侧栏 + 顶栏 + 内容卡片 + 主色强调） */}
-            <div className='relative flex h-[60px] w-full overflow-hidden p-1.5' style={{ background: swatch.canvas }}>
-              <div
-                className='mr-1.5 flex h-full w-7 shrink-0 flex-col gap-1 rounded p-1'
-                style={{ background: swatch.sidebar, border: `1px solid ${token.colorBorderSecondary}` }}
-              >
-                <span className='block h-1.5 w-full rounded-sm' style={{ background: swatch.accent }} />
-                <span className='block h-1 w-3/4 rounded-sm opacity-30' style={{ background: token.colorText }} />
-                <span className='block h-1 w-4/5 rounded-sm opacity-20' style={{ background: token.colorText }} />
-              </div>
-              <div className='flex min-w-0 flex-1 flex-col gap-1'>
-                <div className='h-2.5 w-full rounded-sm' style={{ background: swatch.surface }} />
-                <div className='flex flex-1 gap-1'>
-                  <div className='flex-1 rounded-sm' style={{ background: swatch.surface }} />
-                  <div className='flex-1 rounded-sm' style={{ background: swatch.surface }} />
-                </div>
-              </div>
-              {isActive ? (
-                <span
-                  className='absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full text-[10px]'
-                  style={{ background: token.colorPrimary, color: token.colorTextLightSolid }}
-                >
-                  <CheckIcon />
-                </span>
-              ) : null}
-            </div>
-            <div className='px-2.5 py-2'>
-              <div className='flex items-center justify-between gap-1'>
-                <Typography.Text strong className='truncate text-xs leading-4'>
-                  {pack.name}
-                </Typography.Text>
-                <span className='inline-block h-2.5 w-2.5 shrink-0 rounded-full' style={{ backgroundColor: swatch.accent }} />
-              </div>
-              <Typography.Text type='secondary' className='mt-0.5 block truncate text-[11px] leading-4'>
-                {pack.description}
-              </Typography.Text>
-            </div>
-          </button>
-        );
+        return {
+          key: pack.id,
+          title: pack.name,
+          description: pack.description,
+          preview: (
+            <span
+              style={{
+                display: 'grid',
+                width: 32,
+                height: 22,
+                gridTemplateColumns: '8px 1fr',
+                gap: 3,
+                padding: 2,
+                borderRadius: 4,
+                background: swatch.canvas,
+                border: `1px solid ${token.colorBorderSecondary}`,
+              }}
+            >
+              <span style={{ borderRadius: 2, background: swatch.accent }} />
+              <span style={{ borderRadius: 2, background: swatch.surface, border: `1px solid ${token.colorBorderSecondary}` }} />
+            </span>
+          ),
+        };
       })}
-    </div>
+    />
   );
 }
 
@@ -549,7 +504,7 @@ function buildDefaultSections(
     key: definition.mode,
     title: definition.mode === defaultNavLayout ? `${definition.label}（默认模式）` : definition.label,
     description: definition.description,
-    preview: renderLayoutPreview(definition.mode, siderTheme),
+    preview: <span style={{ display: 'block', width: 40 }}>{renderLayoutPreview(definition.mode, siderTheme)}</span>,
   }));
   const activeNavLayoutDefinition = navLayouts.get(layoutPreferences.navLayout);
   const fixSidebarDisabled = activeNavLayoutDefinition ? !activeNavLayoutDefinition.supportsCollapse : false;
@@ -561,7 +516,7 @@ function buildDefaultSections(
   const sections: SettingsDrawerSection[] = [];
   if (uiStyle !== undefined && applyUiStyle) {
     if (themePacks?.length) {
-      const items = [item('uiStyle', <ThemePackCards packs={themePacks} value={uiStyle} isDarkMode={isDarkMode} onSelect={applyUiStyle} />)];
+      const items = [item('uiStyle', <ThemePackPicker packs={themePacks} value={uiStyle} isDarkMode={isDarkMode} onSelect={applyUiStyle} />)];
       if (resetThemeOverrides) {
         items.push(
           item(
@@ -728,7 +683,7 @@ function buildDefaultSections(
           title='布局模式'
           description='选择应用导航结构，切换即时生效且各模式的折叠状态独立记忆。'
           stacked
-          control={<BlockCheckbox list={navLayoutOptions} value={layoutPreferences.navLayout} onChange={(mode) => updateLayoutPreferences({ navLayout: mode })} />}
+          control={<SettingsChoiceGrid list={navLayoutOptions} value={layoutPreferences.navLayout} onChange={(mode) => updateLayoutPreferences({ navLayout: mode })} />}
         />,
       ),
       ...(!isThemePackMode
@@ -751,19 +706,19 @@ function buildDefaultSections(
           description='侧栏类导航区域的明暗视觉风格（顶栏恒跟随应用主题）。'
           stacked
           control={
-            <BlockCheckbox
+            <SettingsChoiceGrid
               list={[
                 {
                   key: 'light',
                   title: '亮色',
                   description: '浅色菜单风格',
-                  preview: renderThemePreview('light'),
+                  preview: <span style={{ display: 'block', width: 40 }}>{renderThemePreview('light')}</span>,
                 },
                 {
                   key: 'dark',
                   title: '暗色',
                   description: '深色菜单风格',
-                  preview: renderThemePreview('dark'),
+                  preview: <span style={{ display: 'block', width: 40 }}>{renderThemePreview('dark')}</span>,
                 },
               ]}
               value={layoutPreferences.navTheme}
