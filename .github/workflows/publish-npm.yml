@@ -53,7 +53,8 @@ jobs:
             manifest=$(tar -xOzf "$file" package/package.json)
             name=$(jq -r .name <<< "$manifest")
             version=$(jq -r .version <<< "$manifest")
-            [[ "$version" == "$(jq -r .version packages/web-utils/package.json)" ]]
+            required=$(jq -r --arg name "$name" '(.dependencies // {})[$name] // empty' packages/*/package.json | sort -u)
+            [[ -z "$required" || "$required" == "$version" ]]
             printf "  '%s': 'file:%s'\n" "$name" "$file" >> pnpm-workspace.yaml
           done
           # pnpm checks the committed lockfile before resolving local overrides.
@@ -67,15 +68,14 @@ jobs:
       - name: Install locked npm dependencies for publishing
         if: github.ref_type == 'tag'
         run: |
-          # Only the exact sibling versions pinned in the lockfile are fresh releases.
-          # Both repositories can receive their release tag at the same time.
-          version=${GITHUB_REF_NAME#v}
+          # External sibling packages use their pinned versions independently of this release.
           packages=$(jq -r '(.dependencies // {}) | to_entries[] |
             select(.key | startswith("@zhenbei/unilibs-")) |
-            select(.value | test("^[0-9]+[.][0-9]+[.][0-9]+$")) | .key' packages/*/package.json | sort -u)
+            select(.value | test("^[0-9]+[.][0-9]+[.][0-9]+$")) | [.key, .value] | @tsv' packages/*/package.json | sort -u)
           echo 'minimumReleaseAgeExclude:' >> pnpm-workspace.yaml
           deadline=$((SECONDS + 600))
-          for name in $packages; do
+          while IFS=$'\t' read -r name version; do
+            [[ -n "$name" ]] || continue
             until curl -fsS -o /dev/null "https://registry.npmjs.org/$name/$version"; do
               if (( SECONDS >= deadline )); then
                 echo "::error::Waiting for $name@$version timed out. Check the TypeScript release."
@@ -84,7 +84,7 @@ jobs:
               sleep 15
             done
             printf '  - "%s@%s"\n' "$name" "$version" >> pnpm-workspace.yaml
-          done
+          done <<< "$packages"
           pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm --filter @zhenbei/unilibs-shadcn-ui build:css
