@@ -25,7 +25,7 @@
  */
 
 import { Breadcrumb, Button, Popover, theme as antdTheme } from 'antd';
-import { DownOutlined } from '@ant-design/icons';
+import { DownIcon } from '@zhenbei/unilibs-icons';
 import { Link, useLocation as useTanstackLocation } from '@tanstack/react-router';
 import { useMemo } from 'react';
 import type { BreadcrumbProps } from 'antd';
@@ -139,7 +139,7 @@ export function createBreadcrumb({
 
     return (
       <Popover trigger='hover' placement='bottomRight' content={<Breadcrumb items={items} />}>
-        <Button type='text' size='small' icon={<DownOutlined />} iconPlacement='end' style={{ color: token.colorTextDescription, fontWeight: 500 }}>
+        <Button type='text' size='small' icon={<DownIcon />} iconPlacement='end' style={{ color: token.colorTextDescription, fontWeight: 500 }}>
           {currentLabel}
         </Button>
       </Popover>

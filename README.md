@@ -3,7 +3,7 @@
 > Part of the [unilibs](https://github.com/zhenbeitech) family.
 
 Shared frontend template layer for TypeScript web and mini-app applications: a pnpm
-monorepo of 15 packages covering browser utilities, UI kits, Taro transport,
+monorepo of 16 packages covering browser utilities, UI kits, Taro transport,
 DVML and FSML rendering, form design and React runtime mechanisms.
 The [shared TypeScript packages](https://github.com/zhenbeitech/unilibs-ts#shared-packages)
 provide design tokens, HTTP and REST clients, schemas and the DVML engine.
@@ -28,6 +28,8 @@ host application code.
 | `@zhenbei/unilibs-http-taro` | Taro platform transport (`TaroHttpAdapter` + `TaroTokenStorage`); install only in Taro hosts |
 
 ### UI kits (dual-track)
+
+[`@zhenbei/unilibs-icons`](packages/icons/) supplies semantic Lucide icons for both desktop React tracks.
 
 | Package | Description |
 |---|---|
@@ -87,7 +89,7 @@ api-sdk  ←  api-client  ←  runtime  ←  apps        (host-owned layers)
 
 ## Migration to 0.9
 
-All 15 packages share the same version as the 12 packages in unilibs-ts.
+All 16 packages share the same version as the 12 packages in unilibs-ts.
 Use [the migration guide](packages/web-utils/README.md) to update imports.
 The workspace installs the matching shared TypeScript packages from npm.
 For local integration with unpublished changes, build and pack unilibs-ts

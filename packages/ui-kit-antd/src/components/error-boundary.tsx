@@ -20,7 +20,7 @@
 
 import { Component, Suspense, useCallback, useState } from 'react';
 import { Button, Result } from 'antd';
-import { ReloadOutlined } from '@ant-design/icons';
+import { RefreshIcon } from '@zhenbei/unilibs-icons';
 import type { ErrorInfo, ReactElement, ReactNode } from 'react';
 
 /**
@@ -68,7 +68,7 @@ function ErrorFallback({ error, resetError }: { error?: Error; resetError: () =>
         }
         extra={
           <div className='flex gap-2'>
-            <Button type='primary' icon={<ReloadOutlined />} onClick={handleReload}>
+            <Button type='primary' icon={<RefreshIcon />} onClick={handleReload}>
               刷新页面
             </Button>
             <Button onClick={resetError}>返回上一页</Button>

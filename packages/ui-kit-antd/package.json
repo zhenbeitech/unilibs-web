@@ -19,6 +19,7 @@
     "build:css": "node scripts/build-css.mjs"
   },
   "dependencies": {
+    "@zhenbei/unilibs-icons": "workspace:*",
     "@zhenbei/unilibs-utils": "0.9.0",
     "@zhenbei/unilibs-web-utils": "workspace:*",
     "react-mockframe": "1.1.0"

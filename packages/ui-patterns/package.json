@@ -9,6 +9,7 @@
     "build:css": "node scripts/build-css.mjs"
   },
   "dependencies": {
+    "@zhenbei/unilibs-icons": "workspace:*",
     "@zhenbei/unilibs-runtime-kit": "workspace:*",
     "@zhenbei/unilibs-ui-kit-antd": "workspace:*",
     "@zhenbei/unilibs-web-utils": "workspace:*"

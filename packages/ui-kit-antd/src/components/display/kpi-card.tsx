@@ -10,7 +10,7 @@
 
 import type { ReactNode } from 'react';
 
-import { ArrowDownOutlined, ArrowUpOutlined, InfoCircleOutlined, MinusOutlined } from '@ant-design/icons';
+import { DecreaseIcon, IncreaseIcon, InfoIcon, StableIcon } from '@zhenbei/unilibs-icons';
 import { Card, Tooltip } from 'antd';
 
 import { SAMPLED } from './palette';
@@ -45,9 +45,9 @@ const TREND_COLOR: Record<KpiTrendDirection, string> = {
 };
 
 const TREND_ICON: Record<KpiTrendDirection, ReactNode> = {
-  up: <ArrowUpOutlined />,
-  down: <ArrowDownOutlined />,
-  flat: <MinusOutlined />,
+  up: <IncreaseIcon aria-label='上升' />,
+  down: <DecreaseIcon aria-label='下降' />,
+  flat: <StableIcon aria-label='持平' />,
 };
 
 /** KPI 统计卡：概览指标格与各分析页头部通用。 */
@@ -58,7 +58,7 @@ export function KpiCard({ label, value, unit, tooltip, trend }: KpiCardProps) {
         <span>{label}</span>
         {tooltip && (
           <Tooltip title={tooltip}>
-            <InfoCircleOutlined style={{ color: `var(--ant-color-text-quaternary, ${SAMPLED.textSecondary})` }} />
+            <InfoIcon aria-label='指标说明' style={{ color: `var(--ant-color-text-quaternary, ${SAMPLED.textSecondary})` }} />
           </Tooltip>
         )}
       </div>

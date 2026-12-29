@@ -10,7 +10,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Empty, Input, Layout, Modal, Typography, theme as antdTheme } from 'antd';
-import { SearchOutlined } from '@ant-design/icons';
+import { SearchIcon } from '@zhenbei/unilibs-icons';
 import { getInlineSidebarWidth, isOverlaySidebarEnabled } from '@zhenbei/unilibs-web-utils';
 import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react';
 import type { NavMenuNode, NavShellProps } from './contracts';
@@ -143,7 +143,7 @@ export function WorkspaceNavShell(props: NavShellProps) {
               {menuReady && (
                 <Button
                   type='text'
-                  icon={<SearchOutlined />}
+                  icon={<SearchIcon />}
                   onClick={() => setPaletteOpen(true)}
                   title='命令面板 (Ctrl+K)'
                   aria-label='打开命令面板'

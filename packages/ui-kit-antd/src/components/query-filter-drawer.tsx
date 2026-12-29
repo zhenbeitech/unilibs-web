@@ -6,7 +6,7 @@
  * 回调只收 strip 后的 RuleGroupType，抽屉不自动关（宿主在 onApply 里关）。
  */
 
-import { SaveOutlined } from '@ant-design/icons';
+import { SaveIcon } from '@zhenbei/unilibs-icons';
 import { App, Button, Tooltip } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 
@@ -91,7 +91,7 @@ export function QueryFilterDrawer(props: QueryFilterDrawerProps) {
           {props.saveAction && (
             <Tooltip title={props.saveAction.label}>
               <Button type='text' className={styles.saveButton} aria-label={props.saveAction.label} onClick={save}>
-                <SaveOutlined />
+                <SaveIcon />
                 <span className={styles.saveLabel}>{props.saveAction.label}</span>
               </Button>
             </Tooltip>

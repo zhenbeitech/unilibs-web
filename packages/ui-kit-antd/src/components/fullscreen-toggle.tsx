@@ -1,4 +1,4 @@
-import { FullscreenExitOutlined, FullscreenOutlined } from '@ant-design/icons';
+import { ExitFullscreenIcon, FullscreenIcon } from '@zhenbei/unilibs-icons';
 import { useEffect, useState } from 'react';
 import { createCategoryLogger } from '@zhenbei/unilibs-utils';
 
@@ -47,5 +47,5 @@ export function FullscreenToggle() {
     };
   }, []);
 
-  return <IconButton icon={isFullscreen ? <FullscreenExitOutlined /> : <FullscreenOutlined />} title={isFullscreen ? '退出全屏' : '全屏'} onClick={toggleFullscreen} />;
+  return <IconButton icon={isFullscreen ? <ExitFullscreenIcon /> : <FullscreenIcon />} title={isFullscreen ? '退出全屏' : '全屏'} onClick={toggleFullscreen} />;
 }

@@ -20,7 +20,7 @@ describe('KpiCard', () => {
     expect(screen.getByText('58')).toBeTruthy();
     expect(screen.getByText('%')).toBeTruthy();
     expect(screen.getByText('+5.2pp')).toBeTruthy();
-    expect(screen.getByRole('img', { name: 'arrow-up' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: '上升' })).toBeTruthy();
     // 环比着色在包裹层（箭头+文案同色），走 CSS 变量（success），变量缺席回落采样色板
     expect(screen.getByText('+5.2pp').parentElement?.style.color).toBe('var(--ant-color-success, #10b981)');
   });
@@ -33,19 +33,19 @@ describe('KpiCard', () => {
       </div>,
     );
 
-    expect(screen.getByRole('img', { name: 'arrow-down' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: '下降' })).toBeTruthy();
     expect(screen.getByText('-1').parentElement?.style.color).toBe('var(--ant-color-error, #ff3b5c)');
-    expect(screen.getByRole('img', { name: 'minus' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: '持平' })).toBeTruthy();
     expect(screen.getByText('持平').parentElement?.style.color).toBe('var(--ant-color-text-secondary, #6b7280)');
   });
 
   it('tooltip 挂在 ⓘ 图标触发器上；未传 tooltip/unit/trend 时对应元素不渲染', () => {
     const { rerender } = render(<KpiCard label='GEO 综合分' value={72} tooltip='九项 GEO 策略加权得分' />);
 
-    expect(screen.getByRole('img', { name: 'info-circle' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: '指标说明' })).toBeTruthy();
 
     rerender(<KpiCard label='GEO 综合分' value={72} />);
-    expect(screen.queryByRole('img', { name: 'info-circle' })).toBeNull();
+    expect(screen.queryByRole('img', { name: '指标说明' })).toBeNull();
     expect(screen.queryByText('名')).toBeNull();
   });
 });

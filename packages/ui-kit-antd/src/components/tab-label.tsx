@@ -1,5 +1,5 @@
 import { Tooltip } from 'antd';
-import { LuInfo } from 'react-icons/lu';
+import { InfoIcon } from '@zhenbei/unilibs-icons';
 import styles from './tab-label.module.css';
 import type { ReactNode } from 'react';
 
@@ -13,7 +13,7 @@ export function TabLabel(props: { icon: ReactNode; text: ReactNode; extra?: Reac
       {props.extra}
       {props.tips ? (
         <Tooltip title={props.tips}>
-          <LuInfo size={13} className={styles.tipsIcon} />
+          <InfoIcon size={13} className={styles.tipsIcon} />
         </Tooltip>
       ) : null}
     </span>

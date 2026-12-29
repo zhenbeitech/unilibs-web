@@ -6,7 +6,7 @@
  */
 import { SiQq, SiWechat } from 'react-icons/si';
 import { TbBrandMiniprogram } from 'react-icons/tb';
-import { MessageOutlined } from '@ant-design/icons';
+import { MessageIcon } from '@zhenbei/unilibs-icons';
 import type { JSX } from 'react';
 
 /** 企业微信 logo（Arcticons） */
@@ -71,7 +71,7 @@ const CONNECTOR_STYLES: Record<string, ConnectorIconStyle> = {
 export function getConnectorIcon(type: string, size = 16): JSX.Element {
   const style = CONNECTOR_STYLES[type];
   if (!style) {
-    return <MessageOutlined style={{ fontSize: size }} />;
+    return <MessageIcon style={{ fontSize: size }} />;
   }
   return (
     <span style={{ color: style.color, display: 'inline-flex', alignItems: 'center' }}>

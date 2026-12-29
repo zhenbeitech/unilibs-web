@@ -30,7 +30,7 @@
  * ```
  */
 
-import { CheckOutlined, UndoOutlined } from '@ant-design/icons';
+import { CheckIcon, ResetIcon } from '@zhenbei/unilibs-icons';
 import { Button, ColorPicker, Drawer, Flex, Radio, Segmented, Space, Switch, Typography, theme as antdTheme } from 'antd';
 import { MODERN_COLOR_PRESETS, THEME_COLOR_PRESETS } from '@zhenbei/unilibs-runtime-kit';
 import type {
@@ -296,7 +296,7 @@ function BlockCheckbox<TKey extends string>({ list, value, onChange }: BlockChec
                     color: token.colorTextLightSolid,
                   }}
                 >
-                  <CheckOutlined />
+                  <CheckIcon />
                 </div>
               ) : null}
             </div>
@@ -338,7 +338,7 @@ function ThemeColorSelector({ colors, value, onChange }: { colors: ReadonlyArray
           }}
           onClick={() => onChange(item.color)}
         >
-          {value === item.color ? <CheckOutlined style={{ color: token.colorTextLightSolid, fontSize: 12 }} /> : null}
+          {value === item.color ? <CheckIcon style={{ color: token.colorTextLightSolid, fontSize: 12 }} /> : null}
         </button>
       ))}
     </div>
@@ -386,7 +386,7 @@ function UiStyleCards({ presets, value, onSelect }: { presets: ReadonlyArray<UiS
                     color: token.colorTextLightSolid,
                   }}
                 >
-                  <CheckOutlined />
+                  <CheckIcon />
                 </span>
               ) : null}
             </span>
@@ -460,7 +460,7 @@ function ThemePackCards({
                   className='absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full text-[10px]'
                   style={{ background: token.colorPrimary, color: token.colorTextLightSolid }}
                 >
-                  <CheckOutlined />
+                  <CheckIcon />
                 </span>
               ) : null}
             </div>
@@ -552,7 +552,7 @@ export function createSettingsDrawer({
               <ThemePackCards packs={themePacks!} value={uiStyle} isDarkMode={isDarkMode} onSelect={applyUiStyle} />
               {resetThemeOverrides ? (
                 <div className='flex justify-end'>
-                  <Button type='link' size='small' icon={<UndoOutlined />} onClick={resetThemeOverrides} className='!px-0'>
+                  <Button type='link' size='small' icon={<ResetIcon />} onClick={resetThemeOverrides} className='!px-0'>
                     恢复默认
                   </Button>
                 </div>

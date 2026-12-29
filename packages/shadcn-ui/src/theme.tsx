@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react';
 import { useStore } from '@tanstack/react-store';
 import { Store } from '@tanstack/store';
-import { Moon, Sun } from 'lucide-react';
+import { DarkModeIcon, LightModeIcon } from '@zhenbei/unilibs-icons';
 import { Button } from './components/ui/button';
 
 /**
@@ -120,8 +120,8 @@ export function createDarkTheme(options: DarkThemeOptions): DarkTheme {
 
     return (
       <Button variant='ghost' size='icon-sm' onClick={() => setThemeMode(resolved === 'dark' ? 'light' : 'dark')} aria-label='切换亮暗主题'>
-        <Sun className='hidden size-4 dark:block' />
-        <Moon className='size-4 dark:hidden' />
+        <LightModeIcon className='hidden size-4 dark:block' />
+        <DarkModeIcon className='size-4 dark:hidden' />
       </Button>
     );
   }

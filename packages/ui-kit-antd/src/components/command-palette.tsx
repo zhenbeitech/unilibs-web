@@ -5,7 +5,7 @@
  * 提供键盘全控（↑↓ 选择、Enter 执行、Esc 关闭）与顶栏轻量化触发胶囊。
  */
 
-import { EnterOutlined, SearchOutlined } from '@ant-design/icons';
+import { EnterIcon, SearchIcon } from '@zhenbei/unilibs-icons';
 import { Grid, Input, Modal, Typography, theme as antdTheme } from 'antd';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { InputRef } from 'antd';
@@ -186,7 +186,7 @@ export function CommandPalette({
         className='flex items-center gap-2 px-4 py-3'
         style={{ borderBottom: `1px solid ${token.colorBorderSecondary}` }}
       >
-        <SearchOutlined style={{ color: token.colorTextTertiary, fontSize: 16 }} />
+        <SearchIcon style={{ color: token.colorTextTertiary, fontSize: 16 }} />
         <Input
           ref={inputRef}
           variant='borderless'
@@ -257,7 +257,7 @@ export function CommandPalette({
                             {item.shortcut}
                           </kbd>
                         ) : isSelected ? (
-                          <EnterOutlined style={{ fontSize: 12, opacity: 0.7 }} />
+                          <EnterIcon style={{ fontSize: 12, opacity: 0.7 }} />
                         ) : null}
                       </span>
                     </button>
@@ -309,7 +309,7 @@ export function CommandTrigger({ onClick, placeholder = '搜索菜单或命令�
           color: token.colorTextSecondary,
         }}
       >
-        <SearchOutlined style={{ fontSize: 14, color: token.colorTextSecondary }} />
+        <SearchIcon style={{ fontSize: 14, color: token.colorTextSecondary }} />
       </button>
     );
   }
@@ -327,7 +327,7 @@ export function CommandTrigger({ onClick, placeholder = '搜索菜单或命令�
         color: token.colorTextSecondary,
       }}
     >
-      <SearchOutlined style={{ fontSize: 13, color: token.colorTextTertiary }} />
+      <SearchIcon style={{ fontSize: 13, color: token.colorTextTertiary }} />
       <span className='max-w-[140px] truncate'>{placeholder}</span>
       <kbd
         className='ml-1 rounded px-1.5 py-0.5 font-mono text-[10px] leading-none'

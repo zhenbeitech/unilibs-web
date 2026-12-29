@@ -11,7 +11,7 @@
 
 import { useMemo } from 'react';
 import { Layout, Tooltip, Typography, theme as antdTheme } from 'antd';
-import { MenuFoldOutlined } from '@ant-design/icons';
+import { CollapseSidebarIcon } from '@zhenbei/unilibs-icons';
 import { getInlineSidebarWidth, isOverlaySidebarEnabled } from '@zhenbei/unilibs-web-utils';
 import type { CSSProperties, MouseEvent } from 'react';
 import type { NavMenuNode, NavShellProps } from './contracts';
@@ -168,7 +168,7 @@ export function RailNavShell(props: NavShellProps) {
             <NavSidebarSurface>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingInline: 16, paddingBlock: 12 }}>
                 <Typography.Text strong>{activeModule?.label}</Typography.Text>
-                <MenuFoldOutlined
+                <CollapseSidebarIcon
                   role='button'
                   aria-label='收起次级栏'
                   onClick={() => onCollapsedChange(true)}

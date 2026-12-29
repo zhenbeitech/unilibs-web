@@ -7,7 +7,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { Button, Flex, Spin, Typography } from 'antd';
-import { CloseOutlined, ExportOutlined, LoadingOutlined } from '@ant-design/icons';
+import { CloseIcon, OpenExternalIcon, LoadingIcon } from '@zhenbei/unilibs-icons';
 import { getConnectorIcon } from './connector-icons';
 
 interface SocialLoginQRProps {
@@ -127,7 +127,7 @@ export function SocialLoginQR({
         <Typography.Text strong>
           使用{displayName}{actionText}
         </Typography.Text>
-        <Button type="text" size="small" icon={<CloseOutlined />} onClick={onClose} />
+        <Button type="text" size="small" aria-label="关闭" icon={<CloseIcon />} onClick={onClose} />
       </Flex>
 
       {/* redirect 模式：跳转按钮 */}
@@ -141,7 +141,7 @@ export function SocialLoginQR({
           </Typography.Text>
           <Button
             type="primary"
-            icon={<ExportOutlined />}
+            icon={<OpenExternalIcon />}
             onClick={() => { window.location.href = authUrl; }}
           >
             前往{displayName}授权
@@ -154,7 +154,7 @@ export function SocialLoginQR({
         <>
           {loading && (
             <Flex vertical align="center" justify="center" style={{ height: 320, width: 320 }}>
-              <Spin indicator={<LoadingOutlined style={{ fontSize: 32 }} spin />} />
+              <Spin indicator={<LoadingIcon className='animate-spin' style={{ fontSize: 32 }} />} />
               <Typography.Text type="secondary" className="mt-2">正在加载二维码...</Typography.Text>
             </Flex>
           )}
