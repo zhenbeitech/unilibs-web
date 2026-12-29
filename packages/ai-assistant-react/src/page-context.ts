@@ -1,4 +1,4 @@
-import { extractPageContext } from '@unilibs/ai-assistant-core';
+import { extractPageContext } from '@zhenbei/unilibs-ai-assistant-core';
 
 /**
  * 页面上下文采集器注册表（spec §4.3）：路由组件 mount 时注册、unmount 反注册；

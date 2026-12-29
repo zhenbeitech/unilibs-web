@@ -6,8 +6,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createSettingsDrawer } from './settings-drawer';
 import type { SettingsDrawerContext } from './settings-drawer';
 
-import { BUILTIN_THEME_PACKS } from '@unilibs/runtime-kit';
-import type { UiStylePreset } from '@unilibs/runtime-kit';
+import { BUILTIN_THEME_PACKS } from '@zhenbei/unilibs-runtime-kit';
+import type { UiStylePreset } from '@zhenbei/unilibs-runtime-kit';
 
 // vitest 未开 globals，RTL 自动 cleanup 不生效，须手动清理避免跨用例 DOM 累积
 afterEach(cleanup);

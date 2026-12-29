@@ -7,7 +7,7 @@ import { AiFieldDot } from './field-dot';
 // cache 无 DI 注入口（Provider 内部 createResultCache）——mock core 的工厂，
 // 让 Provider 拿到的就是带 spy 的实例；其余导出原样透传，invoke 仍走真实 readSseStream 链路
 const { cacheSet } = vi.hoisted(() => ({ cacheSet: vi.fn() }));
-vi.mock('@unilibs/ai-assistant-core', async (importOriginal) => {
+vi.mock('@zhenbei/unilibs-ai-assistant-core', async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>();
   return { ...actual, createResultCache: () => ({ get: () => undefined, set: cacheSet }) };
 });

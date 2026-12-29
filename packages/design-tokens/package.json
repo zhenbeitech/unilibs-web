@@ -1,5 +1,5 @@
 {
-  "name": "@unilibs/design-tokens",
+  "name": "@zhenbei/unilibs-design-tokens",
   "version": "0.8.0",
   "type": "module",
   "main": "./src/index.ts",

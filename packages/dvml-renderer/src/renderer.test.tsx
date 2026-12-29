@@ -2,11 +2,11 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { portalHomeExample } from '@unilibs/dvml-schema';
+import { portalHomeExample } from '@zhenbei/unilibs-dvml-schema';
 
 import { DvmlPageRenderer, clearRuntimeMaterials, clearTemplateMaterials, normalizeRequestItems, registerRuntimeMaterials, registerTemplateMaterials } from './renderer';
 import { toDvmlDataError } from './data';
-import type { ComponentManifest } from '@unilibs/dvml-schema';
+import type { ComponentManifest } from '@zhenbei/unilibs-dvml-schema';
 import type { DvmlComponentKit } from './kit';
 
 // 显式 cleanup：包未开 vitest globals，RTL 不自动注册

@@ -229,7 +229,7 @@ export function AsyncErrorBoundary({ children, fallback }: ErrorBoundaryProps) {
  *
  * @example
  * ```tsx
- * import { logError } from '@unilibs/ui-kit-antd';
+ * import { logError } from '@zhenbei/unilibs-ui-kit-antd';
  *
  * try {
  *   await someAsyncOperation();

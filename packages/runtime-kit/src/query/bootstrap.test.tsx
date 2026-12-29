@@ -1,5 +1,5 @@
 import { QueryClient, useQueryClient } from '@tanstack/react-query';
-import { defaultQueryClientConfig } from '@unilibs/utils';
+import { defaultQueryClientConfig } from '@zhenbei/unilibs-utils';
 import { renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -32,7 +32,7 @@ describe('query/bootstrap：createQueryClientBootstrap', () => {
     expect(b.getGlobalQueryClient()).not.toBe(first);
   });
 
-  it('默认配置装配：展开 @unilibs/utils defaultQueryClientConfig 且挂载双 cache 错误处理器', () => {
+  it('默认配置装配：展开 @zhenbei/unilibs-utils defaultQueryClientConfig 且挂载双 cache 错误处理器', () => {
     const { getGlobalQueryClient } = createQueryClientBootstrap();
     const client = getGlobalQueryClient();
 

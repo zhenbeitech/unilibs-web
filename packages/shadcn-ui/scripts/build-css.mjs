@@ -8,4 +8,4 @@ const stripped = raw
   .replace(/@layer theme\s*\{(?:[^{}]|\{[^{}]*\})*\}/g, (m) => (m.includes('@keyframes') ? m : ''))
   .replace(/:root\s*,?\s*:host\s*\{[^}]*\}/g, '')
   .replace(/(^|\})\s*:root\s*\{[^}]*\}/g, '$1');
-writeFileSync(`${root}dist/ui.css`, `/* @unilibs/ui 预编译 utilities——token 类引用 var(--color-*)，取值来自消费方主题；由 scripts/build-css.mjs 生成，请勿手改 */\n${stripped}\n`);
+writeFileSync(`${root}dist/ui.css`, `/* @zhenbei/unilibs-ui 预编译 utilities——token 类引用 var(--color-*)，取值来自消费方主题；由 scripts/build-css.mjs 生成，请勿手改 */\n${stripped}\n`);

@@ -1,4 +1,4 @@
-# @unilibs/form-renderer
+# @zhenbei/unilibs-form-renderer
 
 FSML 表单 React 渲染器：把 FSML 表单 JSON 渲染为可交互的 React 表单。
 
@@ -10,9 +10,9 @@ FSML 表单 React 渲染器：把 FSML 表单 JSON 渲染为可交互的 React �
 ## 最小用法
 
 ```tsx
-import { FormRenderer } from '@unilibs/form-renderer';
+import { FormRenderer } from '@zhenbei/unilibs-form-renderer';
 
 <FormRenderer form={formJson} onSubmit={(values) => { /* ... */ }} />
 ```
 
-表单协议与提交校验见 `@unilibs/form-schema`。
+表单协议与提交校验见 `@zhenbei/unilibs-form-schema`。

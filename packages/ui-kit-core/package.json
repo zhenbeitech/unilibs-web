@@ -1,5 +1,5 @@
 {
-  "name": "@unilibs/ui-kit-core",
+  "name": "@zhenbei/unilibs-ui-kit-core",
   "version": "0.8.0",
   "type": "module",
   "main": "./src/index.ts",
@@ -8,7 +8,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@unilibs/design-tokens": "workspace:*"
+    "@zhenbei/unilibs-design-tokens": "workspace:*"
   },
   "peerDependencies": {
     "react": "*"

@@ -1,5 +1,5 @@
 {
-  "name": "@unilibs/dvml-renderer",
+  "name": "@zhenbei/unilibs-dvml-renderer",
   "version": "0.8.0",
   "type": "module",
   "main": "./src/index.ts",
@@ -8,8 +8,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@unilibs/dvml-core": "workspace:*",
-    "@unilibs/dvml-schema": "workspace:*"
+    "@zhenbei/unilibs-dvml-core": "workspace:*",
+    "@zhenbei/unilibs-dvml-schema": "workspace:*"
   },
   "peerDependencies": {
     "react": "*"

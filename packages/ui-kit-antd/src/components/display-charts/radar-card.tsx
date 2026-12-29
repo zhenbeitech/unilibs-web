@@ -3,7 +3,7 @@
  *
  * @description
  * 各平台可见度等 N 维对比复用。主题走 option 通道：EchartsChart
- * （@unilibs/ui-kit-antd/echarts-chart）不持 theme 参数，AIRY_ECHARTS_THEME
+ * （@zhenbei/unilibs-ui-kit-antd/echarts-chart）不持 theme 参数，AIRY_ECHARTS_THEME
  * 的 option 同构键（color/legend/tooltip）并入 option，radar 键拆两半——浅填充
  * （areaStyle）并入每条 series、坐标描边（axisLine/splitLine）并入 radar 坐标——
  * registerTheme 通道在 EchartsChart 封装下不生效（见 airy-theme.ts 头注）。

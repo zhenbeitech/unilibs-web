@@ -1,5 +1,5 @@
 import Taro from 'virtual:taro/api';
-import type { TokenStorage } from '@unilibs/http';
+import type { TokenStorage } from '@zhenbei/unilibs-http';
 
 /**
  * C 端 token 存取——Taro 存储层（weapp 为 wx storage，h5 由 Taro 适配到 localStorage）。

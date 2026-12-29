@@ -1,5 +1,5 @@
 {
-  "name": "@unilibs/runtime-kit",
+  "name": "@zhenbei/unilibs-runtime-kit",
   "version": "0.8.0",
   "description": "React runtime mechanisms: access, navigation, auth, feedback, query, preferences, and more",
   "license": "Apache-2.0",
@@ -19,7 +19,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@unilibs/utils": "workspace:*"
+    "@zhenbei/unilibs-utils": "workspace:*"
   },
   "peerDependencies": {
     "@ant-design/icons": "*",

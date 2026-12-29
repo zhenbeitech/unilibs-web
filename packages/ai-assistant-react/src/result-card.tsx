@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, Card, Input, Space, Spin, Typography } from 'antd';
-import { diffWords } from '@unilibs/ai-assistant-core';
-import type { AiAction } from '@unilibs/ai-assistant-core';
+import { diffWords } from '@zhenbei/unilibs-ai-assistant-core';
+import type { AiAction } from '@zhenbei/unilibs-ai-assistant-core';
 import type { ReactNode } from 'react';
 import type { useAiStream } from './provider';
 

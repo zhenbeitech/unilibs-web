@@ -1,11 +1,11 @@
 /**
- * 导航外壳契约（@unilibs/ui-kit-antd · nav 域，2026-09-24 console 多导航布局设计 §3.3）
+ * 导航外壳契约（@zhenbei/unilibs-ui-kit-antd · nav 域，2026-09-24 console 多导航布局设计 §3.3）
  *
  * 契约不认任何宿主业务类型（Menu/MenuType/能力枚举都是宿主概念）：库只见
  * NavMenuNode 中立树，宿主经适配器把自家菜单映射成本树后传入（CONVENTIONS
  * 「端口化/零宿主耦合」准入）。五种布局模式（classic/mixed/top/rail/workspace）
  * 都是同一契约的实现，经 createNavLayoutRegistry 统一注册，宿主只认契约与
- * 模式枚举（NavLayoutMode 正本在 @unilibs/utils/navigation）。
+ * 模式枚举（NavLayoutMode 正本在 @zhenbei/unilibs-utils/navigation）。
  *
  * 主题两分（设计 §五.7）：侧栏类导航区走 theme + navRegionsTheme.sidebar 注入的
  * 宿主隔离主题；顶栏（各模式 header 区，含模块条、面包屑、trailing）恒走全局
@@ -14,8 +14,8 @@
 
 import type { ComponentType, ReactNode } from 'react';
 import type { ThemeConfig } from 'antd';
-import type { NavLayoutMode } from '@unilibs/utils';
-import type { LayoutScreenMode, LayoutScrollMode } from '@unilibs/utils';
+import type { NavLayoutMode } from '@zhenbei/unilibs-utils';
+import type { LayoutScreenMode, LayoutScrollMode } from '@zhenbei/unilibs-utils';
 
 /** 导航树节点（中立形状）：叶子 key=路由路径（同时作为 <a href>），分组/模块=稳定 id */
 export interface NavMenuNode {
@@ -49,7 +49,7 @@ export interface NavHeaderSlots {
 }
 
 export interface NavShellResponsiveState {
-  /** 复用 @unilibs/utils/layout 断点语义（768/992），由宿主响应式 hook 写入、五模式共用 */
+  /** 复用 @zhenbei/unilibs-utils/layout 断点语义（768/992），由宿主响应式 hook 写入、五模式共用 */
   screenMode: LayoutScreenMode;
   /** 非桌面抽屉开关（全模式共用一个语义；抽屉内容各模式自定：整树或当前模块树） */
   overlayOpen: boolean;

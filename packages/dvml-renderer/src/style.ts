@@ -5,7 +5,7 @@
  */
 import type { CSSProperties } from 'react';
 
-import type { PageNode, ThemeTokens } from '@unilibs/dvml-schema';
+import type { PageNode, ThemeTokens } from '@zhenbei/unilibs-dvml-schema';
 
 export function resolveValue(value: unknown, theme?: ThemeTokens): string | number | undefined {
   if (typeof value === 'number') return value;

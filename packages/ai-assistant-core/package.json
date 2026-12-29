@@ -1,5 +1,5 @@
 {
-  "name": "@unilibs/ai-assistant-core",
+  "name": "@zhenbei/unilibs-ai-assistant-core",
   "version": "0.8.0",
   "type": "module",
   "main": "./src/index.ts",

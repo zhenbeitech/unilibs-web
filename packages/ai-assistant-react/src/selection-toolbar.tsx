@@ -3,10 +3,10 @@ import { createPortal } from 'react-dom';
 import { Popover } from 'antd';
 import {
   BUILTIN_SELECTION_ACTIONS, createOverlayEngine, startSelectionWatcher,
-} from '@unilibs/ai-assistant-core';
+} from '@zhenbei/unilibs-ai-assistant-core';
 import { useAiAssistant, useAiStream } from './provider';
 import { AiResultCard } from './result-card';
-import type { AiAction } from '@unilibs/ai-assistant-core';
+import type { AiAction } from '@zhenbei/unilibs-ai-assistant-core';
 
 /**
  * 选区锚点是否应忽略（不显示工具条）。导出仅供测试。

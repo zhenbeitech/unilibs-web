@@ -1,5 +1,5 @@
 /**
- * 主题 Provider 工厂（@unilibs/runtime-kit · preferences）
+ * 主题 Provider 工厂（@zhenbei/unilibs-runtime-kit · preferences）
  *
  * 支持双轨运行以保证家族向后兼容：
  * - Legacy 轨（未传 themePacks）：100% 保留既有 UI_STYLE_PRESETS + stash/pop 快照红线 2。

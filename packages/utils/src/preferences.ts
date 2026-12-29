@@ -1,11 +1,11 @@
 /**
- * 通用轻量偏好设置工具（@unilibs/utils · preferences 域）
+ * 通用轻量偏好设置工具（@zhenbei/unilibs-utils · preferences 域）
  *
  * @description 主题/偏好类型的纯函数读写（无 React、无运行时依赖）。
  *
- * ⚠ 类型权威源在 @unilibs/runtime-kit/src/preferences/schema.ts（家族运行时
+ * ⚠ 类型权威源在 @zhenbei/unilibs-runtime-kit/src/preferences/schema.ts（家族运行时
  * theme-provider/storage 均消费彼处）；本模块是给不依赖 runtime-kit 的宿主
- * （@unilibs/ui-kit-antd 等轻量场景）用的镜像。修改类型形状先改 kit 权威源、
+ * （@zhenbei/unilibs-ui-kit-antd 等轻量场景）用的镜像。修改类型形状先改 kit 权威源、
  * 再同步本镜像，禁止只改一边导致结构漂移。
  */
 
@@ -253,7 +253,7 @@ export const MODERN_COLOR_PRESETS = [
 /**
  * 视觉风格预设注册表（与 kit 权威源 UI_STYLE_PRESETS 同值镜像；漂移由
  * runtime-kit schema.test 镜像等价断言兜住）。airy 自带种子沿用家族已
- * 交付语义「明快=关紧凑」，CSS 形制映射随 @unilibs/ui-kit-antd/themes/airy.css 发行。
+ * 交付语义「明快=关紧凑」，CSS 形制映射随 @zhenbei/unilibs-ui-kit-antd/themes/airy.css 发行。
  */
 export const UI_STYLE_PRESETS: ReadonlyArray<UiStylePreset> = [
   { id: 'classic', name: '经典' },

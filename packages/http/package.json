@@ -1,5 +1,5 @@
 {
-  "name": "@unilibs/http",
+  "name": "@zhenbei/unilibs-http",
   "version": "0.8.0",
   "type": "module",
   "main": "./src/index.ts",
@@ -8,7 +8,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@unilibs/utils": "workspace:*"
+    "@zhenbei/unilibs-utils": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "catalog:",

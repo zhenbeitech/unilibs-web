@@ -1,4 +1,4 @@
-# @unilibs/design-tokens
+# @zhenbei/unilibs-design-tokens
 
 设计令牌 L0：tone 语义（primary/success/warning/error/neutral/info/purple）与
 `defineTokens` 组合 API——**结构归库、取值归宿主**（默认色板是中性占位）。
@@ -13,7 +13,7 @@
 ## 最小用法
 
 ```ts
-import { defineTokens } from '@unilibs/design-tokens';
+import { defineTokens } from '@zhenbei/unilibs-design-tokens';
 
 const tokens = defineTokens({ primary: '#5a78f0' }); // 宿主品牌色覆写
 ```

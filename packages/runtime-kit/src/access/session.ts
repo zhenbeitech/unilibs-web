@@ -3,11 +3,11 @@
  *
  * @description 键名是宿主产品决策：SessionTokenStore 是接口正本（宿主可实现自己的
  * 存储），createLocalStorageSessionStore 是 kit 的默认实现，键名全量可配（prefix
- * 只是便捷糖）。默认实现走 @unilibs/utils safe-storage 防御封套——Safari 隐私
+ * 只是便捷糖）。默认实现走 @zhenbei/unilibs-utils safe-storage 防御封套——Safari 隐私
  * 模式/配额异常静默降级，不抛错。
  */
 
-import { getSafeStorage } from '@unilibs/utils';
+import { getSafeStorage } from '@zhenbei/unilibs-utils';
 
 /** 会话 token 存储接口（宿主可实现替换；access 域与宿主 stores 共用同一实例的键） */
 export interface SessionTokenStore {

@@ -1,4 +1,4 @@
-// @unilibs/ui-kit-antd - AntD 轨通用组件库（console 家族共用；品牌名等宿主差异走 props 注入）
+// @zhenbei/unilibs-ui-kit-antd - AntD 轨通用组件库（console 家族共用；品牌名等宿主差异走 props 注入）
 // 2026-10-12 全家族单一导出：echarts 图表域（原子路径 ./echarts-chart ./display-charts）并入根入口
 export * from './boot-splash';
 export * from './components';

@@ -1,4 +1,4 @@
-# @unilibs/ui-kit-dom
+# @zhenbei/unilibs-ui-kit-dom
 
 DOM 阵营形态层：实现 `UiKit` 契约的 DOM 版组件集。
 
@@ -10,9 +10,9 @@ DOM 阵营形态层：实现 `UiKit` 契约的 DOM 版组件集。
 ## 最小用法
 
 ```tsx
-import { domComponents } from '@unilibs/ui-kit-dom';
+import { domComponents } from '@zhenbei/unilibs-ui-kit-dom';
 
 const { EmptyState, StatusTag } = domComponents;
 ```
 
-组合契约见 `@unilibs/ui-kit-core`。
+组合契约见 `@zhenbei/unilibs-ui-kit-core`。

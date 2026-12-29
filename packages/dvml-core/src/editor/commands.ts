@@ -4,7 +4,7 @@
  * 所有命令通过 DocInternals 操作树，execute 必须支持 redo 重入。
  */
 import { deletePath, getPath, setPath } from '../paths';
-import type { PageNode } from '@unilibs/dvml-schema';
+import type { PageNode } from '@zhenbei/unilibs-dvml-schema';
 
 import type { Command } from './history';
 

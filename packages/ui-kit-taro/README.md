@@ -1,4 +1,4 @@
-# @unilibs/ui-kit-taro
+# @zhenbei/unilibs-ui-kit-taro
 
 Taro 阵营形态层：实现 `UiKit` 契约的 Taro 版组件集（H5 / weapp 双目标）。
 
@@ -10,9 +10,9 @@ Taro 阵营形态层：实现 `UiKit` 契约的 Taro 版组件集（H5 / weapp �
 ## 最小用法
 
 ```tsx
-import { taroComponents } from '@unilibs/ui-kit-taro';
+import { taroComponents } from '@zhenbei/unilibs-ui-kit-taro';
 
 const { EmptyState, StatusTag } = taroComponents;
 ```
 
-组合契约见 `@unilibs/ui-kit-core`。
+组合契约见 `@zhenbei/unilibs-ui-kit-core`。

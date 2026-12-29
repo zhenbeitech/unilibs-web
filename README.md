@@ -17,58 +17,58 @@ host application code.
 
 | Package | Description |
 |---|---|
-| `@unilibs/design-tokens` | Design tokens L0: tone semantics and the `defineTokens` composition API (structure lives here, color values are owned by the host) |
-| `@unilibs/utils` | Isomorphic utility layer in 22 domains: `cn`, `rsql`, `safe-storage`, `transformers`, layout helpers, logging, and more |
+| `@zhenbei/unilibs-design-tokens` | Design tokens L0: tone semantics and the `defineTokens` composition API (structure lives here, color values are owned by the host) |
+| `@zhenbei/unilibs-utils` | Isomorphic utility layer in 22 domains: `cn`, `rsql`, `safe-storage`, `transformers`, layout helpers, logging, and more |
 
 ### HTTP stack
 
 | Package | Description |
 |---|---|
-| `@unilibs/http` | `HttpAdapter` core: fetch platform implementation, single-flight 401 refresh, token storage, SSE parsing (zero third-party transport dependencies) |
-| `@unilibs/http-ky` | ky v2 transport (`KyHttpAdapter`: automatic 5xx retry, hooks mapping, single-flight 401 refresh) |
-| `@unilibs/http-taro` | Taro platform transport (`TaroHttpAdapter` + `TaroTokenStorage`); install only in Taro hosts |
-| `@unilibs/rest-client` | REST standard protocol package: `problem+json` error parsing, pagination/cursor/count envelopes, list query assembly |
+| `@zhenbei/unilibs-http` | `HttpAdapter` core: fetch platform implementation, single-flight 401 refresh, token storage, SSE parsing (zero third-party transport dependencies) |
+| `@zhenbei/unilibs-http-ky` | ky v2 transport (`KyHttpAdapter`: automatic 5xx retry, hooks mapping, single-flight 401 refresh) |
+| `@zhenbei/unilibs-http-taro` | Taro platform transport (`TaroHttpAdapter` + `TaroTokenStorage`); install only in Taro hosts |
+| `@zhenbei/unilibs-rest-client` | REST standard protocol package: `problem+json` error parsing, pagination/cursor/count envelopes, list query assembly |
 
 ### UI kits (dual-track)
 
 | Package | Description |
 |---|---|
-| `@unilibs/ui-kit-core` | Kit-chain core layer: framework-neutral base components |
-| `@unilibs/ui-kit-dom` | DOM-track shape layer |
-| `@unilibs/ui-kit-taro` | Taro-track shape layer |
-| `@unilibs/ui-kit-antd` | AntD-track desktop console top-level kit plus a prebuilt `ui.css` |
-| `@unilibs/shadcn-ui` | shadcn-track base components: Base UI primitives plus a prebuilt `ui.css` |
-| `@unilibs/ui-patterns` | Page pattern layer: `TablePage` and other full-page recipe components |
-| `@unilibs/portal-kit` | C-end micro-portal kit (Taro H5/weapp): multi-theme factory, zero-dependency store, `useRequest`, lifecycle hooks |
+| `@zhenbei/unilibs-ui-kit-core` | Kit-chain core layer: framework-neutral base components |
+| `@zhenbei/unilibs-ui-kit-dom` | DOM-track shape layer |
+| `@zhenbei/unilibs-ui-kit-taro` | Taro-track shape layer |
+| `@zhenbei/unilibs-ui-kit-antd` | AntD-track desktop console top-level kit plus a prebuilt `ui.css` |
+| `@zhenbei/unilibs-shadcn-ui` | shadcn-track base components: Base UI primitives plus a prebuilt `ui.css` |
+| `@zhenbei/unilibs-ui-patterns` | Page pattern layer: `TablePage` and other full-page recipe components |
+| `@zhenbei/unilibs-portal-kit` | C-end micro-portal kit (Taro H5/weapp): multi-theme factory, zero-dependency store, `useRequest`, lifecycle hooks |
 
 ### DVML (document DSL)
 
 | Package | Description |
 |---|---|
-| `@unilibs/dvml-schema` | DVML schema definitions and ajv validation |
-| `@unilibs/dvml-core` | DVML engine: document patch / diff / apply data kernel (no React) |
-| `@unilibs/dvml-renderer` | React renderer for DVML documents |
+| `@zhenbei/unilibs-dvml-schema` | DVML schema definitions and ajv validation |
+| `@zhenbei/unilibs-dvml-core` | DVML engine: document patch / diff / apply data kernel (no React) |
+| `@zhenbei/unilibs-dvml-renderer` | React renderer for DVML documents |
 
 ### FSML (form DSL)
 
 | Package | Description |
 |---|---|
-| `@unilibs/form-schema` | FSML form schema and ajv validation |
-| `@unilibs/form-renderer` | React form renderer for FSML forms |
-| `@unilibs/form-designer` | Optional AntD form designer for FSML |
+| `@zhenbei/unilibs-form-schema` | FSML form schema and ajv validation |
+| `@zhenbei/unilibs-form-renderer` | React form renderer for FSML forms |
+| `@zhenbei/unilibs-form-designer` | Optional AntD form designer for FSML |
 
 ### Runtime mechanisms
 
 | Package | Description |
 |---|---|
-| `@unilibs/runtime-kit` | React runtime mechanisms: access, navigation, auth, feedback, query, preferences, and more |
+| `@zhenbei/unilibs-runtime-kit` | React runtime mechanisms: access, navigation, auth, feedback, query, preferences, and more |
 
 ### AI assistant
 
 | Package | Description |
 |---|---|
-| `@unilibs/ai-assistant-core` | AI assistant interaction kernel: selection observation, overlay engine, streaming session state |
-| `@unilibs/ai-assistant-react` | React bindings for `@unilibs/ai-assistant-core` |
+| `@zhenbei/unilibs-ai-assistant-core` | AI assistant interaction kernel: selection observation, overlay engine, streaming session state |
+| `@zhenbei/unilibs-ai-assistant-react` | React bindings for `@zhenbei/unilibs-ai-assistant-core` |
 
 ## Layering
 
@@ -78,9 +78,9 @@ host application layers, never the reverse:
 ```
 api-sdk  ←  api-client  ←  runtime  ←  apps        (host-owned layers)
                 ↑            ↑
-        @unilibs/http    @unilibs/runtime-kit, @unilibs/ui-*
+        @zhenbei/unilibs-http    @zhenbei/unilibs-runtime-kit, @zhenbei/unilibs-ui-*
                      ↑
-          @unilibs/utils, @unilibs/design-tokens  (this repo's base)
+          @zhenbei/unilibs-utils, @zhenbei/unilibs-design-tokens  (this repo's base)
 ```
 
 - Host-owned layers (`api-sdk`, `api-client`, `runtime`, `apps`) sit on top and wire
@@ -104,11 +104,11 @@ Consume a package from a host app:
 
 ```jsonc
 // package.json
-"dependencies": { "@unilibs/http": "workspace:*" }
+"dependencies": { "@zhenbei/unilibs-http": "workspace:*" }
 ```
 
 ```ts
-import { FetchHttpAdapter } from '@unilibs/http';
+import { FetchHttpAdapter } from '@zhenbei/unilibs-http';
 ```
 
 ## License

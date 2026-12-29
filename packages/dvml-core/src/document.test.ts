@@ -1,4 +1,4 @@
-import { portalHomeExample } from '@unilibs/dvml-schema';
+import { portalHomeExample } from '@zhenbei/unilibs-dvml-schema';
 import { describe, expect, it, vi } from 'vitest';
 
 import { DocumentModel } from './editor/document';

@@ -1,5 +1,5 @@
 {
-  "name": "@unilibs/ui-kit-dom",
+  "name": "@zhenbei/unilibs-ui-kit-dom",
   "version": "0.8.0",
   "type": "module",
   "main": "./src/index.ts",
@@ -8,8 +8,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@unilibs/design-tokens": "workspace:*",
-    "@unilibs/ui-kit-core": "workspace:*"
+    "@zhenbei/unilibs-design-tokens": "workspace:*",
+    "@zhenbei/unilibs-ui-kit-core": "workspace:*"
   },
   "peerDependencies": {
     "antd": "*",

@@ -1,11 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   createActionRegistry, createResultCache, readSseStream,
-} from '@unilibs/ai-assistant-core';
+} from '@zhenbei/unilibs-ai-assistant-core';
 import type { ReactNode } from 'react';
 import type {
   ActionRegistry, AiAssistantConfig, AiInvokeAdapter, AiInvokeRequest, ResultCache,
-} from '@unilibs/ai-assistant-core';
+} from '@zhenbei/unilibs-ai-assistant-core';
 
 export interface AiAssistantProviderProps {
   invoke: AiInvokeAdapter;

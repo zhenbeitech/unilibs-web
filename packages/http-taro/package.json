@@ -1,5 +1,5 @@
 {
-  "name": "@unilibs/http-taro",
+  "name": "@zhenbei/unilibs-http-taro",
   "version": "0.8.0",
   "type": "module",
   "main": "./src/index.ts",
@@ -8,8 +8,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@unilibs/http": "workspace:*",
-    "@unilibs/utils": "workspace:*"
+    "@zhenbei/unilibs-http": "workspace:*",
+    "@zhenbei/unilibs-utils": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "catalog:",

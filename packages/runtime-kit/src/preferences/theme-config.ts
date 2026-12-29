@@ -1,5 +1,5 @@
 /**
- * AntD 6 主题配置编译器（@unilibs/runtime-kit · preferences）
+ * AntD 6 主题配置编译器（@zhenbei/unilibs-runtime-kit · preferences）
  *
  * 将声明式 ThemePack + 用户覆盖轴（colorPrimary / density / radiusPreset /
  * surfaceStyle / isDarkMode）正向编译为 Ant Design 6 ConfigProvider.theme，

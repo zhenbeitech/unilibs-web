@@ -10,7 +10,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Menu } from 'antd';
-import { getOpenKeys } from '@unilibs/utils';
+import { getOpenKeys } from '@zhenbei/unilibs-utils';
 import type { MouseEvent, ReactNode } from 'react';
 import type { MenuProps } from 'antd';
 import type { NavMenuNode } from './contracts';

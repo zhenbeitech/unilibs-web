@@ -1,5 +1,5 @@
 {
-  "name": "@unilibs/ui-kit-antd",
+  "name": "@zhenbei/unilibs-ui-kit-antd",
   "version": "0.8.0",
   "type": "module",
   "main": "./src/index.ts",
@@ -19,7 +19,7 @@
     "build:css": "node scripts/build-css.mjs"
   },
   "dependencies": {
-    "@unilibs/utils": "workspace:*",
+    "@zhenbei/unilibs-utils": "workspace:*",
     "react-mockframe": "1.1.0"
   },
   "peerDependencies": {

@@ -32,7 +32,7 @@
 
 import { CheckOutlined, UndoOutlined } from '@ant-design/icons';
 import { Button, ColorPicker, Drawer, Flex, Radio, Segmented, Space, Switch, Typography, theme as antdTheme } from 'antd';
-import { MODERN_COLOR_PRESETS, THEME_COLOR_PRESETS } from '@unilibs/runtime-kit';
+import { MODERN_COLOR_PRESETS, THEME_COLOR_PRESETS } from '@zhenbei/unilibs-runtime-kit';
 import type {
   DisplayPreferenceSettings,
   LayoutPreferenceSettings,
@@ -44,9 +44,9 @@ import type {
   UiStyleId,
   UiStylePreset,
   UiSurfaceStyle,
-} from '@unilibs/runtime-kit';
-import type { LayoutScrollMode } from '@unilibs/utils';
-import type { NavLayoutMode } from '@unilibs/utils';
+} from '@zhenbei/unilibs-runtime-kit';
+import type { LayoutScrollMode } from '@zhenbei/unilibs-utils';
+import type { NavLayoutMode } from '@zhenbei/unilibs-utils';
 import type { ReactNode } from 'react';
 
 interface SettingsDrawerProps {

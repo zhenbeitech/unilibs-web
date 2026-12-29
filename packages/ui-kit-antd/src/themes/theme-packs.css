@@ -1,5 +1,5 @@
 /**
- * @unilibs/ui-kit-antd 现代主题包与表面材质作用域层（v0.8.0）
+ * @zhenbei/unilibs-ui-kit-antd 现代主题包与表面材质作用域层（v0.8.0）
  *
  * @description
  * 将 Clerk / Linear / Stripe 三套现代 SaaS 视觉骨架沉淀为可切换作用域规则：
@@ -8,7 +8,7 @@
  * - stripe（精致微光）：蓝灰景深 + 顶部微光 + 多层轻浮阴影 + 按钮高光边缘
  * - classic（经典兼容）：不挂 data-ui-style，保持传统 AntD 双卡与紧凑密度零改动
  *
- * 颜色/圆角/控件高度/密度仍由 @unilibs/runtime-kit 的 createUnilibsThemeConfig
+ * 颜色/圆角/控件高度/密度仍由 @zhenbei/unilibs-runtime-kit 的 createUnilibsThemeConfig
  * 经 ConfigProvider.theme 正向编译，此处仅处理布局壳层、表面材质与现代控件质感精修。
  */
 

@@ -1,12 +1,12 @@
 /**
- * 数据获取标准的运行时实现（消费 @unilibs/dvml-schema/data 契约）：
+ * 数据获取标准的运行时实现（消费 @zhenbei/unilibs-dvml-schema/data 契约）：
  * - `toDvmlDataError`：把任意异常/平台原始失败映射为标准错误码（兜底路径）；
  * - `useDvmlData`：标准生命周期状态机（loading→success|empty|error + retry +
  *   卸载取消），数据绑定组件只消费 DvmlDataSnapshot，不自管请求状态。
  */
 import { useCallback, useEffect, useState } from 'react';
 
-import type { DvmlDataError, DvmlDataSnapshot, DvmlDataSourceResolver, DvmlDataStatus, DvmlFeedItem, PageDataSource } from '@unilibs/dvml-schema';
+import type { DvmlDataError, DvmlDataSnapshot, DvmlDataSourceResolver, DvmlDataStatus, DvmlFeedItem, PageDataSource } from '@zhenbei/unilibs-dvml-schema';
 
 /** 异常 → 标准错误（平台已返回失败值时不经过这里；这是最后一道兜底） */
 export function toDvmlDataError(cause: unknown): DvmlDataError {

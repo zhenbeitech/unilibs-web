@@ -1,8 +1,8 @@
 /**
- * @unilibs/ui-kit-antd · nav —— 导航外壳契约域（2026-09-24 console 多导航布局设计）
+ * @zhenbei/unilibs-ui-kit-antd · nav —— 导航外壳契约域（2026-09-24 console 多导航布局设计）
  *
  * 契约/注册器/五 shell/NavMenu 原语/selection 辅助单一出口；宿主只认契约与
- * NavLayoutMode 枚举（@unilibs/utils），经 createNavLayoutRegistry 统一注册，
+ * NavLayoutMode 枚举（@zhenbei/unilibs-utils），经 createNavLayoutRegistry 统一注册，
  * 禁止绕过契约直接渲染某 shell（设计 §十二.5）。
  */
 export * from './contracts';

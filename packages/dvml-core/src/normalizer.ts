@@ -1,4 +1,4 @@
-import type { PageNode, PageSchema } from '@unilibs/dvml-schema';
+import type { PageNode, PageSchema } from '@zhenbei/unilibs-dvml-schema';
 
 import type { MaterialRegistry } from './registry';
 

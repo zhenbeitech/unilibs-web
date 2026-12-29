@@ -1,4 +1,4 @@
-# @unilibs/ui-patterns · 页面配方（console 桌面轨，跨仓共享）
+# @zhenbei/unilibs-ui-patterns · 页面配方（console 桌面轨，跨仓共享）
 
 console 页面的**唯一写法**：新页面 = 路由壳 + `TablePage` + `useResourceMutation` + 领域配置。
 不要再手写 FilterCard/FillCard + Table + useMutation 骨架（存量 51 页按机会迁移）。
@@ -6,7 +6,7 @@ console 页面的**唯一写法**：新页面 = 路由壳 + `TablePage` + `useRe
 ## 列表页配方（目标 ≤150 行领域配置）
 
 ```tsx
-import { TablePage, useResourceMutation } from '@unilibs/ui-patterns';
+import { TablePage, useResourceMutation } from '@zhenbei/unilibs-ui-patterns';
 
 function ThingPanel() {
   const listQuery = useQuery({ queryKey: ['enterprise', 'things', 'list'], queryFn: listThings });

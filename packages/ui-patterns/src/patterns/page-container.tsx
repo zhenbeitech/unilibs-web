@@ -1,5 +1,5 @@
 import { Flex, Grid, Menu, Spin, Tabs, theme as antdTheme } from 'antd';
-import { PageHeader } from '@unilibs/ui-kit-antd';
+import { PageHeader } from '@zhenbei/unilibs-ui-kit-antd';
 import { useMemo, useState } from 'react';
 import type { MenuProps, TabsProps } from 'antd';
 import type { CSSProperties, ReactNode } from 'react';

@@ -1,9 +1,9 @@
 /**
- * 内置声明式主题包注册表（@unilibs/runtime-kit · preferences）
+ * 内置声明式主题包注册表（@zhenbei/unilibs-runtime-kit · preferences）
  *
  * 4 套标志性主题包（clerk / linear / stripe / classic），全部为纯数据声明，
  * 经 createUnilibsThemeConfig 正向编译为 AntD 6 ConfigProvider.theme，
- * 并配合 @unilibs/ui-kit-antd/themes/theme-packs.css 呈现架构级壳层差异
+ * 并配合 @zhenbei/unilibs-ui-kit-antd/themes/theme-packs.css 呈现架构级壳层差异
  * （Inset 悬浮主画布 / 极简高反差黑白 / 精致微光多层阴影 / 经典双卡兼容）。
  */
 

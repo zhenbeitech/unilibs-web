@@ -1,11 +1,11 @@
 /**
- * 可移植主题配置序列化与安全校验（@unilibs/runtime-kit · preferences）
+ * 可移植主题配置序列化与安全校验（@zhenbei/unilibs-runtime-kit · preferences）
  *
  * 将用户主题配置导出为纯净 JSON（剥离个人辅助显示/滚动状态），并在导入时按严格
  * 白名单与十六进制色值正则防御非法输入或 CSS 注入，供主题工作台与未来租户主题接口共用。
  */
 
-import type { NavLayoutMode } from '@unilibs/utils';
+import type { NavLayoutMode } from '@zhenbei/unilibs-utils';
 import type { NavTheme, PortableThemeProfile, ThemeMode, ThemeSettings, UiDensity, UiRadiusPreset, UiSurfaceStyle } from './schema';
 
 const HEX_COLOR_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;

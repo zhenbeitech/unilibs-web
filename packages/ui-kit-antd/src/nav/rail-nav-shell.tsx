@@ -12,7 +12,7 @@
 import { useMemo } from 'react';
 import { Layout, Tooltip, Typography, theme as antdTheme } from 'antd';
 import { MenuFoldOutlined } from '@ant-design/icons';
-import { getInlineSidebarWidth, isOverlaySidebarEnabled } from '@unilibs/utils';
+import { getInlineSidebarWidth, isOverlaySidebarEnabled } from '@zhenbei/unilibs-utils';
 import type { CSSProperties, MouseEvent } from 'react';
 import type { NavMenuNode, NavShellProps } from './contracts';
 import { NavMenu, isModifiedClick } from './nav-menu';

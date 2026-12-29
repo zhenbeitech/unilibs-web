@@ -1,5 +1,5 @@
 {
-  "name": "@unilibs/ui-patterns",
+  "name": "@zhenbei/unilibs-ui-patterns",
   "version": "0.8.0",
   "type": "module",
   "main": "./src/index.ts",
@@ -9,9 +9,9 @@
     "build:css": "node scripts/build-css.mjs"
   },
   "dependencies": {
-    "@unilibs/runtime-kit": "workspace:*",
-    "@unilibs/ui-kit-antd": "workspace:*",
-    "@unilibs/utils": "workspace:*"
+    "@zhenbei/unilibs-runtime-kit": "workspace:*",
+    "@zhenbei/unilibs-ui-kit-antd": "workspace:*",
+    "@zhenbei/unilibs-utils": "workspace:*"
   },
   "peerDependencies": {
     "@ant-design/icons": "*",

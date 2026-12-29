@@ -3,7 +3,7 @@
  *
  * @description
  * 概览/竞品对比/引用占比/口碑趋势四页复用（参数：线数）。主题走 option 通道：
- * EchartsChart（@unilibs/ui-kit-antd/echarts-chart）不持 theme 参数
+ * EchartsChart（@zhenbei/unilibs-ui-kit-antd/echarts-chart）不持 theme 参数
  * （EchartsChartProps 仅 option/height/notMerge），故 AIRY_ECHARTS_THEME
  * 的 option 同构键（color/legend/tooltip）直接并入 option，line 系列默认键
  * （圆点 + 细线）并入每条 series，categoryAxis/valueAxis 浅网格并入坐标轴——

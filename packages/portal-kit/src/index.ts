@@ -1,5 +1,5 @@
 /**
- * @unilibs/portal-kit：C 端（Taro H5 + weapp 双目标）微型应用基座。
+ * @zhenbei/unilibs-portal-kit：C 端（Taro H5 + weapp 双目标）微型应用基座。
  *
  * 机制四件 + 组件一件，全部零第三方依赖（weapp 主包体积红线）：
  * - ./mini      自绘基础组件（Button/Checkbox/Dialog/Popup/Skeleton + 弹层状态机），

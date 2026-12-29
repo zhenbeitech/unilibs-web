@@ -1,5 +1,5 @@
 /**
- * 主题设置持久化（@unilibs/runtime-kit · preferences）
+ * 主题设置持久化（@zhenbei/unilibs-runtime-kit · preferences）
  *
  * 存储键与默认值经工厂注入（键名是产品决策，如 console-theme-settings）；
   * 读写防御（SSR 守卫 + 坏 JSON 吞错回落）是机制。
@@ -24,7 +24,7 @@
  * 回切 classic 时 pop 整组恢复（读即清，防快照永久泄漏）；坏 JSON 吞错按缺失处理。
  */
 
-import { legacyLayoutToNavLayout, legacyLayoutToNavLayoutV1 } from '@unilibs/utils';
+import { legacyLayoutToNavLayout, legacyLayoutToNavLayoutV1 } from '@zhenbei/unilibs-utils';
 import { THEME_SETTINGS_STORAGE_VERSION } from './schema';
 import type { ThemeSettings } from './schema';
 

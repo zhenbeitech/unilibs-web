@@ -383,7 +383,7 @@ describe("form-renderer（file-upload 交互 · PickFile）", () => {
 
 describe("registered field rendering", () => {
   it("uses the same semantic registry to render and validate; missing adapters cannot submit", async () => {
-    const { createFormFieldRegistry } = await import("@unilibs/form-schema");
+    const { createFormFieldRegistry } = await import("@zhenbei/unilibs-form-schema");
     const registry = createFormFieldRegistry([
       {
         type: "test-code",
@@ -488,7 +488,7 @@ it("resets answers and errors when the published form changes", () => {
 });
 
 it("requires a version-specific renderer for a new builtin version", async () => {
-  const { createFormFieldRegistry } = await import("@unilibs/form-schema");
+  const { createFormFieldRegistry } = await import("@zhenbei/unilibs-form-schema");
   const registry = createFormFieldRegistry([
     {
       type: "input",

@@ -1,5 +1,5 @@
 {
-  "name": "@unilibs/utils",
+  "name": "@zhenbei/unilibs-utils",
   "version": "0.8.0",
   "type": "module",
   "main": "./src/index.ts",

@@ -6,7 +6,9 @@
  * （types/default → ./src/index.ts，main 同步）；CSS 预编译产物口（*.css）是
  * 唯一豁免。没有 exports 字段的裸 main 包视同违例（深度导入不设防）。
  * 家族单一版本：18 包必须同版步进。
- * scope 撞名：@unilibs 与 unilibs-ts 共用同一个 npm scope，包名必须互斥。
+ * scope 撞名（历史规则）：web 家族已迁 @zhenbei/unilibs-*（@unilibs 公共 npm scope
+ * 被他人占用），unilibs-ts 仍驻 @unilibs——scope 不同天然互斥；检查保留，
+ * 以备 unilibs-ts 将来同迁 @zhenbei 时重新承重。
  *
  * 单入口的承重结论：optimizeDeps 收录粒度是 specifier，一个口 = 宿主配置在
  * 包内没有可操作的裂缝，「同文件双模块实例」失去前提（runtime-kit 事故沉淀）。
@@ -64,10 +66,11 @@ if (distinct.length > 1) {
 }
 console.log(`✓ 家族单一版本 ${distinct[0]}（${versions.size} 包）`);
 
-// scope 撞名：@unilibs 是 unilibs-web 与 unilibs-ts 共用的 npm scope（同一
-// registry），同名即混入同一条版本线——latest 归后发布方，消费方按范围解析可
-// 拿到另一家族的包（2026-11-24 rest 撞名沉淀）。兄弟仓不在位（CI / 独立
-// checkout）时无从比对，跳过。
+// scope 撞名（2026-11-24 rest 撞名沉淀，当时 @unilibs 为两仓共用 scope）：同
+// registry 同名即混入同一条版本线——latest 归后发布方，消费方按范围解析可
+// 拿到另一家族的包。web 家族现已迁 @zhenbei/unilibs-*、unilibs-ts 仍驻
+// @unilibs，scope 不同天然互斥；若将来 unilibs-ts 同迁 @zhenbei 则本检查
+// 重新承重。兄弟仓不在位（CI / 独立 checkout）时无从比对，跳过。
 const siblingFamily = new URL('../../unilibs-ts/packages/', import.meta.url).pathname;
 if (existsSync(siblingFamily)) {
   const siblingNames = new Set(

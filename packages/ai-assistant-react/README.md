@@ -1,6 +1,6 @@
-# @unilibs/ai-assistant-react
+# @zhenbei/unilibs-ai-assistant-react
 
-AI 助手 React 绑定层：把 `@unilibs/ai-assistant-core` 的机制包成 Provider 与组件。
+AI 助手 React 绑定层：把 `@zhenbei/unilibs-ai-assistant-core` 的机制包成 Provider 与组件。
 
 ## 核心导出
 
@@ -12,7 +12,7 @@ AI 助手 React 绑定层：把 `@unilibs/ai-assistant-core` 的机制包成 Pro
 ## 最小用法
 
 ```tsx
-import { AiAssistantProvider } from '@unilibs/ai-assistant-react';
+import { AiAssistantProvider } from '@zhenbei/unilibs-ai-assistant-react';
 
 <AiAssistantProvider config={/* 宿主注入 */}>{children}</AiAssistantProvider>
 ```

@@ -1,10 +1,10 @@
 /**
  * 分层守卫（kernel-layering 模式）：
- * @unilibs/utils 是家族最底层的纯函数/工具层，被 api-sdk / api-client / stores /
+ * @zhenbei/unilibs-utils 是家族最底层的纯函数/工具层，被 api-sdk / api-client / stores /
  * runtime / 所有 app 复用。文件系统扫描源码断言禁止 import 的包，违反即测试失败。
  * 1. 最底层纯净性：禁 antd/@ant-design（引入 UI 库会传染渲染与样式依赖，
  *    node 环境——SDK 测试、SSR、脚本——无法加载；react 本身允许，hooks 不渲染 UI）；
- * 2. 组件层在 utils 之上：禁 @unilibs/shadcn-ui（shadcn 轨）与 @unilibs/ui-kit-antd，
+ * 2. 组件层在 utils 之上：禁 @zhenbei/unilibs-shadcn-ui（shadcn 轨）与 @zhenbei/unilibs-ui-kit-antd，
  *    反向依赖成环且破坏双轨分层。
  */
 
@@ -49,7 +49,7 @@ function findViolations(files: Array<string>, forbidden: Array<string>): Array<{
   return violations;
 }
 
-describe('@unilibs/utils 分层守卫', () => {
+describe('@zhenbei/unilibs-utils 分层守卫', () => {
   const files = collectSourceFiles(import.meta.dirname);
 
   it('存在源码文件（守卫自身有效性）', () => {
@@ -61,8 +61,8 @@ describe('@unilibs/utils 分层守卫', () => {
     expect(violations.map((v) => `${v.file} -> ${v.pkg}`)).toEqual([]);
   });
 
-  it('禁止 import @unilibs/shadcn-ui 与 @unilibs/ui-kit-antd（组件层位于 utils 之上，反向依赖成环）', () => {
-    const violations = findViolations(files, ['@unilibs/shadcn-ui', '@unilibs/ui-kit-antd']);
+  it('禁止 import @zhenbei/unilibs-shadcn-ui 与 @zhenbei/unilibs-ui-kit-antd（组件层位于 utils 之上，反向依赖成环）', () => {
+    const violations = findViolations(files, ['@zhenbei/unilibs-shadcn-ui', '@zhenbei/unilibs-ui-kit-antd']);
     expect(violations.map((v) => `${v.file} -> ${v.pkg}`)).toEqual([]);
   });
 });

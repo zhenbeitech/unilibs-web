@@ -1,4 +1,4 @@
-# @unilibs/portal-kit
+# @zhenbei/unilibs-portal-kit
 
 C 端（Taro H5 + weapp 双目标）微型应用基座。零第三方依赖（weapp 主包体积红线），
 2026-10-07 自宿主应用机制层上移（结构/取值分层：机制进本包，
@@ -23,7 +23,7 @@ node_modules/跨根路径静默忽略），**工具类必须由宿主 @source in
 加两行：
 
 ```css
-@import '@unilibs/portal-kit/portal.css';
+@import '@zhenbei/unilibs-portal-kit/portal.css';
 @source inline("pk-btn pk-spinner pk-pulse pk-shake m-0 p-0 p-5 p-6 p-8 px-3 px-4 px-5 mr-1.5 mt-2 mt-5 h-4 h-8 h-11 h-12 w-full w-3/5 max-w-[20rem] max-w-[18.75rem] h-[1.125rem] w-[1.125rem] fixed absolute inset-0 z-[90] bottom-0 left-0 right-0 flex inline-flex flex-col flex-1 items-center justify-center gap-2 gap-3 gap-2.5 box-border whitespace-nowrap font-medium font-semibold text-center leading-none leading-relaxed block text-xs text-sm text-base text-lg text-white text-gray-500 text-gray-700 text-gray-800 text-gray-900 text-portal-primary text-portal-warning bg-gray-100 bg-gray-200 bg-portal-primary bg-portal-warning bg-portal-card bg-transparent border border-0 border-gray-300 border-portal-primary border-portal-warning rounded opacity-60 opacity-100 opacity-0 scale-100 scale-90 translate-y-0 translate-y-full transition-opacity transition-transform transition-all duration-200 duration-300 ease-out pointer-events-none shrink-0 bg-black/50 active:opacity-70 active:opacity-80 after:hidden");
 ```
 
@@ -42,7 +42,7 @@ node_modules/跨根路径静默忽略），**工具类必须由宿主 @source in
 ## 主题工厂用法（宿主薄绑定层）
 
 ```ts
-import { createCssVarThemeSystem } from '@unilibs/portal-kit/theme';
+import { createCssVarThemeSystem } from '@zhenbei/unilibs-portal-kit/theme';
 
 const system = createCssVarThemeSystem({
   keys: THEME_KEYS,            // 宿主主题键白名单

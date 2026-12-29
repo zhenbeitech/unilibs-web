@@ -39,7 +39,7 @@
 import { Breadcrumb, Typography } from 'antd';
 import { useNavigate } from '@tanstack/react-router';
 
-import { BackHeader } from '@unilibs/ui-kit-antd';
+import { BackHeader } from '@zhenbei/unilibs-ui-kit-antd';
 import type { ReactNode } from 'react';
 
 const { Title, Paragraph } = Typography;

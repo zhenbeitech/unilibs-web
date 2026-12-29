@@ -1,4 +1,4 @@
-# @unilibs/form-designer
+# @zhenbei/unilibs-form-designer
 
 FSML 可选 AntD 表单设计器：可视化编排 FSML 表单 JSON（消费方按需安装）。
 
@@ -9,9 +9,9 @@ FSML 可选 AntD 表单设计器：可视化编排 FSML 表单 JSON（消费方�
 ## 最小用法
 
 ```tsx
-import { FsmlFormDesigner } from '@unilibs/form-designer';
+import { FsmlFormDesigner } from '@zhenbei/unilibs-form-designer';
 
 <FsmlFormDesigner value={formJson} onChange={setFormJson} />
 ```
 
-表单协议见 `@unilibs/form-schema`，运行时渲染见 `@unilibs/form-renderer`。
+表单协议见 `@zhenbei/unilibs-form-schema`，运行时渲染见 `@zhenbei/unilibs-form-renderer`。

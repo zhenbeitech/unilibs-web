@@ -8,7 +8,7 @@
 import { createContext } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 
-import type { DvmlAction, DvmlFeedItem } from '@unilibs/dvml-schema';
+import type { DvmlAction, DvmlFeedItem } from '@zhenbei/unilibs-dvml-schema';
 
 /** 跨端点击事件最小面：DOM/Taro 事件都带 stopPropagation（Taro 合成事件同样暴露） */
 export interface DvmlTapEvent {

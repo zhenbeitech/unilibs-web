@@ -1,5 +1,5 @@
 {
-  "name": "@unilibs/shadcn-ui",
+  "name": "@zhenbei/unilibs-shadcn-ui",
   "type": "module",
   "exports": {
     ".": {

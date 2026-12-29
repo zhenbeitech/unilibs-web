@@ -1,5 +1,5 @@
 /**
- * token 管理契约（@unilibs/http · auth）
+ * token 管理契约（@zhenbei/unilibs-http · auth）
  *
  * @description 家族统一的 token 存取/刷新契约与机制：TokenStorage（存取四件）、
  * TokenManager（存取 + 主动单飞刷新）。两种宿主形态都收进这份契约——

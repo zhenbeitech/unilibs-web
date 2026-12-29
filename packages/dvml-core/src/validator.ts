@@ -1,5 +1,5 @@
-import { compilePropsValidator, isValidRouteTarget, validatePageJson } from '@unilibs/dvml-schema';
-import type { ComponentManifest, ThemeTokens } from '@unilibs/dvml-schema';
+import { compilePropsValidator, isValidRouteTarget, validatePageJson } from '@zhenbei/unilibs-dvml-schema';
+import type { ComponentManifest, ThemeTokens } from '@zhenbei/unilibs-dvml-schema';
 
 import type { MaterialRegistry } from './registry';
 

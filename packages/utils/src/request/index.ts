@@ -1,4 +1,4 @@
-// @unilibs/utils/request - HTTP 工具（瘦身后）
+// @zhenbei/unilibs-utils/request - HTTP 工具（瘦身后）
 
 export { ApiError, type ApiErrorPayload } from './errors';
 export { unwrap, defaultTransformResponse } from './normalizers';

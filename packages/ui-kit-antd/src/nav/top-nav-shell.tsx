@@ -11,7 +11,7 @@
 
 import { useMemo } from 'react';
 import { Layout, theme as antdTheme } from 'antd';
-import { isOverlaySidebarEnabled } from '@unilibs/utils';
+import { isOverlaySidebarEnabled } from '@zhenbei/unilibs-utils';
 import type { NavShellProps } from './contracts';
 import { NavMenu } from './nav-menu';
 import { findNavModule, resolveActiveModuleKey } from './selection';

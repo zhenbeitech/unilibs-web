@@ -1,5 +1,5 @@
 {
-  "name": "@unilibs/http-ky",
+  "name": "@zhenbei/unilibs-http-ky",
   "version": "0.8.0",
   "type": "module",
   "main": "./src/index.ts",
@@ -8,7 +8,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@unilibs/utils": "workspace:*",
+    "@zhenbei/unilibs-utils": "workspace:*",
     "ky": "catalog:"
   },
   "devDependencies": {
@@ -26,7 +26,7 @@
   "files": [
     "src"
   ],
-  "description": "ky v2 transport for HttpAdapter (KyHttpAdapter: automatic 5xx retry, hooks mapping, single-flight 401 refresh). Thin transport package — the @unilibs/http core has zero third-party transport dependencies",
+  "description": "ky v2 transport for HttpAdapter (KyHttpAdapter: automatic 5xx retry, hooks mapping, single-flight 401 refresh). Thin transport package — the @zhenbei/unilibs-http core has zero third-party transport dependencies",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

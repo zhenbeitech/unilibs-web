@@ -1,5 +1,5 @@
 /**
- * 全局命令面板（⌘K / Ctrl+K）—— @unilibs/ui-kit-antd
+ * 全局命令面板（⌘K / Ctrl+K）—— @zhenbei/unilibs-ui-kit-antd
  *
  * 消费 NavMenuNode 单源导航树 + 宿主注入快捷命令（外观切换、空间切换、高频新建等），
  * 提供键盘全控（↑↓ 选择、Enter 执行、Esc 关闭）与顶栏轻量化触发胶囊。

@@ -1,4 +1,4 @@
-# @unilibs/runtime-kit
+# @zhenbei/unilibs-runtime-kit
 
 React 运行时机制层：access / navigation / auth / feedback / query / preferences /
 logger / plugin / telemetry / contracts——宿主实现端口，本包只定义与消费端口
@@ -15,7 +15,7 @@ logger / plugin / telemetry / contracts——宿主实现端口，本包只定�
 ## 最小用法
 
 ```tsx
-import { createQueryClientBootstrap } from '@unilibs/runtime-kit';
+import { createQueryClientBootstrap } from '@zhenbei/unilibs-runtime-kit';
 
 export const { getGlobalQueryClient, getContext, Provider } = createQueryClientBootstrap({
   accessPort: { /* 宿主 token 判定与用户解析 */ },

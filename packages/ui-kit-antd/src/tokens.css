@@ -1,8 +1,8 @@
 /**
- * @unilibs/ui-kit-antd 主题基线（AntD 阵营契约）
+ * @zhenbei/unilibs-ui-kit-antd 主题基线（AntD 阵营契约）
  *
  * @description
- * 宿主一行 `@import '@unilibs/ui-kit-antd/tokens.css'` 得到：语义 token 的
+ * 宿主一行 `@import '@zhenbei/unilibs-ui-kit-antd/tokens.css'` 得到：语义 token 的
  * 亮/暗 fallback、非颜色静态 token（圆角/阴影/间距/字体/过渡/z-index）、
  * 基础重置与滚动条基线。词汇归库、取值归 antd 主题——树内元素由 antd cssVar
  * 实时决色，这里的字面量只兜继承不到 `.app` 的元素。

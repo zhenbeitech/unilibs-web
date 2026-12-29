@@ -1,5 +1,5 @@
 /**
- * 鉴权钩子机器（@unilibs/http · auth）
+ * 鉴权钩子机器（@zhenbei/unilibs-http · auth）
  *
  * @description HttpAdapter hooks 的通用鉴权装配：beforeRequest 注入 Bearer，
  * afterResponse 对 401 做「单飞刷新 + 一次重试」。
@@ -16,7 +16,7 @@
  * 各自为政的并发刷新会互相作废对方刚换到的 token）。
  */
 
-import type { HttpAdapterHooks } from '@unilibs/utils';
+import type { HttpAdapterHooks } from '@zhenbei/unilibs-utils';
 import type { TokenManager } from './token-manager';
 
 // token 契约正本在 ./token-manager（TokenStorage/TokenManager/RefreshTokensResult），

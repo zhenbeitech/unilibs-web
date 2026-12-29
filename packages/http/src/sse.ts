@@ -2,7 +2,7 @@
  * SSE（text/event-stream）帧解析。
  *
  * 家族正本：与原宿主应用手写实现逐行为等价（2026-09-09 在家族
- * api-sdk 收敛为唯一定义，2026-10-07 上移 @unilibs/http）：
+ * api-sdk 收敛为唯一定义，2026-10-07 上移 @zhenbei/unilibs-http）：
  * - 缓冲区按 `\n\n` 切帧；
  * - 每帧收集所有 `data:` 行（slice(5).trim()）以 `\n` 拼接后 JSON.parse；
  * - 事件类型以 data JSON 内的 type 字段为准，不依赖 `event:` 行（event:/id:/注释行天然被过滤）；

@@ -1,4 +1,4 @@
-import { portalHomeExample } from '@unilibs/dvml-schema';
+import { portalHomeExample } from '@zhenbei/unilibs-dvml-schema';
 import { describe, expect, it } from 'vitest';
 
 import { createBuiltinMaterialRegistry } from './registry';

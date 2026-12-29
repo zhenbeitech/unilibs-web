@@ -11,15 +11,15 @@
  */
 import { useContext, useEffect, useMemo, useState } from 'react';
 
-import { bindValue, createBuiltinMaterialRegistry, normalizePage, validatePage } from '@unilibs/dvml-core';
-import { BUILTIN_MATERIALS, asDvmlAction } from '@unilibs/dvml-schema';
+import { bindValue, createBuiltinMaterialRegistry, normalizePage, validatePage } from '@zhenbei/unilibs-dvml-core';
+import { BUILTIN_MATERIALS, asDvmlAction } from '@zhenbei/unilibs-dvml-schema';
 import { useDvmlData } from './data';
 
 import { DvmlActionsContext, DvmlKitContext } from './kit';
 import { px, resolveValue, styleToCss } from './style';
 import type { DvmlComponentKit, DvmlPlatformActions, DvmlTapEvent } from './kit';
-import type { MaterialRegistry } from '@unilibs/dvml-core';
-import type { ComponentManifest, DvmlDataSourceResolver, DvmlFeedItem, PageDataSource, PageNode, PageSchema, ThemeTokens } from '@unilibs/dvml-schema';
+import type { MaterialRegistry } from '@zhenbei/unilibs-dvml-core';
+import type { ComponentManifest, DvmlDataSourceResolver, DvmlFeedItem, PageDataSource, PageNode, PageSchema, ThemeTokens } from '@zhenbei/unilibs-dvml-schema';
 import type { CSSProperties, ReactNode } from 'react';
 
 export interface DvmlRenderContext {
@@ -1735,7 +1735,7 @@ export function DvmlPageRenderer({
   enterpriseUuid?: string;
   /** 路由 query 透传（product-detail 实例绑定读 params.product_uuid） */
   params?: Record<string, string>;
-  /** 数据获取标准通道（见 @unilibs/dvml-schema/data） */
+  /** 数据获取标准通道（见 @zhenbei/unilibs-dvml-schema/data） */
   resolveDataSource?: DvmlDataSourceResolver;
   onNodePress?: (nodeId: string) => void;
   selectedNodeId?: string | null;

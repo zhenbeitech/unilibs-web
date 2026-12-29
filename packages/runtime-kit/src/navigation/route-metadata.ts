@@ -11,7 +11,7 @@ import {
   createMetadataRegistry,
   generateBreadcrumbs as generateSharedBreadcrumbs,
   generatePageTitle as generateSharedPageTitle,
-} from '@unilibs/utils';
+} from '@zhenbei/unilibs-utils';
 import { buildAccessSnapshot } from '../access/bootstrap';
 import { canAccessRoute } from '../access/policies';
 import type { RouteConfig, RouteMetadata, RouteMetadataMap } from '../contracts/index';
