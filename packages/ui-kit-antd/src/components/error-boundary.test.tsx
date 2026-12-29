@@ -88,8 +88,9 @@ describe('ErrorBoundary', () => {
     );
 
     expect(onError).toHaveBeenCalledTimes(1);
-    expect(onError.mock.calls[0]?.[0]).toBeInstanceOf(Error);
-    expect((onError.mock.calls[0]?.[0] as Error).message).toBe('side-effect');
+    const error = onError.mock.calls[0]?.[0];
+    expect(error).toBeInstanceOf(Error);
+    expect((error as Error).message).toBe('side-effect');
   });
 
   it('useErrorBoundary 抛出的错误同样触发边界', () => {

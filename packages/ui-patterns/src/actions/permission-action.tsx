@@ -334,7 +334,7 @@ export function filterPermissionMenuItems(items: Array<PermissionMenuItem>): Men
     .map((item) => {
       if (!item) return null;
        
-      const { permission, role, requirePlatformAdmin, ...rest } = item;
+      const { permission: _permission, role: _role, requirePlatformAdmin: _requirePlatformAdmin, ...rest } = item;
       return rest;
     })
     .filter(Boolean);

@@ -268,7 +268,8 @@ function SafeImage({ src, mode, style, label }: { src: string; mode?: 'aspectFil
 
 function BannerView({ node, ctx, theme, actions }: NodeProps): ReactNode {
   const { View, Text, Swiper, SwiperItem } = useKit();
-  const items = Array.isArray(node.props?.items) ? (node.props?.items as Array<Record<string, unknown>>).filter((item) => item && typeof item === 'object') : [];
+  const rawItems = node.props?.items;
+  const items = Array.isArray(rawItems) ? (rawItems as Array<Record<string, unknown>>).filter((item) => item && typeof item === 'object') : [];
   const radius = px(node.props?.radius, 0);
   if (items.length === 0) {
     return (

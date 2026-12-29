@@ -195,7 +195,6 @@ describe('扩展组件第二批（定义/DSL/Schema 完整契约，M16）', () =
   });
 
   it('coupon/stat-row/contact-bar 渲染内容，券按钮点击派发动作', () => {
-    const onNodePress = vi.fn();
     const page = pageWith([
       { id: 'cp-1', type: 'coupon', props: { amount: '¥50', title: '新人券', condition: '满199可用', buttonText: '领取' } },
       { id: 'sr-1', type: 'stat-row', props: { stats: [{ value: '500+', label: '服务客户' }] } },

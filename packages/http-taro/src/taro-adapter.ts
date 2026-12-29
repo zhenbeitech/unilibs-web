@@ -111,7 +111,7 @@ export class TaroHttpAdapter implements HttpAdapter {
 
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
-      ...(config.headers ?? {}),
+      ...config.headers,
     };
 
     const requestData = config.skipTransform

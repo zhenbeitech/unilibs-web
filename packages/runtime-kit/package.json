@@ -1,6 +1,6 @@
 {
   "name": "@zhenbei/unilibs-runtime-kit",
-  "version": "0.9.2",
+  "version": "0.9.3",
   "description": "React runtime mechanisms: access, navigation, auth, feedback, query, preferences, and more",
   "license": "Apache-2.0",
   "repository": {
@@ -19,7 +19,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@zhenbei/unilibs-utils": "0.9.1",
+    "@zhenbei/unilibs-utils": "0.9.2",
     "@zhenbei/unilibs-web-utils": "workspace:*"
   },
   "peerDependencies": {
