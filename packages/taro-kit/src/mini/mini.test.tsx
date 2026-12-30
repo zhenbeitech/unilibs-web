@@ -5,7 +5,7 @@ import { Checkbox } from './checkbox';
 import { Dialog } from './dialog';
 import { Popup } from './popup';
 import { Skeleton } from './skeleton';
-import { useOverlayTransition } from './use-overlay';
+import { useOverlayTransition } from '@zhenbei/unilibs-portal-kit';
 import { act, renderHook } from '@testing-library/react';
 
 /**

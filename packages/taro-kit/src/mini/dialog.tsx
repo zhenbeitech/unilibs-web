@@ -1,6 +1,6 @@
 import { Text, View } from 'virtual:taro/components';
 import { Button } from './button';
-import { useOverlayTransition } from './use-overlay';
+import { useOverlayTransition } from '@zhenbei/unilibs-portal-kit';
 import type { ReactNode } from 'react';
 
 /**

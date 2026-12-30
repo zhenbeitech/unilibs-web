@@ -27,13 +27,14 @@ describe('createUnilibsThemeConfig', () => {
     });
 
     expect(config.token?.colorPrimary).toBe('#6c47ff');
-    expect(config.token?.colorBgLayout).toBe('#f4f4f5');
+    expect(config.token?.colorBgLayout).toBe('#f5f5f8');
     expect(config.token?.colorBgContainer).toBe('#ffffff');
     expect(config.token?.borderRadius).toBe(8);
     expect(config.token?.controlHeight).toBe(34);
     expect(config.components?.Layout?.headerHeight).toBe(56);
     expect(config.components?.Menu?.itemHeight).toBe(34);
-    expect(config.components?.Table?.headerBg).toBe('#fafafa');
+    expect(config.components?.Table?.headerBg).toBe('#f4f4f7');
+    expect(config.components?.Table?.headerColor).toBe('#52525b');
   });
 
   it('builds linear dark monochrome theme with inverted light primary and obsidian dark surfaces', () => {

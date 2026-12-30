@@ -29,7 +29,9 @@ for (const [name, forbidden] of Object.entries({
   'antd-patterns': /unilibs-console-kit$/,
   'taro-ui': /^(antd$|@tanstack\/|react-dom$)/,
   'shadcn-ui': /^(antd$|@ant-design\/)/,
-  'console-kit': /unilibs-(portal-kit|shadcn-ui|taro-ui)$/,
+  'console-kit': /unilibs-(portal-kit|shadcn-ui|taro-kit|taro-ui)$/,
+  'portal-kit': /^(virtual:taro|@tarojs\/|antd$|react-dom$|@zhenbei\/unilibs-(console-kit|taro-kit|taro-ui|http-taro)$)/,
+  'taro-kit': /^(antd$|react-dom$|@nutui\/|@zhenbei\/unilibs-(console-kit|taro-ui)$)/,
 })) {
   test(name + ' keeps unrelated frameworks out of its install graph', () => {
     const deps = dependencies(prefix + name);
@@ -40,6 +42,22 @@ for (const [name, forbidden] of Object.entries({
     assert.ok(!deps.has(prefix + name), 'Circular dependency');
   });
 }
+
+test('portal-kit loads without Taro virtual modules', () => {
+  const root = join('packages', 'portal-kit', 'src');
+  for (const file of readdirSync(root, { recursive: true })) {
+    if (!/\.tsx?$/.test(file)) continue;
+    assert.doesNotMatch(readFileSync(join(root, file), 'utf8'), /['"](?:virtual:taro|@tarojs)\//, file);
+  }
+});
+
+test('Taro exposes its support stylesheet alongside the code entry', () => {
+  const dir = join('packages', 'taro-kit');
+  const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
+  const css = pkg.exports['./portal.css'];
+  assert.equal(css, './src/portal.css');
+  assert.match(readFileSync(join(dir, css), 'utf8'), /\.pk-btn/);
+});
 
 test('source imports use declared packages and never reach into a host or sibling source tree', () => {
   const issues = [];
@@ -92,4 +110,22 @@ test('the release checks transitive TS packages and rejects mixed versions', asy
     () => lockedTypeScriptPackages(lock.replace('rest@1.2.3', 'rest@file:../rest.tgz'), '1.2.3'),
     /must match Web/,
   );
+});
+
+test('the design index exposes the shared guides and every Portal direction', () => {
+  const index = readFileSync('designs/README.md', 'utf8');
+  const styles = readdirSync('designs/portal', { withFileTypes: true }).filter((entry) => entry.isDirectory());
+  assert.ok(styles.length > 0);
+  for (const path of ['console', 'portal', ...styles.map(({ name }) => 'portal/' + name)]) {
+    const guide = path + '/DESIGN.md';
+    assert.ok(index.includes('](' + guide + ')'), guide);
+    const source = readFileSync(join('designs', guide), 'utf8');
+    assert.match(source, /^---\nversion: alpha\nname: /, guide);
+    if (path.startsWith('portal/')) {
+      assert.match(source, /\ncolors:\n/, guide);
+      assert.match(source, /\ntypography:\n/, guide);
+      assert.match(source, /^## .*Responsive Behavior/m, guide);
+      assert.match(source, /^## .*Agent Prompt/m, guide);
+    }
+  }
 });

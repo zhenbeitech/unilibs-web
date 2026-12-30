@@ -239,7 +239,7 @@ describe('createSettingsDrawer', () => {
       },
     });
 
-    expect(screen.getByRole('button', { name: /现代 IAM/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Modern Unilibs Design/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /极简黑白/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /精致微光/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /经典兼容/ })).toBeTruthy();
@@ -315,9 +315,9 @@ describe('createSettingsDrawer', () => {
 
   it('预览项保留名称与选中状态，长说明通过提示查看', () => {
     const context = setup({ uiStyle: 'clerk', themePacks: BUILTIN_THEME_PACKS, applyUiStyle: vi.fn() });
-    const pack = screen.getByRole('button', { name: '现代 IAM' });
+    const pack = screen.getByRole('button', { name: 'Modern Unilibs Design' });
     expect(pack.getAttribute('aria-pressed')).toBe('true');
-    expect(pack.textContent).toBe('现代 IAM');
+    expect(pack.textContent).toBe('Modern Unilibs Design');
     expect(screen.getByRole('button', { name: '混合' }).getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(screen.getByRole('button', { name: '顶部' }));
     expect(context.updateLayoutPreferences).toHaveBeenCalledWith({ navLayout: 'top' });

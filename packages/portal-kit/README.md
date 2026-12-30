@@ -1,66 +1,56 @@
 # @zhenbei/unilibs-portal-kit
 
-C 端（Taro H5 + weapp 双目标）微型应用基座。零第三方依赖（weapp 主包体积红线），
-2026-10-07 自宿主应用机制层上移（结构/取值分层：机制进本包，
-主题取值/灰阶/调色板等产品资产永远留守宿主）。
+Portal 是面向用户的前台应用。官网、客户自助服务、商城和内容社区都可采用
+[Portal 通用原则](https://github.com/zhenbeitech/unilibs-web/blob/main/designs/portal/DESIGN.md)。
+源码在 `designs/portal/`，安装包中附有通用原则的副本。产品可另选一份视觉指南。
+纯静态网站也可以直接使用指南。
 
-## 能力面（子路径 exports）
+## 一套业务代码，多种构建目标
 
-| 子路径 | 内容 |
+普通 React 应用可以直接使用本包。Taro 项目可在同一代码库中加入
+`@zhenbei/unilibs-taro-kit`，生成 H5 与微信小程序。页面和状态保持一致，
+浏览器端按宽度适配桌面和手机。路由来源、原生事件和控件由技术适配层处理。
+
+| 能力 | 导出 |
 |---|---|
-| `./mini` | 自绘基础组件：Button / Checkbox / Dialog / Popup / Skeleton + useOverlayTransition（弹层进出场状态机） |
-| `./theme` | 多主题 CSS 变量运行时工厂 `createCssVarThemeSystem`（ThemeProvider / ThemePageMeta / useThemeKey / 持久化 store / varStyle·pageStyle 派生） |
-| `./store` | 零依赖 store：createStore / createPersistStore（{version, state} 包装 + 版本迁移 + 150ms 防抖）/ useStore |
-| `./request` | 轻数据获取 useRequest（刻意不引 react-query） |
-| `./lifecycle` | 页面生命周期缝：usePageShow / usePageHide / usePageLifecycle |
-| `./portal.css` | mini 组件支撑样式（.pk-btn/.pk-spinner/.pk-pulse/.pk-shake + 关键帧） |
-
-## 消费契约（宿主两行接入）
-
-组件源码在宿主 Tailwind 扫描根之外（跨仓 workspace 吸收 = 硬约束 B：oxide 对
-node_modules/跨根路径静默忽略），**工具类必须由宿主 @source inline 声明候选**，
-宿主 @theme 映射（gray remap / rem2rpx）全部原生生效。宿主样式入口（app.css）
-加两行：
-
-```css
-@import '@zhenbei/unilibs-portal-kit/portal.css';
-@source inline("pk-btn pk-spinner pk-pulse pk-shake m-0 p-0 p-5 p-6 p-8 px-3 px-4 px-5 mr-1.5 mt-2 mt-5 h-4 h-8 h-11 h-12 w-full w-3/5 max-w-[20rem] max-w-[18.75rem] h-[1.125rem] w-[1.125rem] fixed absolute inset-0 z-[90] bottom-0 left-0 right-0 flex inline-flex flex-col flex-1 items-center justify-center gap-2 gap-3 gap-2.5 box-border whitespace-nowrap font-medium font-semibold text-center leading-none leading-relaxed block text-xs text-sm text-base text-lg text-white text-gray-500 text-gray-700 text-gray-800 text-gray-900 text-portal-primary text-portal-warning bg-gray-100 bg-gray-200 bg-portal-primary bg-portal-warning bg-portal-card bg-transparent border border-0 border-gray-300 border-portal-primary border-portal-warning rounded opacity-60 opacity-100 opacity-0 scale-100 scale-90 translate-y-0 translate-y-full transition-opacity transition-transform transition-all duration-200 duration-300 ease-out pointer-events-none shrink-0 bg-black/50 active:opacity-70 active:opacity-80 after:hidden");
-```
-
-**改 mini 组件的 className 时必须同步改 @source inline 清单**（正本在本文件，
-消费方复制），漏声明 = 该类静默消失（构建不报错）。weapp 产物抽查法：
-`grep -o '\.pk-btn{[^}]*}' <dist>.wxss`。
-
-## token 契约（宿主提供变量）
-
-- `--portal-primary` / `--portal-warning` / `--portal-card` 等语义色（组件经
-  `*-portal-*` 工具类消费，宿主 @theme inline 映射到自己的 token 正本）；
-- gray 系（text-gray-* 等）经宿主 Tailwind 生成，宿主可整阶 remap 换肤；
-- `--portal-btn-radius`（缺省 0.625rem）、`--portal-sheet-radius`（缺省 1rem）：
-  组件形态 token，随主题覆盖。
-
-## 主题工厂用法（宿主薄绑定层）
+| 异步数据 | `useRequest`，接收宿主提供的异步函数 |
+| 状态 | `createStore`、`useStore`、`createPersistStore` |
+| 主题 | `createThemeSystem`，管理键名、回退、持久化和令牌选择 |
+| 过渡 | `useOverlayTransition`、`OVERLAY_ANIM_MS`，管理挂载和进出场时机 |
 
 ```ts
-import { createCssVarThemeSystem } from '@zhenbei/unilibs-portal-kit/theme';
+import { createPersistStore, createThemeSystem } from '@zhenbei/unilibs-portal-kit';
 
-const system = createCssVarThemeSystem({
-  keys: THEME_KEYS,            // 宿主主题键白名单
-  defaultKey: 'classic',
-  storageKey: 'theme',
-  version: 2,
-  migrate: (legacy) => /* 旧记录折算 */,
-  tokens: THEME_TOKENS,        // JS 通道镜像（canvas/原生 tabBar/导航栏）
-  cssVars: THEME_CSS_VARS,     // CSS 变量整表（weapp 内联串数据源）
+const preferences = createPersistStore({
+  key: 'catalog-view',
+  version: 1,
+  initial: { compact: false },
 });
-export const { ThemeProvider, ThemePageMeta, useThemeKey, setTheme, ... } = system;
+
+const theme = createThemeSystem({
+  keys: ['day', 'night'] as const,
+  defaultKey: 'day',
+  storageKey: 'appearance',
+  version: 1,
+  tokens: { day: { paper: '#ffffff' }, night: { paper: '#141414' } },
+});
 ```
 
-CSS 侧正本留守宿主 app.css（`:root, page` 默认块 + `.theme-*` / `html[data-theme]`
-覆盖块），与 cssVars 整表改值须同批。weapp 页面配置需 `enablePageMeta: true`
-（ThemePageMeta 的页面根通道）。
+浏览器默认使用 localStorage。可传入带 `read(key)` 和 `write(key, value)`
+的 `storage`。写入值是 `{ version, state }` 对象，适配器负责序列化。
+创建时读取，写入防抖 150 ms。存储不可用时保留内存状态。
+可选的 `migrate(legacy, fromVersion)` 处理升级，未带版本的旧值按版本 0 传入。
 
-## 虚拟模块
+服务端渲染时每个请求单独创建状态仓库。持久化仓库的 `useStore` 用 `initial`
+作为服务端和浏览器水合时的首屏快照，随后显示本地偏好。两端传入相同的
+初始值。`getState()` 提供当前值，适用于事件处理等非渲染场景。
 
-源码 import `virtual:taro/api` / `virtual:taro/components`，由宿主 vite/vitest
-alias 桥到 Taro 运行时（本包不装 @tarojs/*，包内 d.ts 仅供独立 typecheck）。
+## 原有 Taro 工程的迁移
+
+- 继续从本包导入请求和通用状态。原来的 `createPersistStore` 若使用 Taro
+  存储，请改从 `@zhenbei/unilibs-taro-kit` 导入 `createTaroPersistStore`，
+  或将该包的 `taroStorage` 注入本包的 `storage`。沿用原有键名和版本。
+- 从 `@zhenbei/unilibs-taro-kit` 导入生命周期、路由参数、控件以及
+  `createCssVarThemeSystem`。样式入口改为 `@zhenbei/unilibs-taro-kit/portal.css`。
+- 保留宿主的主题值、Tailwind 工具类声明和 `virtual:taro/*` 构建配置。
+  通用 React 工程可以单独安装 Portal Kit，无需配置 Taro 模块。

@@ -4,3 +4,7 @@ dist/
 *.tsbuildinfo
 .pnpm-store/
 .npmrc
+
+# Packaged copies of the guides in designs/
+packages/console-kit/DESIGN.md
+packages/portal-kit/DESIGN.md

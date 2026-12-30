@@ -90,6 +90,7 @@ function ModernShell({
               title={node.label}
               className={rail ? 'console-rail-btn' : 'console-domain-tab'}
               data-active={node === active}
+              aria-current={node === active ? 'location' : undefined}
               onClick={(event) => {
                 if (isModifiedClick(event)) return;
                 event.preventDefault();

@@ -2,6 +2,7 @@ export * from './access/permission-guard';
 export * from './boot-splash';
 export * from './components/command-palette';
 export * from './components/forbidden-page';
+export * from './components/panel-empty';
 export * from './nav';
 export * from './navigation/menu-tree';
 export * from './navigation/selection';

@@ -1,6 +1,6 @@
 {
   "name": "@zhenbei/unilibs-dvml-renderer",
-  "version": "0.10.1",
+  "version": "0.11.0",
   "type": "module",
   "main": "./src/index.ts",
   "scripts": {
@@ -8,8 +8,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@zhenbei/unilibs-dvml-core": "0.10.1",
-    "@zhenbei/unilibs-dvml-schema": "0.10.1"
+    "@zhenbei/unilibs-dvml-core": "0.11.0",
+    "@zhenbei/unilibs-dvml-schema": "0.11.0"
   },
   "peerDependencies": {
     "react": "*"

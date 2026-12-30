@@ -8,4 +8,3 @@ export * from './checkbox';
 export * from './dialog';
 export * from './popup';
 export * from './skeleton';
-export * from './use-overlay';

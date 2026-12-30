@@ -24,7 +24,7 @@ describe('BUILTIN_THEME_PACKS', () => {
       radiusPreset: 'medium',
       surfaceStyle: 'bordered',
     });
-    expect(clerk?.light?.bgLayout).toBe('#f4f4f5');
+    expect(clerk?.light?.bgLayout).toBe('#f5f5f8');
     expect(clerk?.light?.bgContainer).toBe('#ffffff');
     expect(clerk?.dark?.bgLayout).toBe('#09090b');
     expect(clerk?.dark?.bgContainer).toBe('#111114');

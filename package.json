@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "pnpm build:web-utils && pnpm build:css",
+    "build": "pnpm build:web-utils && pnpm build:css && node scripts/package-designs.mjs",
     "build:web-utils": "pnpm --filter @zhenbei/unilibs-web-utils run build",
     "typecheck": "pnpm -r typecheck",
     "test": "node --test scripts/package-boundaries.test.mjs && pnpm -r test",

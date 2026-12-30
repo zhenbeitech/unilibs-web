@@ -9,12 +9,12 @@
 
 import type { ThemePack, UiStyleId } from './schema';
 
-/** 现代 IAM（Clerk / WorkOS 风格）：柔和微灰外框 + 圆角纯净主画布（Inset 层次）+ 电光紫主色 */
+/** Modern Unilibs Design：柔和微灰外框 + 圆角纯净主画布（Inset 层次）+ 电光紫主色 */
 export const CLERK_THEME_PACK: ThemePack = {
   schemaVersion: 1,
   id: 'clerk',
-  name: '现代 IAM',
-  description: '微灰外框 + 圆角悬浮主画布、无套娃表格与精致身份层级',
+  name: 'Modern Unilibs Design',
+  description: '浅灰外框、紫色主操作，突出成员身份和表格内容',
   cssScope: 'clerk',
   defaults: {
     colorPrimary: '#6c47ff',
@@ -26,7 +26,7 @@ export const CLERK_THEME_PACK: ThemePack = {
     colorError: '#ef4444',
   },
   light: {
-    bgLayout: '#f4f4f5',
+    bgLayout: '#f5f5f8',
     bgContainer: '#ffffff',
     bgElevated: '#ffffff',
     border: '#e4e4e7',
@@ -36,10 +36,10 @@ export const CLERK_THEME_PACK: ThemePack = {
     text: '#18181b',
     textSecondary: '#52525b',
     textTertiary: '#a1a1aa',
-    tableHeaderBg: '#fafafa',
-    tableHeaderColor: '#71717a',
-    tableRowHoverBg: '#fafafa',
-    sidebarBg: '#f4f4f5',
+    tableHeaderBg: '#f4f4f7',
+    tableHeaderColor: '#52525b',
+    tableRowHoverBg: '#f4f4f7',
+    sidebarBg: '#f1f1f6',
   },
   dark: {
     bgLayout: '#09090b',
@@ -52,18 +52,18 @@ export const CLERK_THEME_PACK: ThemePack = {
     text: '#e4e4e7',
     textSecondary: '#a1a1aa',
     textTertiary: '#71717a',
-    tableHeaderBg: '#141418',
+    tableHeaderBg: '#18181c',
     tableHeaderColor: '#a1a1aa',
-    tableRowHoverBg: '#18181d',
-    sidebarBg: '#09090b',
+    tableRowHoverBg: '#18181c',
+    sidebarBg: '#0d0d10',
   },
   chartPalette: {
     light: ['#6c47ff', '#10b981', '#0284c7', '#f59e0b', '#ec4899'],
     dark: ['#818cf8', '#34d399', '#38bdf8', '#fbbf24', '#f472b6'],
   },
   preview: {
-    light: { canvas: '#f4f4f5', surface: '#ffffff', sidebar: '#f4f4f5', accent: '#6c47ff' },
-    dark: { canvas: '#09090b', surface: '#111114', sidebar: '#09090b', accent: '#818cf8' },
+    light: { canvas: '#f5f5f8', surface: '#ffffff', sidebar: '#f1f1f6', accent: '#6c47ff' },
+    dark: { canvas: '#09090b', surface: '#111114', sidebar: '#0d0d10', accent: '#818cf8' },
   },
 };
 

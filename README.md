@@ -3,7 +3,7 @@
 > Part of the [unilibs](https://github.com/zhenbeitech) family.
 
 Shared frontend template layer for TypeScript web and mini-app applications: a pnpm
-monorepo of 16 packages covering browser utilities, UI kits, Taro transport,
+monorepo of 17 packages covering browser utilities, UI kits, Taro transport,
 DVML and FSML rendering, form design and React runtime mechanisms.
 The [shared TypeScript packages](https://github.com/zhenbeitech/unilibs-ts#packages)
 provide design tokens, HTTP and REST clients, schemas and the DVML engine.
@@ -13,11 +13,43 @@ Host differences (branding, menu vocabularies, theme values, backend endpoints) 
 exclusively through ports and props injection; packages in this repo never import
 host application code.
 
+## Architecture and design
+
+**Web** is the family of frontend tools. Choose the experience by the task,
+the implementation by the runtime, and the layout by the space available.
+See the [中文架构与接入说明](docs/architecture.zh-CN.md) and the
+[design guide index](designs/README.md).
+
+| User goal | Design | Optional implementation |
+|---|---|---|
+| Operate a service, manage other accounts or review records | [Console · Modern Unilibs Design](designs/console/DESIGN.md) | `console-kit` with Ant Design controls |
+| Browse a public site, buy an item, read or manage a personal account | [Portal principles](designs/portal/DESIGN.md) and a product style | `portal-kit` for shared React behavior, `taro-kit` for Taro integration |
+
+A Taro storefront can share routes, validation, requests and state across
+an H5 build and a WeChat mini program. The same H5 build can serve desktop
+and phone browsers. Mobile layout, touch input and safe areas apply wherever
+needed. A static site can use the design files without installing a package.
+
+The editable guides live in `designs/`. Build and pack copy the Console
+and Portal base guides into the corresponding packages. Edit the source guides.
+
+### Breaking changes in 0.11 — migrating from the combined Portal package
+
+Use matching builds of the split packages. Older combined releases have a
+different export map. Keep the same application code for both Taro targets.
+
+| Existing use | New import under `@zhenbei/unilibs-` |
+|---|---|
+| `useRequest`, `createStore`, `useStore`, overlay transitions | `portal-kit` |
+| `createPersistStore` | `portal-kit` for browser or injected storage. Use `createTaroPersistStore` from `taro-kit` to retain Taro storage. |
+| `usePageShow`, `usePageHide`, `usePageLifecycle`, `useRouteParams` | `taro-kit` |
+| `createCssVarThemeSystem`, Button, Checkbox, Dialog, Popup, Skeleton | `taro-kit` |
+| `portal-kit/portal.css` | `taro-kit/portal.css` with existing `--portal-*` values |
 
 ## Packages
 
 Each name below has the npm prefix `@zhenbei/unilibs-`. Install the packages you import directly.
-All 16 Web packages share their release version with the 12 TypeScript packages. Pin cross-repository dependencies exactly.
+All 17 Web packages share their release version with the 12 TypeScript packages. Pin cross-repository dependencies exactly.
 
 | Layer | Package | Responsibilities |
 |---|---|---|
@@ -31,7 +63,8 @@ All 16 Web packages share their release version with the 12 TypeScript packages.
 | UI | [taro-ui](packages/taro-ui/) | Native Taro and NutUI state, label and section components |
 | Pages | [antd-patterns](packages/antd-patterns/) | Table and form pages, search, breadcrumbs, actions and mutations |
 | Applications | [console-kit](packages/console-kit/) | Five classic and two modern navigation shells, command palette, themes, settings and workbench |
-| Applications | [portal-kit](packages/portal-kit/) | Taro H5 and mini-app portal lifecycle, data requests, local state and themes |
+| Applications | [portal-kit](packages/portal-kit/) | React requests, state, theme selection and overlay transitions |
+| Adapters | [taro-kit](packages/taro-kit/) | Taro lifecycle, route parameters, storage, native theme bindings and controls |
 | Documents | [dvml-renderer](packages/dvml-renderer/) | React renderer, materials and data binding for DVML |
 | Forms | [form-renderer](packages/form-renderer/) | React FSML renderer with injectable platform controls |
 | Forms | [form-designer-antd](packages/form-designer-antd/) | Ant Design visual designer for FSML |
@@ -85,7 +118,7 @@ Consume a package from a host app:
 
 ```jsonc
 // package.json
-"dependencies": { "@zhenbei/unilibs-web-utils": "0.10.1" }
+"dependencies": { "@zhenbei/unilibs-web-utils": "0.11.0" }
 ```
 
 ```ts

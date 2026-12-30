@@ -3,7 +3,7 @@
  *
  * @description
  * 将 Clerk / Linear / Stripe 三套现代 SaaS 视觉骨架沉淀为可切换作用域规则：
- * - clerk（现代 IAM）：微灰外框 + 圆角悬浮主画布（Inset 层次）+ 白底轻影侧栏激活胶囊 + 无套娃一体表格
+ * - clerk（Modern Unilibs Design）：微灰外框 + 圆角悬浮主画布（Inset 层次）+ 白底轻影侧栏激活胶囊 + 无套娃一体表格
  * - linear（极简黑白）：Vercel / Linear 高反差黑白主色 + 1px 锐利细线 + 极低视觉噪音
  * - stripe（精致微光）：蓝灰景深 + 顶部微光 + 多层轻浮阴影 + 按钮高光边缘
  * - classic（经典兼容）：不挂 data-ui-style，保持传统 AntD 双卡与紧凑密度零改动
@@ -195,7 +195,7 @@ html[data-surface-style] .ant-card.filter-card {
  * 4. 主题包架构级壳层形态
  * ========================================================================== */
 
-/* --- ThemePack 1: clerk（现代 IAM · Clerk / WorkOS Inset 悬浮主画布） --- */
+/* --- ThemePack 1: clerk（Modern Unilibs Design · Clerk / WorkOS Inset 悬浮主画布） --- */
 
 @media (min-width: 1024px) {
   html[data-ui-style='clerk'] .unilibs-nav-shell {
@@ -379,4 +379,37 @@ html[data-ui-style='airy'] .ant-card {
 
 html[data-ui-style='airy'] .ant-table-wrapper .ant-table-thead > tr > th {
   background: transparent;
+}
+
+/* Keep list controls usable when the navigation or a narrow viewport reduces
+   available space. Let the table own horizontal scrolling. */
+html[data-ui-style='clerk'] .filter-card :is(.ant-space-horizontal, .ant-form-inline) {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+html[data-ui-style='clerk'] .filter-card :is(.ant-space-item, .ant-select, .ant-input-affix-wrapper, .ant-picker) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+html[data-ui-style='clerk'] .ant-table-content {
+  overflow-x: auto;
+}
+
+html[data-ui-style='clerk'] .ant-pagination {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+
+@media (max-width: 767px) {
+  html[data-ui-style='clerk'] .ant-drawer :is(.ant-drawer-header, .ant-drawer-footer) {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  html[data-ui-style='clerk'] .ant-drawer .ant-drawer-body {
+    padding: 16px;
+    overflow-wrap: anywhere;
+  }
 }

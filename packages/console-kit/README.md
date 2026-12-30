@@ -1,5 +1,9 @@
 # @zhenbei/unilibs-console-kit
 
+[Modern Unilibs Design](https://github.com/zhenbeitech/unilibs-web/blob/main/designs/console/DESIGN.md)
+covers workspace layout, tokens and page patterns. Edit `designs/console/DESIGN.md`
+in the repository. The package includes a copy beside this README.
+
 React and Ant Design console layouts and appearance controls. Pass filtered menu nodes, brand,
 header slots, responsive state, navigation callbacks and the page outlet via `NavShellProps`.
 A host owns the routing and any account-specific storage key.

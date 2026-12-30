@@ -1,5 +1,5 @@
 /**
- * virtual:taro/api 的测试替身（vitest alias 指向本文件，同 portal-kit 的
+ * virtual:taro/api 的测试替身（vitest alias 指向本文件，同 taro-kit 的
  * taro-api-mock 手法——vi.mock 拦不住未解析的虚拟模块，必须走 resolve.alias）。
  * storage 接内存 map；request 不在 taro-token-storage 契约面内，占位即可。
  */

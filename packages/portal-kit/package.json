@@ -1,18 +1,18 @@
 {
   "name": "@zhenbei/unilibs-portal-kit",
-  "version": "0.10.1",
+  "version": "0.11.0",
   "type": "module",
   "main": "./src/index.ts",
   "exports": {
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
-    },
-    "./portal.css": "./src/portal.css"
+    }
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prepack": "node ../../scripts/package-designs.mjs portal"
   },
   "peerDependencies": {
     "react": "*"
@@ -22,6 +22,7 @@
     "@testing-library/react": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
     "jsdom": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
@@ -29,12 +30,12 @@
     "vitest": "catalog:"
   },
   "files": [
+    "DESIGN.md",
     "src",
     "!src/**/*.test.ts",
-    "!src/**/*.test.tsx",
-    "!src/test-setup.ts"
+    "!src/**/*.test.tsx"
   ],
-  "description": "C-end micro-portal kit (Taro H5/weapp): multi-theme factory, zero-dependency store, useRequest, and lifecycle hooks",
+  "description": "React application primitives for customer-facing sites and apps: requests, state, persistence and theme selection",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

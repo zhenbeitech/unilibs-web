@@ -1,24 +1,26 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import Taro from 'virtual:taro/api';
 import { createStore, createPersistStore, useStore } from './create-store';
 import { act, renderHook } from '@testing-library/react';
 
 /**
  * 零依赖 store 契约：订阅/Object.is 短路；持久化仓库的 {version, state} 包装
  * 水合、版本迁移、裸 state 迁移、150ms 防抖落盘、存储不可用降级。
- * taro-api-mock 的 storage 是可注入桩，这里接内存 map 走通写入→读取链路。
+ * 使用内存适配器验证写入与读取。
  */
 describe('store/create-store', () => {
   let mem: Record<string, unknown>;
 
+  const storage = {
+    read: vi.fn((key: string) => mem[key]),
+    write: vi.fn((key: string, value: unknown) => {
+      mem[key] = value;
+    }),
+  };
+
   beforeEach(() => {
     mem = {};
-    vi.mocked(Taro.setStorageSync).mockImplementation((key, value) => {
-      mem[key as string] = value;
-    });
-    vi.mocked(Taro.getStorageSync).mockImplementation((key) => (mem[key as string] ?? '') as never);
-    vi.mocked(Taro.setStorageSync).mockClear();
-    vi.mocked(Taro.getStorageSync).mockClear();
+    storage.read.mockReset();
+    storage.write.mockReset();
   });
 
   it('createStore：setState 函数式/直传、订阅通知、Object.is 短路', () => {
@@ -47,7 +49,12 @@ describe('store/create-store', () => {
 
   it('createPersistStore：同版本水合 = initial 浅合并 persisted state', () => {
     mem['kv'] = { version: 2, state: { key: 'saved' } };
-    const store = createPersistStore<{ key: string; flag?: boolean }>({ key: 'kv', version: 2, initial: { key: 'init', flag: false } });
+    const store = createPersistStore<{ key: string; flag?: boolean }>({
+      storage,
+      key: 'kv',
+      version: 2,
+      initial: { key: 'init', flag: false },
+    });
     expect(store.getState()).toEqual({ key: 'saved', flag: false });
   });
 
@@ -58,7 +65,13 @@ describe('store/create-store', () => {
       expect(legacy).toEqual({ legacy: true });
       return { key: 'migrated' };
     });
-    const store = createPersistStore<{ key: string }>({ key: 'kv', version: 2, initial: { key: 'init' }, migrate });
+    const store = createPersistStore<{ key: string }>({
+      storage,
+      key: 'kv',
+      version: 2,
+      initial: { key: 'init' },
+      migrate,
+    });
     expect(migrate).toHaveBeenCalledTimes(1);
     expect(store.getState().key).toBe('migrated');
   });
@@ -69,20 +82,37 @@ describe('store/create-store', () => {
       expect(fromVersion).toBe(0);
       return { key: (legacy as { key: string }).key };
     });
-    const store = createPersistStore<{ key: string }>({ key: 'kv', version: 2, initial: { key: 'init' }, migrate });
+    const store = createPersistStore<{ key: string }>({
+      storage,
+      key: 'kv',
+      version: 2,
+      initial: { key: 'init' },
+      migrate,
+    });
     expect(store.getState().key).toBe('pinia-era');
   });
 
   it('createPersistStore：migrate 返回 null/undefined 保留 initial', () => {
     mem['kv'] = { version: 1, state: { junk: true } };
-    const store = createPersistStore<{ key: string }>({ key: 'kv', version: 2, initial: { key: 'init' }, migrate: () => null });
+    const store = createPersistStore<{ key: string }>({
+      storage,
+      key: 'kv',
+      version: 2,
+      initial: { key: 'init' },
+      migrate: () => null,
+    });
     expect(store.getState().key).toBe('init');
   });
 
   it('createPersistStore：写侧 150ms 防抖，包 {version, state} 落盘', () => {
     vi.useFakeTimers();
     try {
-      const store = createPersistStore<{ key: string }>({ key: 'kv', version: 3, initial: { key: 'init' } });
+      const store = createPersistStore<{ key: string }>({
+        storage,
+        key: 'kv',
+        version: 3,
+        initial: { key: 'init' },
+      });
       store.setState({ key: 'one' });
       store.setState({ key: 'two' });
       expect(mem['kv']).toBeUndefined();
@@ -94,13 +124,18 @@ describe('store/create-store', () => {
   });
 
   it('createPersistStore：存储不可用退化为纯内存', () => {
-    vi.mocked(Taro.getStorageSync).mockImplementation(() => {
+    storage.read.mockImplementation(() => {
       throw new Error('storage disabled');
     });
-    vi.mocked(Taro.setStorageSync).mockImplementation(() => {
+    storage.write.mockImplementation(() => {
       throw new Error('storage disabled');
     });
-    const store = createPersistStore<{ key: string }>({ key: 'kv', version: 1, initial: { key: 'init' } });
+    const store = createPersistStore<{ key: string }>({
+      storage,
+      key: 'kv',
+      version: 1,
+      initial: { key: 'init' },
+    });
     expect(store.getState().key).toBe('init');
     store.setState({ key: 'mem-only' });
     expect(store.getState().key).toBe('mem-only');

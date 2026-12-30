@@ -47,7 +47,8 @@ function walkTs(dir, out = []) {
     const full = join(dir, entry);
     const st = statSync(full);
     if (st.isDirectory()) walkTs(full, out);
-    else if (/\.(tsx|ts)$/.test(entry)) out.push(full);
+    // Tests contain CSS variable names as assertion data, including "text-secondary".
+    else if (/\.tsx?$/.test(entry) && !/\.(test|spec)\.tsx?$/.test(entry)) out.push(full);
   }
   return out;
 }

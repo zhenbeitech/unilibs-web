@@ -1,5 +1,4 @@
 import { useSyncExternalStore } from 'react';
-import Taro from 'virtual:taro/api';
 
 /**
  * pinia + persistedstate 的零依赖等价物（React 18 内建 useSyncExternalStore）。
@@ -15,6 +14,8 @@ import Taro from 'virtual:taro/api';
 
 export interface Store<T> {
   getState: () => T;
+  /** Stable snapshot shared by server rendering and the first client render. */
+  getServerSnapshot?: () => T;
   setState: (next: T | ((prev: T) => T)) => void;
   subscribe: (listener: () => void) => () => void;
 }
@@ -42,6 +43,7 @@ export function createStore<T extends object>(initial: T): Store<T> {
 }
 
 export interface PersistOptions<T> {
+  storage?: PortalStorage;
   /** storage 键（与宿主历史键名对齐，便于同 appid 用户平滑迁移） */
   key: string;
   /** 结构版本；与 storage 记录不一致且提供了 migrate 时走迁移 */
@@ -54,41 +56,28 @@ export interface PersistOptions<T> {
   migrate?: (legacy: unknown, fromVersion: number) => T | null | undefined;
 }
 
-function readStorageRaw(key: string): unknown {
-  if (typeof Taro.getStorageSync !== 'function') {
-    return undefined;
-  }
-  try {
-    const raw = Taro.getStorageSync(key);
-    if (!raw) {
-      return undefined;
-    }
-    if (typeof raw === 'string') {
-      try {
-        return JSON.parse(raw) as unknown;
-      } catch {
-        return undefined;
-      }
-    }
-    return raw as unknown;
-  } catch {
-    // 存储不可用（无痕 h5 等）退化为纯内存
-    return undefined;
-  }
+export interface PortalStorage {
+  read(key: string): unknown;
+  write(key: string, value: unknown): void;
 }
 
-function writeStorage(key: string, value: unknown): void {
-  if (typeof Taro.setStorageSync !== 'function') {
-    return;
-  }
+// Resolve localStorage on first access so importing the package also works on a server.
+const browserStorage: PortalStorage = {
+  read: (key) => globalThis.localStorage?.getItem(key),
+  write: (key, value) => globalThis.localStorage?.setItem(key, JSON.stringify(value)),
+};
+
+function readStorageRaw(storage: PortalStorage, key: string): unknown {
   try {
-    Taro.setStorageSync(key, value);
+    const raw = storage.read(key);
+    return typeof raw === 'string' && raw ? JSON.parse(raw) : raw;
   } catch {
-    // 配额满等存储异常静默：本地态丢失可接受，不阻塞主流程
+    return undefined;
   }
 }
 
 export function createPersistStore<T extends object>(options: PersistOptions<T>): Store<T> {
+  const storage = options.storage ?? browserStorage;
   const store = createStore<T>(options.initial);
   let hydrated = false;
   let writeTimer: ReturnType<typeof setTimeout> | null = null;
@@ -98,7 +87,7 @@ export function createPersistStore<T extends object>(options: PersistOptions<T>)
       return;
     }
     hydrated = true;
-    const parsed = readStorageRaw(options.key);
+    const parsed = readStorageRaw(storage, options.key);
     if (!parsed || typeof parsed !== 'object') {
       return;
     }
@@ -129,7 +118,11 @@ export function createPersistStore<T extends object>(options: PersistOptions<T>)
     }
     writeTimer = setTimeout(() => {
       writeTimer = null;
-      writeStorage(options.key, { version: options.version, state });
+      try {
+        storage.write(options.key, { version: options.version, state });
+      } catch {
+        // Keep the in-memory state when persistence is unavailable or full.
+      }
     }, 150);
   };
 
@@ -149,12 +142,18 @@ export function createPersistStore<T extends object>(options: PersistOptions<T>)
         persist(store.getState());
       }
     },
+    getServerSnapshot: () => options.initial,
     subscribe: store.subscribe,
   };
 }
 
 export function useStore<T extends object>(store: Store<T>): T;
 export function useStore<T extends object, TSelected>(store: Store<T>, selector: (state: T) => TSelected): TSelected;
-export function useStore<T extends object, TSelected>(store: Store<T>, selector?: (state: T) => TSelected): TSelected {
-  return useSyncExternalStore(store.subscribe, () => (selector ? selector(store.getState()) : (store.getState() as unknown as TSelected)));
+export function useStore<T extends object, TSelected>(store: Store<T>, selector?: (state: T) => TSelected): T | TSelected {
+  const select = (state: T) => (selector ? selector(state) : state);
+  return useSyncExternalStore(
+    store.subscribe,
+    () => select(store.getState()),
+    () => select(store.getServerSnapshot ? store.getServerSnapshot() : store.getState()),
+  );
 }

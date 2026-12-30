@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
 import Taro from 'virtual:taro/api';
 import { View } from 'virtual:taro/components';
-import { createPersistStore, useStore } from '../store/create-store';
+import { createThemeSystem } from '@zhenbei/unilibs-portal-kit';
+import type { PortalThemeOptions, PortalThemeSystem } from '@zhenbei/unilibs-portal-kit';
+import { taroStorage } from '../storage';
 import { usePageShow } from '../lifecycle/use-page-lifecycle';
-import type { Store } from '../store/create-store';
 import type { ReactElement, ReactNode } from 'react';
 
 /**
@@ -33,33 +34,12 @@ export interface NativeThemeTokens {
   bgTextStyle: 'dark' | 'light';
 }
 
-export interface ThemeSystemOptions<K extends string, T extends NativeThemeTokens> {
-  /** 主题键白名单（同时决定 .theme-<key> 类面与脏键兜底范围） */
-  keys: ReadonlyArray<K>;
-  /** 缺省主题键（脏值/未持久化时的回落） */
-  defaultKey: K;
-  /** 持久化 storage 键 */
-  storageKey: string;
-  /** 持久化结构版本（与 storage 记录不一致且提供 migrate 时走迁移） */
-  version: number;
-  /** 旧结构迁移（返回 null/undefined 保留 initial） */
-  migrate?: (legacy: unknown, fromVersion: number) => { key: K } | null | undefined;
-  /** JS 通道 token 镜像：每主题一份（T 可在最小契约上扩展宿主字段） */
-  tokens: Record<K, T>;
+export interface ThemeSystemOptions<K extends string, T extends NativeThemeTokens> extends Omit<PortalThemeOptions<K, T>, 'storage'> {
   /** CSS 变量整表：每主题一份（varStyle/pageStyle 的数据源） */
   cssVars: Record<K, Readonly<Record<string, string>>>;
 }
 
-export interface CssVarThemeSystem<K extends string, T extends NativeThemeTokens> {
-  themeStore: Store<{ key: K }>;
-  isThemeKey: (value: unknown) => value is K;
-  /** 当前激活主题 key（脏值兜底后），非 React 通道也可用 */
-  activeThemeKey: () => K;
-  /** canvas / 原生 API 的同步取色口：当前激活主题的 JS 通道 token */
-  activeThemeTokens: () => T;
-  setTheme: (key: K) => void;
-  /** React 订阅口：主题 key 变化触发重渲（主题选择卡、TopBar 等消费） */
-  useThemeKey: () => K;
+export interface CssVarThemeSystem<K extends string, T extends NativeThemeTokens> extends PortalThemeSystem<K, T> {
   /** 全局主题壳：整棵页面树挂 .theme-<key> 类 + weapp 内联变量串 */
   ThemeProvider: (props: { children: ReactNode }) => ReactElement;
   /** 页面根主题注入（weapp 端 page-meta 通道，H5 空操作） */
@@ -80,41 +60,19 @@ export interface CssVarThemeSystem<K extends string, T extends NativeThemeTokens
 export const PAGE_STYLE_PROP_INDEX = 5;
 
 export function createCssVarThemeSystem<K extends string, T extends NativeThemeTokens>(options: ThemeSystemOptions<K, T>): CssVarThemeSystem<K, T> {
-  const { keys, defaultKey, storageKey, version, migrate, tokens, cssVars } = options;
-
-  function isThemeKey(value: unknown): value is K {
-    return typeof value === 'string' && (keys as ReadonlyArray<string>).includes(value);
-  }
-
+  const { keys, tokens, cssVars } = options;
+  const system = createThemeSystem({ ...options, storage: taroStorage });
+  const { useThemeKey } = system;
   const varStyle = Object.fromEntries(
-    keys.map((key) => [key, Object.entries(cssVars[key]).map(([name, value]) => `${name}: ${value}`).join('; ')]),
+    keys.map((key) => [
+      key,
+      Object.entries(cssVars[key])
+        .map(([name, value]) => `${name}: ${value}`)
+        .join('; '),
+    ]),
   ) as Record<K, string>;
 
   const pageStyle = Object.fromEntries(keys.map((key) => [key, `${varStyle[key]}; background-color: var(--portal-bg)`])) as Record<K, string>;
-
-  const themeStore = createPersistStore<{ key: K }>({
-    key: storageKey,
-    version,
-    initial: { key: defaultKey },
-    migrate,
-  });
-
-  function activeThemeKey(): K {
-    const { key } = themeStore.getState();
-    return isThemeKey(key) ? key : defaultKey;
-  }
-
-  function activeThemeTokens(): T {
-    return tokens[activeThemeKey()];
-  }
-
-  function setTheme(key: K): void {
-    themeStore.setState({ key });
-  }
-
-  function useThemeKey(): K {
-    return useStore(themeStore, (state) => (isThemeKey(state.key) ? state.key : defaultKey));
-  }
 
   /**
    * 全局主题壳：包住 app 的 children（单页根），给整棵页面树挂 .theme-<key> 类 +
@@ -254,5 +212,5 @@ export function createCssVarThemeSystem<K extends string, T extends NativeThemeT
     return null;
   }
 
-  return { themeStore, isThemeKey, activeThemeKey, activeThemeTokens, setTheme, useThemeKey, ThemeProvider, ThemePageMeta, varStyle, pageStyle };
+  return { ...system, ThemeProvider, ThemePageMeta, varStyle, pageStyle };
 }
