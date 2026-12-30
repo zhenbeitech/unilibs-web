@@ -315,13 +315,13 @@ describe('createSettingsDrawer', () => {
 
   it('预览项保留名称与选中状态，长说明通过提示查看', () => {
     const context = setup({ uiStyle: 'clerk', themePacks: BUILTIN_THEME_PACKS, applyUiStyle: vi.fn() });
-    const pack = screen.getByRole('button', { name: 'Modern Unilibs Design' });
+    const pack = screen.getByLabelText('Modern Unilibs Design', { selector: 'button' });
     expect(pack.getAttribute('aria-pressed')).toBe('true');
     expect(pack.textContent).toBe('Modern Unilibs Design');
-    expect(screen.getByRole('button', { name: '混合' }).getAttribute('aria-pressed')).toBe('true');
-    fireEvent.click(screen.getByRole('button', { name: '顶部' }));
+    expect(screen.getByLabelText('混合', { selector: 'button' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByLabelText('顶部', { selector: 'button' }));
     expect(context.updateLayoutPreferences).toHaveBeenCalledWith({ navLayout: 'top' });
-    fireEvent.click(screen.getByRole('button', { name: '精致微光' }));
+    fireEvent.click(screen.getByLabelText('精致微光', { selector: 'button' }));
     expect(context.applyUiStyle).toHaveBeenCalledWith('stripe');
   });
 });
