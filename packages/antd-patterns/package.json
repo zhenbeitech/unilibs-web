@@ -1,6 +1,6 @@
 {
   "name": "@zhenbei/unilibs-antd-patterns",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "type": "module",
   "main": "./src/index.ts",
   "scripts": {
@@ -12,7 +12,7 @@
     "@zhenbei/unilibs-icons": "workspace:*",
     "@zhenbei/unilibs-antd-ui": "workspace:*",
     "@zhenbei/unilibs-web-utils": "workspace:*",
-    "@zhenbei/unilibs-rest-client": "0.10.0"
+    "@zhenbei/unilibs-rest-client": "0.10.1"
   },
   "peerDependencies": {
     "react": "*",

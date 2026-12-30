@@ -85,7 +85,7 @@ Consume a package from a host app:
 
 ```jsonc
 // package.json
-"dependencies": { "@zhenbei/unilibs-web-utils": "0.10.0" }
+"dependencies": { "@zhenbei/unilibs-web-utils": "0.10.1" }
 ```
 
 ```ts

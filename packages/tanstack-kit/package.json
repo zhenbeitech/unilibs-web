@@ -1,6 +1,6 @@
 {
   "name": "@zhenbei/unilibs-tanstack-kit",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "description": "TanStack Query, Router and Store integration for React applications",
   "license": "Apache-2.0",
   "repository": {
@@ -20,8 +20,8 @@
   },
   "dependencies": {
     "@zhenbei/unilibs-react-runtime": "workspace:*",
-    "@zhenbei/unilibs-base": "0.10.0",
-    "@zhenbei/unilibs-http": "0.10.0"
+    "@zhenbei/unilibs-base": "0.10.1",
+    "@zhenbei/unilibs-http": "0.10.1"
   },
   "peerDependencies": {
     "react": "*",
