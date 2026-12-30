@@ -34,3 +34,5 @@ function ThingPanel() {
 - 分页不传 `current` 即非受控（antd 自管页码）；传则受控。
 - 行操作列由 `actions` 自动追加，不必写进 columns。
 - 空态文字用 `emptyText`；页面头（PageHeader）留在路由壳里，TablePage 不传 title。
+
+Use `proTableRequestToStandardParams` or `proTableToStandardParams` for outgoing queries and `toProTablePagination` to map API page to ProTable current. Supply stable row identifiers when using `tableData.safeTableData`.

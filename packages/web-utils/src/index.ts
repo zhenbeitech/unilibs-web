@@ -7,3 +7,4 @@ export * from './navigation.js';
 export * from './preferences/index.js';
 export * from './route-metadata.js';
 export * from './safe-storage.js';
+export * from './local-token-storage.js';

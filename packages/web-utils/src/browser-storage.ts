@@ -1,4 +1,4 @@
-import { createMemoryStorageAdapter, type StorageAdapter } from '@zhenbei/unilibs-utils';
+import { createMemoryStorageAdapter, type StorageAdapter } from '@zhenbei/unilibs-base';
 import { getSafeStorage } from './safe-storage.js';
 
 export function createBrowserStorageAdapter(storage?: Storage): StorageAdapter {

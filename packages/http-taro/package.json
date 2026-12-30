@@ -8,8 +8,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@zhenbei/unilibs-http": "0.9.2",
-    "@zhenbei/unilibs-utils": "0.9.2"
+    "@zhenbei/unilibs-http": "0.10.0",
+    "@zhenbei/unilibs-base": "0.10.0"
   },
   "devDependencies": {
     "@types/node": "catalog:",
@@ -24,7 +24,10 @@
     }
   },
   "files": [
-    "src"
+    "src",
+    "!src/**/*.test.ts",
+    "!src/**/*.test.tsx",
+    "!src/test-setup.ts"
   ],
   "description": "Taro platform transport for HttpAdapter: TaroHttpAdapter (Taro.request adapter) and TaroTokenStorage. Depends on virtual:taro/api (virtual module provided by the Taro host build plugin) — install only in Taro hosts",
   "license": "Apache-2.0",

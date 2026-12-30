@@ -25,7 +25,10 @@
     "@types/react-dom": "catalog:"
   },
   "files": [
-    "src"
+    "src",
+    "!src/**/*.test.ts",
+    "!src/**/*.test.tsx",
+    "!src/test-setup.ts"
   ],
   "description": "Semantic Lucide icons for React applications",
   "license": "Apache-2.0",

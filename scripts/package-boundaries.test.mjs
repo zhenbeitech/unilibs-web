@@ -60,3 +60,36 @@ test('source imports use declared packages and never reach into a host or siblin
   }
   assert.deepEqual(issues, []);
 });
+
+test('every pinned TypeScript dependency matches this Web release', () => {
+  for (const { dir } of packages.values()) {
+    const { version, dependencies = {} } = JSON.parse(
+      readFileSync(join('packages', dir, 'package.json'), 'utf8'),
+    );
+    for (const [name, range] of Object.entries(dependencies)) {
+      if (name.startsWith(prefix) && !packages.has(name))
+        assert.equal(range, version, dir + ' -> ' + name);
+    }
+  }
+});
+
+test('the release checks transitive TS packages and rejects mixed versions', async () => {
+  const { lockedTypeScriptPackages } = await import('./ts-dependencies.mjs');
+  const lock = [
+    "  '@zhenbei/unilibs-rest-client@1.2.3':",
+    "  '@zhenbei/unilibs-rest@1.2.3':",
+    "  '@zhenbei/unilibs-rest@1.2.3': {}",
+  ].join('\n');
+  assert.deepEqual(lockedTypeScriptPackages(lock, '1.2.3'), [
+    prefix + 'rest',
+    prefix + 'rest-client',
+  ]);
+  assert.throws(
+    () => lockedTypeScriptPackages(lock.replace('rest@1.2.3', 'rest@1.2.2'), '1.2.3'),
+    /must match Web/,
+  );
+  assert.throws(
+    () => lockedTypeScriptPackages(lock.replace('rest@1.2.3', 'rest@file:../rest.tgz'), '1.2.3'),
+    /must match Web/,
+  );
+});

@@ -1,9 +1,10 @@
 import Taro from 'virtual:taro/api';
-import { ApiError, toQueryString } from '@zhenbei/unilibs-utils';
-import type { ApiRequestConfig, HttpAdapter, HttpAdapterOptions, RequestHookContext, ResponseHookContext } from '@zhenbei/unilibs-utils';
+import { ApiError } from '@zhenbei/unilibs-http';
+import { toQueryString } from '@zhenbei/unilibs-base';
+import type { ApiRequestConfig, HttpAdapter, HttpAdapterOptions, RequestHookContext, ResponseHookContext } from '@zhenbei/unilibs-http';
 
 /**
- * TaroHttpAdapter — 基于 Taro.request 的 HttpAdapter 实现（契约见 @zhenbei/unilibs-utils/request）
+ * TaroHttpAdapter — 基于 Taro.request 的 HttpAdapter 实现（契约见 @zhenbei/unilibs-http/request）
  *
  * 与 api-client 的 FetchHttpAdapter 保持同一 hook 语义（beforeRequest 注入头、
  * afterResponse 可回 _retryWithToken 触发单次重试、非 2xx 抛 ApiError），

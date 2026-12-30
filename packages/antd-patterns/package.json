@@ -11,7 +11,8 @@
   "dependencies": {
     "@zhenbei/unilibs-icons": "workspace:*",
     "@zhenbei/unilibs-antd-ui": "workspace:*",
-    "@zhenbei/unilibs-web-utils": "workspace:*"
+    "@zhenbei/unilibs-web-utils": "workspace:*",
+    "@zhenbei/unilibs-rest-client": "0.10.0"
   },
   "peerDependencies": {
     "react": "*",

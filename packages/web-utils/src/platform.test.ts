@@ -3,7 +3,7 @@ import * as web from './index.js';
 import manifest from '../package.json';
 
 it('is safe to load without a DOM or a UI framework', async () => {
-  expect(Object.keys(manifest.dependencies).sort()).toEqual(['@zhenbei/unilibs-utils', 'clsx', 'tailwind-merge']);
+  expect(Object.keys(manifest.dependencies).sort()).toEqual(['@zhenbei/unilibs-base', '@zhenbei/unilibs-http', 'clsx', 'tailwind-merge']);
   expect(manifest).not.toHaveProperty('peerDependencies');
   expect(web.getInitialScreenMode()).toBe('desktop');
   expect(web.getSystemTheme()).toBe('light');

@@ -3,7 +3,7 @@
  * 全家族「单一导出」守卫（2026-10-12）
  *
  * Web 工具供无框架、SSR 等环境直接加载，发布编译后的 ESM 和声明。
- * 其余包保持原有源码入口与 CSS 产物。各仓库独立版本，禁止重复发布同名包。
+ * 其余包保持原有源码入口与 CSS 产物。两仓库统一版本，禁止重复发布同名包。
  *
  * 单入口的承重结论：optimizeDeps 收录粒度是 specifier，一个口 = 宿主配置在
  * 包内没有可操作的裂缝，「同文件双模块实例」失去前提（react-runtime 事故沉淀）。
@@ -59,6 +59,7 @@ for (const [name, deps] of dependencies) {
       if (version !== 'workspace:*') violations.push(`${name}: expected ${dependency}@workspace:*, got ${version}`);
     } else {
       if (!/^\d+\.\d+\.\d+$/.test(version)) violations.push(`${name}: ${dependency} must use an exact version, got ${version}`);
+      if (version !== versions.get(name)) violations.push(name + ': ' + dependency + ' must match the Web release');
       const previous = externalVersions.get(dependency);
       if (previous && previous !== version) violations.push(`${name}: inconsistent ${dependency} versions ${previous} and ${version}`);
       externalVersions.set(dependency, version);
@@ -84,12 +85,15 @@ console.log(`✓ 家族单一版本 ${distinct[0]}（${versions.size} 包）`);
 // 独立检出时仍检查每个跨仓依赖的声明版本。并列检出时同时检查发布归属。
 const siblingFamily = new URL('../../unilibs-ts/packages/', import.meta.url).pathname;
 if (existsSync(siblingFamily)) {
+  const missing = new Set(externalVersions.keys());
   for (const dir of readdirSync(siblingFamily)) {
     const path = join(siblingFamily, dir, 'package.json');
     if (!existsSync(path)) continue;
     const { name, version } = JSON.parse(readFileSync(path, 'utf8'));
     if (versions.has(name)) throw new Error(`Duplicate package in unilibs-ts: ${name}`);
-    if (externalVersions.has(name) && version !== externalVersions.get(name)) throw new Error(`${name}@${version} does not match pinned dependency ${externalVersions.get(name)}`);
+    missing.delete(name);
+    if (version !== distinct[0]) throw new Error(name + '@' + version + ' does not match Web ' + distinct[0]);
   }
-  console.log('✓ unilibs-ts dependencies match pinned versions and names are unique');
+  if (missing.size) throw new Error('Missing TypeScript dependencies: ' + [...missing].join(', '));
+  console.log('✓ unilibs-ts and Web versions match and package names are unique');
 }

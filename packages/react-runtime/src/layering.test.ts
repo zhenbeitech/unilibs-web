@@ -1,5 +1,5 @@
 /**
- * 包层级纪律守卫（kernel-layering 模式，同 @zhenbei/unilibs-utils / antd-patterns）
+ * 包层级纪律守卫（kernel-layering 模式，同 @zhenbei/unilibs-base / antd-patterns）
  *
  * 断言：react-runtime 零宿主耦合（不 import 任何宿主应用的包），
  * 且不消费 shadcn 阵营组件层（@zhenbei/unilibs-shadcn-ui——本包不依赖 UI 技术栈）。

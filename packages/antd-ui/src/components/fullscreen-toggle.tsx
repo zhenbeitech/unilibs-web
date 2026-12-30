@@ -1,6 +1,6 @@
 import { ExitFullscreenIcon, FullscreenIcon } from '@zhenbei/unilibs-icons';
 import { useEffect, useState } from 'react';
-import { createCategoryLogger } from '@zhenbei/unilibs-utils';
+import { createCategoryLogger } from '@zhenbei/unilibs-base';
 
 import { IconButton } from './icon-button';
 

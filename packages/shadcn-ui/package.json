@@ -44,7 +44,10 @@
   "version": "0.10.0",
   "files": [
     "src",
-    "dist/ui.css"
+    "dist/ui.css",
+    "!src/**/*.test.ts",
+    "!src/**/*.test.tsx",
+    "!src/test-setup.ts"
   ],
   "description": "shadcn-track base components: Base UI primitives plus a prebuilt ui.css",
   "license": "Apache-2.0",

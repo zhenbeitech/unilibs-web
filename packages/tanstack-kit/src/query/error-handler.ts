@@ -1,15 +1,16 @@
 /**
  * 应用级错误处理（UI 层）
  *
- * 纯错误类型从 @zhenbei/unilibs-utils 导入，UI 处理逻辑（antd 提示、QueryCache）在此文件中
+ * 纯错误类型从 @zhenbei/unilibs-base 导入，UI 处理逻辑（antd 提示、QueryCache）在此文件中
  */
 
 import * as React from 'react';
 import { MutationCache, QueryCache } from '@tanstack/react-query';
-import { AppError, type ValidationError } from '@zhenbei/unilibs-utils';
+import { AppError, type ValidationError } from '@zhenbei/unilibs-base';
 import { feedback } from '@zhenbei/unilibs-react-runtime';
 
-export { AppError, ApiError, ValidationError, NetworkError } from '@zhenbei/unilibs-utils';
+export { ApiError } from '@zhenbei/unilibs-http';
+export { AppError, ValidationError, NetworkError } from '@zhenbei/unilibs-base';
 
 export interface ErrorHandlerConfig {
   showError?: boolean;

@@ -49,29 +49,22 @@ jobs:
             pnpm build
             pnpm pack:local
           )
-          for file in "$RUNNER_TEMP"/unilibs-ts/dist-local/*.tgz; do
-            manifest=$(tar -xOzf "$file" package/package.json)
-            name=$(jq -r .name <<< "$manifest")
-            version=$(jq -r .version <<< "$manifest")
-            required=$(jq -r --arg name "$name" '(.dependencies // {})[$name] // empty' packages/*/package.json | sort -u)
-            [[ -z "$required" || "$required" == "$version" ]]
+          packages=$(node scripts/ts-dependencies.mjs)
+          while IFS=$'\t' read -r name version; do
+            file="$RUNNER_TEMP/unilibs-ts/dist-local/${name#@zhenbei/unilibs-}.tgz"
+            tar -xOzf "$file" package/package.json | jq -e --arg n "$name" --arg v "$version" '.name == $n and .version == $v' >/dev/null
             printf "  '%s': 'file:%s'\n" "$name" "$file" >> pnpm-workspace.yaml
-          done
+          done <<< "$packages"
           # pnpm checks the committed lockfile before resolving local overrides.
           echo 'minimumReleaseAgeExclude:' >> pnpm-workspace.yaml
-          jq -r '(.dependencies // {}) | to_entries[] |
-            select(.key | startswith("@zhenbei/unilibs-")) |
-            select(.value | test("^[0-9]+[.][0-9]+[.][0-9]+$")) |
-            "  - " + ((.key + "@" + .value) | @json)' packages/*/package.json |
-            sort -u >> pnpm-workspace.yaml
+          while IFS=$'\t' read -r name version; do
+            printf '  - "%s@%s"\n' "$name" "$version" >> pnpm-workspace.yaml
+          done <<< "$packages"
           pnpm install --no-frozen-lockfile
       - name: Install locked npm dependencies for publishing
         if: github.ref_type == 'tag'
         run: |
-          # External sibling packages use their pinned versions independently of this release.
-          packages=$(jq -r '(.dependencies // {}) | to_entries[] |
-            select(.key | startswith("@zhenbei/unilibs-")) |
-            select(.value | test("^[0-9]+[.][0-9]+[.][0-9]+$")) | [.key, .value] | @tsv' packages/*/package.json | sort -u)
+          packages=$(node scripts/ts-dependencies.mjs)
           echo 'minimumReleaseAgeExclude:' >> pnpm-workspace.yaml
           deadline=$((SECONDS + 600))
           while IFS=$'\t' read -r name version; do

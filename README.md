@@ -5,7 +5,7 @@
 Shared frontend template layer for TypeScript web and mini-app applications: a pnpm
 monorepo of 16 packages covering browser utilities, UI kits, Taro transport,
 DVML and FSML rendering, form design and React runtime mechanisms.
-The [shared TypeScript packages](https://github.com/zhenbeitech/unilibs-ts#shared-packages)
+The [shared TypeScript packages](https://github.com/zhenbeitech/unilibs-ts#packages)
 provide design tokens, HTTP and REST clients, schemas and the DVML engine.
 
 Everything here is infrastructure — zero business domain code, zero host coupling.
@@ -17,7 +17,7 @@ host application code.
 ## Packages
 
 Each name below has the npm prefix `@zhenbei/unilibs-`. Install the packages you import directly.
-All 16 Web packages use one version. Dependencies from the TypeScript repository are pinned independently.
+All 16 Web packages share their release version with the 12 TypeScript packages. Pin cross-repository dependencies exactly.
 
 | Layer | Package | Responsibilities |
 |---|---|---|
@@ -51,7 +51,9 @@ All 16 Web packages use one version. Dependencies from the TypeScript repository
 ## Breaking changes in 0.10
 
 Upgrade Web packages together. The following old names have no compatibility packages in this release.
-Existing installations on the 0.9 line can migrate independently.
+The former `utils` package was split across `base`, `http` and `rest-client`.
+Import ProTable conversions and tableData from `antd-patterns`, and LocalTokenStorage from `web-utils`.
+Offset payloads use pagination.page. Table state keeps current.
 
 | Former package | New import locations |
 |---|---|

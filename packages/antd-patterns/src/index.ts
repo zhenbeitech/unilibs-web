@@ -6,3 +6,5 @@ export * from './states';
 export * from './actions';
 export * from './hooks';
 export * from './access-port';
+export * from './table-query';
+export * as tableData from './table-data';

@@ -29,7 +29,10 @@
     "vitest": "catalog:"
   },
   "files": [
-    "src"
+    "src",
+    "!src/**/*.test.ts",
+    "!src/**/*.test.tsx",
+    "!src/test-setup.ts"
   ],
   "description": "C-end micro-portal kit (Taro H5/weapp): multi-theme factory, zero-dependency store, useRequest, and lifecycle hooks",
   "license": "Apache-2.0",
