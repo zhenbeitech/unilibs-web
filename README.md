@@ -13,106 +13,60 @@ Host differences (branding, menu vocabularies, theme values, backend endpoints) 
 exclusively through ports and props injection; packages in this repo never import
 host application code.
 
-## Package overview
 
-### Foundations
+## Packages
 
-| Package | Description |
+Each name below has the npm prefix `@zhenbei/unilibs-`. Install the packages you import directly.
+All 16 Web packages use one version. Dependencies from the TypeScript repository are pinned independently.
+
+| Layer | Package | Responsibilities |
+|---|---|---|
+| Foundation | [web-utils](packages/web-utils/) | Browser storage, clipboard, navigation metadata, screen modes and theme contracts |
+| Foundation | [react-runtime](packages/react-runtime/) | Sessions, access policies, external store subscriptions, logging, plugins and feedback ports |
+| Foundation | [tanstack-kit](packages/tanstack-kit/) | Query bootstrapping, routing guards, auth error handling and Store adapters |
+| Transport | [http-taro](packages/http-taro/) | Taro request and token storage adapters |
+| UI | [icons](packages/icons/) | Semantic Lucide icons for React |
+| UI | [antd-ui](packages/antd-ui/) | Ant Design controls, display components, charts, filters and content scrolling |
+| UI | [shadcn-ui](packages/shadcn-ui/) | Base UI components, themes and Markdown |
+| UI | [taro-ui](packages/taro-ui/) | Native Taro and NutUI state, label and section components |
+| Pages | [antd-patterns](packages/antd-patterns/) | Table and form pages, search, breadcrumbs, actions and mutations |
+| Applications | [console-kit](packages/console-kit/) | Five classic and two modern navigation shells, command palette, themes, settings and workbench |
+| Applications | [portal-kit](packages/portal-kit/) | Taro H5 and mini-app portal lifecycle, data requests, local state and themes |
+| Documents | [dvml-renderer](packages/dvml-renderer/) | React renderer, materials and data binding for DVML |
+| Forms | [form-renderer](packages/form-renderer/) | React FSML renderer with injectable platform controls |
+| Forms | [form-designer-antd](packages/form-designer-antd/) | Ant Design visual designer for FSML |
+| AI | [ai-assistant-core](packages/ai-assistant-core/) | Selection observation, overlays, streaming and editor adapters |
+| AI | [ai-assistant-antd](packages/ai-assistant-antd/) | Ant Design interaction controls for the assistant core |
+
+## Dependency boundaries
+
+- Applications supply branding, routes, access rules, storage keys and business data.
+- `react-runtime` requires React and stays independent of Ant Design and TanStack.
+  `tanstack-kit` integrates Router, Query and Store without a UI library.
+- `antd-patterns` and `console-kit` can be used independently. They share controls and
+  the scroll context through `antd-ui`. Page patterns never import the application shell.
+- Each package exposes one code entry. Web Utils ships ESM and declarations.
+  The other packages use TypeScript source entries. Import CSS assets explicitly.
+
+## Breaking changes in 0.10
+
+Upgrade Web packages together. The following old names have no compatibility packages in this release.
+Existing installations on the 0.9 line can migrate independently.
+
+| Former package | New import locations |
 |---|---|
-| [`@zhenbei/unilibs-web-utils`](packages/web-utils/) | Framework-independent clipboard, storage, layout, navigation, class names and theme utilities |
+| `runtime-kit` | `react-runtime` for session, policies, feedback and route metadata. `tanstack-kit` for query, route guards, auth errors, `useStore` and `persistStore`. `console-kit` for menus, `PermissionGuard`, layout stores and themes. `antd-ui` for `FeedbackBridge`. |
+| `ui-kit-core`, `ui-kit-dom`, `ui-kit-taro` | Import `StatusTag`, `SectionHeader` and `EmptyState` directly from `antd-ui` or `taro-ui`. Replace `bindComponents`, `createStatusTag` and kit factories with platform components and host tone mappings. |
+| `ui-kit-antd` | `antd-ui` for controls, `NavContentDrawer` and `NavScrollModeProvider`. `antd-patterns` for `FormModal`. `console-kit` for shells, menu registry, command palette, startup, forbidden page, token and theme CSS. |
+| `ui-patterns` | `antd-patterns` for page composition. `console-kit` for the settings drawer and selectors. |
+| `form-designer` | `form-designer-antd` |
+| `ai-assistant-react` | `ai-assistant-antd` |
 
-### Taro transport
+Register the named Airy chart theme explicitly with `registerAiryEchartsTheme()` from
+`antd-ui` when using it. Importing the UI entry no longer mutates the ECharts registry.
 
-| Package | Description |
-|---|---|
-| `@zhenbei/unilibs-http-taro` | Taro platform transport (`TaroHttpAdapter` + `TaroTokenStorage`); install only in Taro hosts |
-
-### UI kits (dual-track)
-
-[`@zhenbei/unilibs-icons`](packages/icons/) supplies semantic Lucide icons for both desktop React tracks.
-
-| Package | Description |
-|---|---|
-| `@zhenbei/unilibs-ui-kit-core` | Kit-chain core layer: framework-neutral base components |
-| `@zhenbei/unilibs-ui-kit-dom` | DOM-track shape layer |
-| `@zhenbei/unilibs-ui-kit-taro` | Taro-track shape layer |
-| `@zhenbei/unilibs-ui-kit-antd` | AntD-track desktop console top-level kit plus a prebuilt `ui.css` |
-| `@zhenbei/unilibs-shadcn-ui` | shadcn-track base components: Base UI primitives plus a prebuilt `ui.css` |
-| `@zhenbei/unilibs-ui-patterns` | Page pattern layer: `TablePage` and other full-page recipe components |
-| `@zhenbei/unilibs-portal-kit` | C-end micro-portal kit (Taro H5/weapp): multi-theme factory, zero-dependency store, `useRequest`, lifecycle hooks |
-
-### DVML (document DSL)
-
-| Package | Description |
-|---|---|
-| `@zhenbei/unilibs-dvml-renderer` | React renderer for DVML documents |
-
-### FSML (form DSL)
-
-| Package | Description |
-|---|---|
-| `@zhenbei/unilibs-form-renderer` | React form renderer for FSML forms |
-| `@zhenbei/unilibs-form-designer` | Optional AntD form designer for FSML |
-
-### Runtime mechanisms
-
-| Package | Description |
-|---|---|
-| `@zhenbei/unilibs-runtime-kit` | React runtime mechanisms: access, navigation, auth, feedback, query, preferences, and more |
-
-### AI assistant
-
-| Package | Description |
-|---|---|
-| `@zhenbei/unilibs-ai-assistant-core` | AI assistant interaction kernel: selection observation, overlay engine, streaming session state |
-| `@zhenbei/unilibs-ai-assistant-react` | React bindings for `@zhenbei/unilibs-ai-assistant-core` |
-
-## Layering
-
-Dependency direction is strictly one-way — packages in this repo are consumed by
-host application layers, never the reverse:
-
-```
-api-sdk  ←  api-client  ←  runtime  ←  apps        (host-owned layers)
-                ↑            ↑
-        @zhenbei/unilibs-http    @zhenbei/unilibs-runtime-kit, @zhenbei/unilibs-ui-*
-                     ↑
-          @zhenbei/unilibs-utils (unilibs-ts)    @zhenbei/unilibs-web-utils
-```
-
-- Host-owned layers (`api-sdk`, `api-client`, `runtime`, `apps`) sit on top and wire
-  in ports/props.
-- Guard tests across packages enforce this at CI time (layering tests scan imports
-  and fail on upward dependencies).
-- Each package exposes one code entry. Web Utils ships ESM and declarations in
-  `dist`. Other packages retain their TypeScript entry points and CSS assets.
-
-## Migration to 0.9
-
-All 16 packages share the same version as the 12 packages in unilibs-ts.
-Use [the migration guide](packages/web-utils/README.md) to update imports.
-The workspace installs the matching shared TypeScript packages from npm.
-For local integration with unpublished changes, build and pack unilibs-ts
-and use temporary `file:` overrides for the affected packages.
-
-## Console content width
-
-The settings drawer from `@zhenbei/unilibs-ui-patterns` lets users choose
-`Fluid` (default) or `Fixed` (centered, up to 1440px). The runtime theme
-provider persists `layoutPreferences.contentWidth`. All five built-in navigation
-layouts apply it to page content, keeping navigation and scrollbars in place.
-
-Custom layouts can wrap their page outlet with `NavScrollModeProvider` from
-`@zhenbei/unilibs-ui-kit-antd` inside the full-width scroll container. For a
-custom settings panel, import `ContentWidthSelector` from
-`@zhenbei/unilibs-ui-patterns` and bind it to the same preferences.
-
-```tsx
-<ContentWidthSelector
-  value={layoutPreferences.contentWidth}
-  onChange={(contentWidth) => updateLayoutPreferences({ contentWidth })}
-/>
-```
+See the [console setup](packages/console-kit/README.md) for stylesheet order, the shared preference document
+and route integration. For browser utilities from 0.8 see the [Web Utils guide](packages/web-utils/README.md).
 
 ## Getting started
 
@@ -129,7 +83,7 @@ Consume a package from a host app:
 
 ```jsonc
 // package.json
-"dependencies": { "@zhenbei/unilibs-web-utils": "0.9.0" }
+"dependencies": { "@zhenbei/unilibs-web-utils": "0.10.0" }
 ```
 
 ```ts
@@ -143,8 +97,8 @@ const mode = resolveScreenMode(window.innerWidth);
 Branch pushes run the build, lint, type checks, tests and archive checks.
 Only a pushed stable version tag such as `v1.2.3` can publish. The tagged
 commit must be on `main` and the version must match every public package.
-Push the matching tag to both repositories. The Web job waits up to ten
-minutes for the TypeScript dependencies on npm.
+The Web job waits up to ten minutes for pinned TypeScript dependencies on npm.
+Configure trusted publishing for new package names before tagging.
 
 Configure each package's npm trusted publisher for
 `zhenbeitech/unilibs-web`, workflow `publish-npm.yml`, environment `npm`,

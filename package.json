@@ -6,12 +6,12 @@
     "build": "pnpm build:web-utils && pnpm build:css",
     "build:web-utils": "pnpm --filter @zhenbei/unilibs-web-utils run build",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test",
-    "build:css": "pnpm --filter @zhenbei/unilibs-ui-kit-antd build:css && pnpm --filter @zhenbei/unilibs-ui-patterns build:css",
+    "test": "node --test scripts/package-boundaries.test.mjs && pnpm -r test",
+    "build:css": "pnpm -r --if-present run build:css",
     "check:ui-css": "node scripts/check-ui-css.mjs",
     "lint": "oxlint . && node scripts/check-ui-css.mjs && node scripts/check-single-export.mjs",
     "format": "oxfmt .",
-    "publish:npm": "pnpm build:web-utils && pnpm --filter @zhenbei/unilibs-ui-kit-antd --filter @zhenbei/unilibs-ui-patterns --filter @zhenbei/unilibs-shadcn-ui run build:css && pnpm -r publish --no-git-checks --access public --registry=https://registry.npmjs.org/"
+    "publish:npm": "pnpm build && pnpm -r publish --no-git-checks --access public --registry=https://registry.npmjs.org/"
   },
   "engines": {
     "node": ">=22.0.0",

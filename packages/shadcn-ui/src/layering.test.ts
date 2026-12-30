@@ -3,7 +3,7 @@
  * 基础组件层（portal/user 应用使用）。为什么禁止这些依赖——
  * - antd / @ant-design/*：双轨制里 antd 属于 console 轨（@zhenbei/unilibs-ui-kit），shadcn 轨的
  *   基础组件混入 antd 会让 portal/user 为一个 Tag 拉起整个 antd，且两套主题令牌互踩；
- * - @zhenbei/unilibs-ui-kit-antd / @zhenbei/unilibs-runtime-kit：ui 是最底层（L1），只能被上层引用，反向依赖成环。
+ * - @zhenbei/unilibs-antd-ui / @zhenbei/unilibs-react-runtime：ui 是最底层（L1），只能被上层引用，反向依赖成环。
  * 文件系统扫描源码，违反即测试失败（可执行的层级封装）。
  */
 
@@ -40,8 +40,8 @@ describe('@zhenbei/unilibs-ui 双轨分层守卫', () => {
     expect(offenders, `shadcn 轨混入 antd：${offenders.join(', ')}`).toEqual([]);
   });
 
-  it('禁止 import @zhenbei/unilibs-ui-kit-antd / @zhenbei/unilibs-runtime-kit（ui 是底层，依赖只允许向上）', () => {
-    const offenders = files.filter((file) => /@zhenbei\/unilibs-(ui-kit-antd|runtime-kit)/.test(readFileSync(file, 'utf-8')));
+  it('禁止 import @zhenbei/unilibs-antd-ui / @zhenbei/unilibs-react-runtime（ui 是底层，依赖只允许向上）', () => {
+    const offenders = files.filter((file) => /@zhenbei\/unilibs-(antd-ui|react-runtime)/.test(readFileSync(file, 'utf-8')));
     expect(offenders, `ui 反向依赖上层包：${offenders.join(', ')}`).toEqual([]);
   });
 });

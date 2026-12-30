@@ -1,14 +1,4 @@
-/**
- * 通用轻量偏好设置工具（@zhenbei/unilibs-web-utils · preferences 域）
- *
- * @description 主题/偏好类型的纯函数读写（无 React、无运行时依赖）。
- *
- * ⚠ 类型权威源在 @zhenbei/unilibs-runtime-kit/src/preferences/schema.ts（家族运行时
- * theme-provider/storage 均消费彼处）；本模块是给不依赖 runtime-kit 的宿主
- * （@zhenbei/unilibs-ui-kit-antd 等轻量场景）用的镜像。修改类型形状先改 kit 权威源、
- * 再同步本镜像，禁止只改一边导致结构漂移。
- */
-
+/** Shared, framework-independent theme contracts and defaults. */
 import type { LayoutScrollMode } from '../layout.js';
 import type { NavLayoutMode } from '../navigation.js';
 
@@ -17,7 +7,7 @@ export type NavTheme = 'light' | 'dark';
 export type LayoutMode = 'side' | 'top' | 'mix';
 export type ContentWidth = 'Fluid' | 'Fixed';
 
-export type BuiltinThemePackId = 'linear' | 'airy' | 'studio' | 'classic';
+export type BuiltinThemePackId = 'clerk' | 'linear' | 'stripe' | 'classic' | 'airy' | 'studio';
 export type UiStyleId = BuiltinThemePackId | (string & {});
 
 export type UiDensity = 'compact' | 'comfortable' | 'spacious';
@@ -111,18 +101,18 @@ export interface ThemeSettings {
   grayMode: boolean;
   compactAlgorithm: boolean;
   /**
-   * 视觉风格轴（2026-10-12 加法式，与 kit 权威源同步）。**可选字段**：存量宿主
+   * 视觉风格轴（2026-10-12 加法式）。**可选字段**：存量宿主
    * 对象字面量与旧存储零破坏；读路径缺省 `'classic'`。
    */
   uiStyle?: UiStyleId;
-  /** 界面密度档位（compact/comfortable/spacious，与 kit 权威源同步） */
+  /** 界面密度档位（compact/comfortable/spacious） */
   density?: UiDensity;
   /** 圆角刻度（sharp/medium/round） */
   radiusPreset?: UiRadiusPreset;
   /** 表面材质（bordered/elevated/minimal） */
   surfaceStyle?: UiSurfaceStyle;
   /**
-   * 存储版本标记（与 kit 权威源同步）。
+   * 存储版本标记。
    */
   settingsVersion?: number;
 }
@@ -131,7 +121,7 @@ export interface ThemePreferenceSettings {
   themeMode: ThemeMode;
   colorPrimary: string;
   compactAlgorithm: boolean;
-  /** 视觉风格轴（与 kit 权威源同步加法；可选，读路径缺省 classic） */
+  /** 视觉风格轴（可选，读路径缺省 classic） */
   uiStyle?: UiStyleId;
   density?: UiDensity;
   radiusPreset?: UiRadiusPreset;
@@ -195,7 +185,7 @@ export const defaultSettings: ThemeSettings = {
  * 2026-09-25 nav-ia-domain-axis 二次修订：side 与未知值改迁 mixed——
  * 分层导航是产品默认体验，旧用户不再落无模块层的 classic）：
  * side→mixed / mix→mixed / top→top；未知值回落 mixed（永不白屏）。
- * kit createThemeSettingsStorage 的读路径与本镜像 readStoredThemeSettings 共用此映射。
+ * kit createThemeSettingsStorage 的读路径与本模块 readStoredThemeSettings 共用此映射。
  */
 export function legacyLayoutToNavLayout(layout: LayoutMode | string | null | undefined): NavLayoutMode {
   if (layout === 'top') {
@@ -249,11 +239,6 @@ export const MODERN_COLOR_PRESETS = [
   { key: '紫罗兰', color: '#7c3aed' },
 ] as const;
 
-/**
- * 视觉风格预设注册表（与 kit 权威源 UI_STYLE_PRESETS 同值镜像；漂移由
- * runtime-kit schema.test 镜像等价断言兜住）。airy 自带种子沿用家族已
- * 交付语义「明快=关紧凑」，CSS 形制映射随 @zhenbei/unilibs-ui-kit-antd/themes/airy.css 发行。
- */
 export const UI_STYLE_PRESETS: ReadonlyArray<UiStylePreset> = [
   { id: 'classic', name: '经典' },
   { id: 'airy', name: '明快', cssScope: 'airy', seeds: { colorPrimary: '#ff3b5c', compactAlgorithm: false } },

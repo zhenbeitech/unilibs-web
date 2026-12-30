@@ -1,7 +1,7 @@
 # @zhenbei/unilibs-shadcn-ui —— shadcn/ui 基础件共享包
 
 > shadcn/ui + Tailwind CSS 应用共用的**无业务 UI 基础件**。
-> 姊妹包：`packages/ui-kit-antd`（AntD 阵营，console 用）。两者平行，不混用。
+> 姊妹包：`packages/antd-ui`（AntD 阵营，console 用）。两者平行，不混用。
 >
 > **原语基线：Base UI**（`@base-ui/react`）——对齐 shadcn 官方
 > 2026-07 起「Base UI 为新项目默认」。相对旧 Radix 版的两点语义差异：

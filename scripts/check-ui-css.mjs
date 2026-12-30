@@ -10,14 +10,19 @@ const root = new URL('..', import.meta.url).pathname;
 
 const PKGS = [
   {
-    name: '@zhenbei/unilibs-ui-kit-antd',
-    dir: 'ui-kit-antd',
+    name: '@zhenbei/unilibs-console-kit',
+    dir: 'console-kit',
+    sentinels: ['.min-h-12', '.splash-screen', '.bg-background'],
+  },
+  {
+    name: '@zhenbei/unilibs-antd-ui',
+    dir: 'antd-ui',
     sentinels: ['.w-9', '.h-9', 'hover\\:bg-accent', '.animate-logo-draw', 'logo-pulse-dot', '.bg-primary', '.bg-background'],
   },
   {
-    name: '@zhenbei/unilibs-ui-patterns',
-    dir: 'ui-patterns',
-    sentinels: ['.min-h-12', '.lg\\:p-8', '.bg-background', '.border-border'],
+    name: '@zhenbei/unilibs-antd-patterns',
+    dir: 'antd-patterns',
+    sentinels: ['.lg\\:p-8', '.bg-background', '.border-border'],
   },
 ];
 
@@ -97,4 +102,4 @@ if (failures.length > 0) {
   for (const f of failures) console.error(`  - ${f}`);
   process.exit(1);
 }
-console.log('✓ ui.css 完整性检查通过（ui-kit-antd / ui-patterns）');
+console.log('✓ ui.css 完整性检查通过（antd-ui / antd-patterns / console-kit）');

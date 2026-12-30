@@ -5,12 +5,12 @@ export interface NavigationItemLike {
 
 /**
  * 导航布局模式（2026-09-24 console 多导航布局设计 §3.2 选址）。
- * 单一枚举正本：偏好（runtime-kit preferences schema）、注册器（ui-kit-antd nav registry）、
+ * 单一枚举正本：偏好（console-kit preferences schema）、注册器（console-kit nav registry）、
  * 宿主设置抽屉三处消费同一枚举，禁止各处自造字符串字面量。
  */
 export type NavLayoutMode = 'classic' | 'mixed' | 'top' | 'rail' | 'workspace';
 
-/** 全部模式的规范顺序（ui-kit-antd 注册表完整性测试钉死 builtinNavLayouts 与此对齐） */
+/** 全部模式的规范顺序（antd-ui 注册表完整性测试钉死 builtinNavLayouts 与此对齐） */
 export const NAV_LAYOUT_MODES: ReadonlyArray<NavLayoutMode> = ['classic', 'mixed', 'top', 'rail', 'workspace'];
 
 export interface RegistryConfig<TMetadata> {

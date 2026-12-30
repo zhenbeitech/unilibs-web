@@ -6,7 +6,7 @@
  * 其余包保持原有源码入口与 CSS 产物。各仓库独立版本，禁止重复发布同名包。
  *
  * 单入口的承重结论：optimizeDeps 收录粒度是 specifier，一个口 = 宿主配置在
- * 包内没有可操作的裂缝，「同文件双模块实例」失去前提（runtime-kit 事故沉淀）。
+ * 包内没有可操作的裂缝，「同文件双模块实例」失去前提（react-runtime 事故沉淀）。
  */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';

@@ -33,7 +33,7 @@ export function readStoredThemeSettings(options: ThemeStorageReadOptions = {}): 
       ...filteredInitialSettings,
     };
 
-    // 旧 layout 偏好迁移（与 runtime-kit createThemeSettingsStorage 读路径同语义）：
+    // 旧 layout 偏好迁移（与 console-kit createThemeSettingsStorage 读路径同语义）：
     // 仅当存储与 initialSettings 都未显式给出 navLayout 时，由旧 layout 推导
     if (parsedSettings.navLayout === undefined && filteredInitialSettings.navLayout === undefined && parsedSettings.layout !== undefined) {
       merged.navLayout = legacyLayoutToNavLayout(parsedSettings.layout);

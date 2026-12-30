@@ -1,0 +1,43 @@
+/* Tailwind utilities for antd-ui. */
+@import 'tailwindcss/theme.css' layer(theme);
+@import './theme-stub.css';
+@import 'tailwindcss/utilities.css' layer(utilities);
+@source '../src';
+
+/* 库自有 keyframes/类：原三宿主 base/animations.css 各自手写的 logo 动画收编归库
+   （2026-10-08；宿主同名定义与之逐字相同，共存无害，可在宿主侧择机删除）。 */
+@keyframes logo-draw {
+  0% {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+  }
+  50% {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dasharray: 100;
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes logo-pulse-dot {
+  0%,
+  100% {
+    transform: scale(0.8);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+}
+
+.animate-logo-draw {
+  animation: logo-draw 2s ease-in-out infinite;
+}
+
+.animate-logo-pulse {
+  animation: logo-pulse-dot 2s ease-in-out infinite;
+  transform-origin: 26px 6px;
+}

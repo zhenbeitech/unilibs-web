@@ -87,7 +87,7 @@ jobs:
           done <<< "$packages"
           pnpm install --frozen-lockfile
       - run: pnpm build
-      - run: pnpm --filter @zhenbei/unilibs-shadcn-ui build:css
+      - run: node --test scripts/package-boundaries.test.mjs
       - run: pnpm lint
       - run: pnpm typecheck
       # Avoid CPU contention between jsdom suites on the shared runner.

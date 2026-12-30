@@ -1,0 +1,5 @@
+/* Tailwind utilities for antd-patterns. */
+@import 'tailwindcss/theme.css' layer(theme);
+@import './theme-stub.css';
+@import 'tailwindcss/utilities.css' layer(utilities);
+@source '../src';

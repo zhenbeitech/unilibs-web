@@ -17,7 +17,8 @@ const copied = await copyText('example')
 | --- | --- |
 | @zhenbei/unilibs-utils | HTTP contracts, ApiError, RSQL and ProTable mappings, data and table helpers, logging, plugin core |
 | @zhenbei/unilibs-web-utils | copyText, cn, createBrowserStorageAdapter, safe storage, screen modes, sidebar sizes, menus, route metadata and theme preferences |
-| @zhenbei/unilibs-runtime-kit | createLayoutStore, createPerModeLayoutStore, useStore, persistStore, associated store types, Query cache helpers and ErrorHandlerConfig |
+| @zhenbei/unilibs-console-kit | createLayoutStore, createPerModeLayoutStore and associated layout types |
+| @zhenbei/unilibs-tanstack-kit | useStore, persistStore, Query cache helpers and ErrorHandlerConfig |
 
 Register application routes using batchRegisterRouteMetadata instead of initializeRouteMetadata.
 Use createMetadataRegistry per request when rendering user-specific routes on a server.

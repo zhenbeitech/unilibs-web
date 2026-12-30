@@ -17,4 +17,4 @@ import { createOverlayEngine } from '@zhenbei/unilibs-ai-assistant-core';
 const engine = createOverlayEngine();
 ```
 
-框架绑定见 `@zhenbei/unilibs-ai-assistant-react`。
+框架绑定见 `@zhenbei/unilibs-ai-assistant-antd`。
