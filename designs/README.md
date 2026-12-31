@@ -5,6 +5,9 @@ See [架构与接入说明](../docs/architecture.zh-CN.md) for a cross-platform 
 
 **Console** · Use [Modern Unilibs Design](console/DESIGN.md) for staff operating a service.
 It covers navigation, tables, forms and settings. Ant Design provides controls under the shared theme.
+Upgrading an existing console from the retired `@unilibs` 0.7.x line starts with the
+[audit standard](console/AUDIT.md), then follows the [migration guide](console/MIGRATION.md)
+and closes with the [acceptance checklist](console/CHECKLIST.md) (pilot: uniclaw-web, 2026-12-31).
 
 **Portal** · Start with [shared principles](portal/DESIGN.md). Add one visual guide to set
 typography, color, imagery, spacing and component behavior. A product with an established
