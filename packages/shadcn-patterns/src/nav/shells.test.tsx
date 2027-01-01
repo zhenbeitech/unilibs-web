@@ -80,4 +80,35 @@ describe('shadcn-patterns zero-AntD Base UI shells (Task 2)', () => {
     expect(screen.getByRole('dialog')).toBeTruthy();
     expect(document.querySelector('.console-sb-mobile-context')?.textContent).toContain('Org / Space');
   });
+
+  it('auto-collapses expandable primary sidebar cleanly after clicking a link and leaving', () => {
+    const onActivate = vi.fn();
+    const { container } = render(
+      <SupabaseStudioShell
+        menu={MENU}
+        brand={<span>UIAM</span>}
+        activeKey='/'
+        sidebarBehavior='expandable'
+        onActivate={onActivate}
+        collapsed={false}
+        onCollapsedChange={vi.fn()}
+        responsive={{ screenMode: 'desktop', overlayOpen: false, onOverlayOpenChange: vi.fn() }}
+        content={<div>Body</div>}
+      />,
+    );
+
+    const aside = container.querySelector('[data-slot="shell-primary-sidebar"]') as HTMLElement;
+    expect(aside.getAttribute('data-sidebar-open')).toBe('false');
+
+    fireEvent.mouseEnter(aside);
+    expect(aside.getAttribute('data-sidebar-open')).toBe('true');
+
+    const link = screen.getByRole('link', { name: '身份中心' });
+    fireEvent.focus(link);
+    fireEvent.click(link);
+    expect(onActivate).toHaveBeenCalledWith('/identity/users');
+
+    fireEvent.mouseLeave(aside);
+    expect(aside.getAttribute('data-sidebar-open')).toBe('false');
+  });
 });

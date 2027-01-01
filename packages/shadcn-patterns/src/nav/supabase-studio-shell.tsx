@@ -368,10 +368,16 @@ export function SupabaseStudioShell({
                   if (behavior === 'expandable') setHoverExpanded(true);
                 }}
                 onMouseLeave={() => {
-                  if (behavior === 'expandable') setHoverExpanded(false);
+                  if (behavior === 'expandable') {
+                    setHoverExpanded(false);
+                    setFocusExpanded(false);
+                  }
                 }}
-                onFocus={() => {
-                  if (behavior === 'expandable') setFocusExpanded(true);
+                onFocus={(event) => {
+                  const target = event.target as HTMLElement | null;
+                  if (behavior === 'expandable' && target?.matches?.(':focus-visible')) {
+                    setFocusExpanded(true);
+                  }
                 }}
                 onBlur={(event) => {
                   if (behavior === 'expandable' && !event.currentTarget.contains(event.relatedTarget as Node | null)) {
@@ -397,18 +403,22 @@ export function SupabaseStudioShell({
                           onClick={(event) => {
                             if (isModifiedClick(event)) return;
                             event.preventDefault();
+                            if (behavior === 'expandable') {
+                              setFocusExpanded(false);
+                              (event.currentTarget as HTMLElement).blur();
+                            }
                             if (node.children?.length && collapsed) onCollapsedChange(false);
                             onActivate(href);
                           }}
                         >
                           <span className='console-sb-primary-icon'>{node.icon ?? node.label.slice(0, 1)}</span>
-                          {isPrimaryOpen ? <span className='console-sb-item-text'>{node.label}</span> : null}
+                          <span className='console-sb-item-text'>{node.label}</span>
                         </a>
                       );
                       return (
                         <Fragment key={node.key}>
                           {showDivider ? <div className='console-sb-primary-divider' role='separator' /> : null}
-                          <ShellTooltip title={node.label} side='right' disabled={isPrimaryOpen}>
+                          <ShellTooltip title={node.label} side='right' disabled={behavior === 'expandable' || isPrimaryOpen}>
                             {link}
                           </ShellTooltip>
                         </Fragment>
