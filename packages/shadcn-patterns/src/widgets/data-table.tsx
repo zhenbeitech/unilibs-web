@@ -180,7 +180,7 @@ export function DataTable<TData>({
                       data-sticky={pinRight ? 'right' : undefined}
                       style={meta?.width ? { width: meta.width } : undefined}
                       className={cn(
-                        'px-[var(--cell-px,14px)] py-[var(--cell-head-py,10px)] font-mono text-[11px] font-medium tracking-[0.06em] whitespace-nowrap text-muted-foreground uppercase',
+                        'px-[var(--cell-px,14px)] py-[var(--cell-head-py,10px)] text-xs font-medium whitespace-nowrap text-muted-foreground',
                         meta?.align === 'right' && 'text-right',
                         meta?.align === 'center' && 'text-center',
                         pinRight && 'sticky right-0 z-10 border-l border-border bg-[var(--surface-header)]',

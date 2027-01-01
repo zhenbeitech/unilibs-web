@@ -176,7 +176,7 @@ export function DateTimeRangePicker({
       >
         <span className='inline-flex items-center gap-2 truncate'>
           <CalendarIcon className='size-3.5 shrink-0 text-muted-foreground' />
-          <span className='truncate font-mono text-xs'>{label}</span>
+          <span className={cn('truncate', value && 'tabular-nums')}>{label}</span>
         </span>
         {clearable && value && !disabled ? (
           <span

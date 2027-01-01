@@ -171,7 +171,9 @@ describe('shadcn-patterns enterprise widgets (Task 3)', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /2027-01-10/ }));
+    const rangeBtn = screen.getByRole('button', { name: /2027-01-10/ });
+    expect(rangeBtn.innerHTML).not.toContain('font-mono');
+    fireEvent.click(rangeBtn);
     const endTimeInput = screen.getByLabelText('结束时间') as HTMLInputElement;
     // Attempt invalid end time earlier than start time (09:00 < 10:00)
     fireEvent.change(endTimeInput, { target: { value: '09:00' } });
