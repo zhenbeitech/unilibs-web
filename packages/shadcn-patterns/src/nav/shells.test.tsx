@@ -3,7 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ConsoleShell, SupabaseStudioShell, modernShells } from '../index';
+import { ClassicSidebarShell, ConsoleShell, SupabaseStudioShell, modernShells } from '../index';
 import type { NavMenuNode } from '../index';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -35,8 +35,8 @@ beforeEach(() => window.localStorage.clear());
 afterEach(cleanup);
 
 describe('shadcn-patterns zero-AntD Base UI shells (Task 2)', () => {
-  it('registers 3 modern shells and renders SupabaseStudioShell, DualRailShell, and StudioTopShell with zero antd imports', () => {
-    expect(modernShells.map((s) => s.mode)).toEqual(['supabase-studio', 'dual-rail', 'studio-top']);
+  it('registers 4 modern shells and renders SupabaseStudioShell, ClassicSidebarShell, DualRailShell, and StudioTopShell with zero antd imports', () => {
+    expect(modernShells.map((s) => s.mode)).toEqual(['supabase-studio', 'classic-sidebar', 'dual-rail', 'studio-top']);
     const pkg = readFileSync(resolve(HERE, '../../package.json'), 'utf8');
     expect(pkg).not.toContain('"antd"');
 
@@ -110,5 +110,82 @@ describe('shadcn-patterns zero-AntD Base UI shells (Task 2)', () => {
 
     fireEvent.mouseLeave(aside);
     expect(aside.getAttribute('data-sidebar-open')).toBe('false');
+  });
+
+  it('renders ClassicSidebarShell with grouped sections, nested accordion expand/collapse, and collapsed folder expand', () => {
+    const onActivate = vi.fn();
+    const onCollapsedChange = vi.fn();
+    const sectionMenu: Array<NavMenuNode> = [
+      { key: '/', label: '概览', section: '概览' },
+      {
+        key: 'identity',
+        label: '身份中心',
+        section: '身份与访问',
+        children: [
+          { key: '/identity/users', label: '用户管理' },
+          {
+            key: 'grp-dir',
+            label: '外部目录',
+            children: [{ key: '/identity/ext/oidc', label: 'OIDC 连接' }],
+          },
+        ],
+      },
+      {
+        key: 'security',
+        label: '安全合规',
+        section: '安全与集成',
+        children: [{ key: '/security/policies', label: '安全策略' }],
+      },
+    ];
+
+    const { container, rerender } = render(
+      <ClassicSidebarShell
+        menu={sectionMenu}
+        brand={<span>UIAM</span>}
+        activeKey='/identity/ext/oidc'
+        onActivate={onActivate}
+        collapsed={false}
+        onCollapsedChange={onCollapsedChange}
+        breadcrumb={<span>面包屑</span>}
+        responsive={{ screenMode: 'desktop', overlayOpen: false, onOverlayOpenChange: vi.fn() }}
+        content={<div>Classic Body</div>}
+      />,
+    );
+
+    expect(container.querySelectorAll('.console-classic-section-title')).toHaveLength(3);
+    expect(screen.getByText('身份与访问')).toBeTruthy();
+    expect(screen.getByText('安全与集成')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'OIDC 连接' }).getAttribute('aria-current')).toBe('page');
+    expect(screen.queryByRole('link', { name: '安全策略' })).toBeNull();
+
+    // Expand collapsed sibling folder
+    fireEvent.click(screen.getByRole('button', { name: /安全合规/ }));
+    expect(screen.getByRole('link', { name: '安全策略' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('link', { name: '用户管理' }));
+    expect(onActivate).toHaveBeenCalledWith('/identity/users');
+
+    // Footer collapse toggle
+    fireEvent.click(screen.getByRole('button', { name: '收起侧边栏' }));
+    expect(onCollapsedChange).toHaveBeenCalledWith(true);
+
+    // Collapsed mode: section dividers instead of headings, clicking folder icon expands & opens
+    rerender(
+      <ClassicSidebarShell
+        menu={sectionMenu}
+        brand={<span>UIAM</span>}
+        activeKey='/'
+        onActivate={onActivate}
+        collapsed={true}
+        onCollapsedChange={onCollapsedChange}
+        responsive={{ screenMode: 'desktop', overlayOpen: false, onOverlayOpenChange: vi.fn() }}
+        content={<div>Classic Body</div>}
+      />,
+    );
+
+    expect(container.querySelectorAll('.console-classic-section-title')).toHaveLength(0);
+    expect(container.querySelectorAll('.console-classic-section-divider')).toHaveLength(2);
+    fireEvent.click(screen.getByRole('button', { name: '身份中心' }));
+    expect(onCollapsedChange).toHaveBeenLastCalledWith(false);
   });
 });

@@ -1,7 +1,7 @@
 import type { ThemeMode, UiDensity, UiRadiusPreset, UiSurfaceStyle } from '@zhenbei/unilibs-web-utils';
 
 export type ShadcnUiStyleId = 'supabase' | 'linear' | 'clerk' | 'stripe';
-export type ShadcnNavLayoutMode = 'supabase-studio' | 'dual-rail' | 'studio-top';
+export type ShadcnNavLayoutMode = 'supabase-studio' | 'classic-sidebar' | 'dual-rail' | 'studio-top';
 
 export interface ShadcnThemePack {
   id: ShadcnUiStyleId;
@@ -119,7 +119,7 @@ export const DEFAULT_SHADCN_THEME_SETTINGS: ShadcnThemeSettings = {
 };
 
 const VALID_PACK_IDS = new Set<string>(SHADCN_THEME_PACKS.map((p) => p.id));
-const VALID_LAYOUTS = new Set<string>(['supabase-studio', 'dual-rail', 'studio-top']);
+const VALID_LAYOUTS = new Set<string>(['supabase-studio', 'classic-sidebar', 'dual-rail', 'studio-top']);
 const VALID_MODES = new Set<string>(['light', 'dark', 'system']);
 const VALID_RADII = new Set<string>(['sharp', 'medium', 'round']);
 const VALID_DENSITIES = new Set<string>(['compact', 'comfortable', 'spacious']);

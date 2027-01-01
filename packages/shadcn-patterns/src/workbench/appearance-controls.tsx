@@ -17,6 +17,7 @@ export const SHADCN_COLOR_PRESETS = [
 
 const SHELL_DESCRIPTIONS: Record<ShadcnNavLayoutMode, string> = {
   'supabase-studio': '全宽顶栏 + 可展开主导航 + 分组二级栏',
+  'classic-sidebar': '经典分组单侧栏，全菜单一屏直达',
   'dual-rail': '紧凑图标轨 + 独立二级上下文栏',
   'studio-top': '全宽顶栏 + 水平模块条，最大化画布宽度',
 };
@@ -30,6 +31,13 @@ function LayoutThumbnail({ mode }: { mode: ShadcnNavLayoutMode }) {
           <rect width='44' height='5' rx='1' opacity='0.8' />
           <rect y='6' width='7' height='22' rx='1' opacity='0.45' />
           <rect x='8' y='6' width='11' height='22' rx='1' opacity='0.22' />
+        </>
+      ) : mode === 'classic-sidebar' ? (
+        <>
+          <rect width='11' height='28' rx='1' opacity='0.55' />
+          <rect x='2' y='8' width='7' height='1.5' rx='0.75' opacity='0.35' />
+          <rect x='2' y='16' width='7' height='1.5' rx='0.75' opacity='0.35' />
+          <rect x='12' width='32' height='5' rx='1' opacity='0.8' />
         </>
       ) : mode === 'dual-rail' ? (
         <>
@@ -123,7 +131,7 @@ export function AppearanceControls({ theme, compact = false }: AppearanceControl
           <h3 className='text-sm font-medium text-foreground'>导航与壳层布局</h3>
           <p className='text-xs text-muted-foreground'>全部基于 Base UI 原语构建</p>
         </div>
-        <div className={cn('grid grid-cols-1 gap-2', !compact && 'sm:grid-cols-3')}>
+        <div className={cn('grid grid-cols-1 gap-2', !compact && 'sm:grid-cols-2')}>
           {modernShells.map((shell) => {
             const selected = settings.navLayout === shell.mode;
             return (

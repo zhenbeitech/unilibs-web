@@ -13,10 +13,12 @@ import {
   ShellTooltipProvider,
   isNavLinkActive,
 } from './shell-primitives';
+import { ClassicSidebarShell } from './classic-sidebar-shell';
 import { SupabaseStudioShell, type SupabaseStudioShellProps } from './supabase-studio-shell';
 
 export const modernShells = [
   { mode: 'supabase-studio', label: 'Supabase 工作台' },
+  { mode: 'classic-sidebar', label: '经典侧边栏' },
   { mode: 'dual-rail', label: '双轨工作台' },
   { mode: 'studio-top', label: '顶栏画布' },
 ] as const;
@@ -99,7 +101,7 @@ function ClassicModernShell({
   fallback,
   breadcrumb,
   fixedHeader = true,
-}: NavShellProps & { mode: Exclude<ModernShellMode, 'supabase-studio'> }) {
+}: NavShellProps & { mode: Exclude<ModernShellMode, 'supabase-studio' | 'classic-sidebar'> }) {
   const rail = mode === 'dual-rail';
   const { screenMode, overlayOpen, onOverlayOpenChange } = responsive;
   const desktop = screenMode === 'desktop';
@@ -249,6 +251,8 @@ export function ConsoleShell({ mode, ...props }: ConsoleShellProps) {
     <div className='console-shell-root' data-shell-mode={mode} data-screen-mode={props.responsive.screenMode}>
       {mode === 'supabase-studio' ? (
         <SupabaseStudioShell {...props} />
+      ) : mode === 'classic-sidebar' ? (
+        <ClassicSidebarShell {...props} />
       ) : mode === 'dual-rail' ? (
         <DualRailShell {...props} />
       ) : (
