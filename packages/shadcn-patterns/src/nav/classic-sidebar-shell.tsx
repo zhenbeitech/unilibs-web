@@ -8,6 +8,7 @@ import {
   ShellMobileNavTree,
   ShellNavToggleButton,
   ShellSheet,
+  ShellSubmenuFlyout,
   ShellTooltip,
   ShellTooltipProvider,
   collectNavAncestorKeys,
@@ -94,7 +95,6 @@ function ClassicTreeBranch({
   onToggleFolder,
   activeAncestors,
   collapsed,
-  onExpandAndOpenFolder,
   depth = 0,
 }: {
   nodes: ReadonlyArray<NavMenuNode>;
@@ -104,7 +104,6 @@ function ClassicTreeBranch({
   onToggleFolder: (key: string) => void;
   activeAncestors: ReadonlySet<string>;
   collapsed: boolean;
-  onExpandAndOpenFolder: (key: string) => void;
   depth?: number;
 }) {
   return (
@@ -116,17 +115,27 @@ function ClassicTreeBranch({
 
           if (collapsed && depth === 0) {
             return (
-              <ShellTooltip key={node.key} title={node.label} side='right'>
+              <ShellSubmenuFlyout
+                key={node.key}
+                title={node.label}
+                nodes={node.children}
+                activeKey={activeKey}
+                onActivate={onActivate}
+                side='right'
+                align='start'
+                sideOffset={10}
+                tooltip={node.label}
+                tooltipSide='right'
+              >
                 <button
                   type='button'
                   className='console-classic-item console-classic-folder-btn'
                   aria-label={node.label}
                   data-active={hasActiveChild}
-                  onClick={() => onExpandAndOpenFolder(node.key)}
                 >
                   <span className='console-classic-icon'>{node.icon ?? node.label.slice(0, 1)}</span>
                 </button>
-              </ShellTooltip>
+              </ShellSubmenuFlyout>
             );
           }
 
@@ -156,7 +165,6 @@ function ClassicTreeBranch({
                   onToggleFolder={onToggleFolder}
                   activeAncestors={activeAncestors}
                   collapsed={false}
-                  onExpandAndOpenFolder={onExpandAndOpenFolder}
                   depth={depth + 1}
                 />
               </ShellCollapsibleContent>
@@ -256,14 +264,6 @@ export function ClassicSidebarShell({
     [activeAncestors],
   );
 
-  const handleExpandAndOpenFolder = useCallback(
-    (key: string) => {
-      onCollapsedChange(false);
-      setManualToggleOverrides((prev) => ({ ...prev, [key]: true }));
-    },
-    [onCollapsedChange],
-  );
-
   const sections = useMemo(() => groupNodesBySection(menu), [menu]);
   const closeMobile = () => onOverlayOpenChange(false);
 
@@ -316,7 +316,6 @@ export function ClassicSidebarShell({
                         onToggleFolder={handleToggleFolder}
                         activeAncestors={activeAncestors}
                         collapsed={collapsed}
-                        onExpandAndOpenFolder={handleExpandAndOpenFolder}
                       />
                     </div>
                   </Fragment>

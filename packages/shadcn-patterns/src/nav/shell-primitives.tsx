@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Collapsible as CollapsiblePrimitive } from '@base-ui/react/collapsible';
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import { Menu as MenuPrimitive } from '@base-ui/react/menu';
+import { Popover as PopoverPrimitive } from '@base-ui/react/popover';
 import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip';
 import type { MouseEvent, ReactElement, ReactNode } from 'react';
 import type { NavMenuNode } from './contracts';
@@ -27,6 +28,14 @@ export function collectNavAncestorKeys(nodes: ReadonlyArray<NavMenuNode>, active
     }
   }
   return [];
+}
+
+export function hasNavSubmenu(node: NavMenuNode): boolean {
+  if (!node.children?.length) return false;
+  if (node.children.length === 1 && !node.children[0]!.children?.length && node.children[0]!.label === node.label) {
+    return false;
+  }
+  return true;
 }
 
 function mergeBaseClassName<S>(base: string, className?: string | ((state: S) => string | undefined)) {
@@ -108,6 +117,179 @@ export function ShellTooltip({
         </TooltipPrimitive.Positioner>
       </TooltipPrimitive.Portal>
     </TooltipPrimitive.Root>
+  );
+}
+
+function FlyoutTree({
+  nodes,
+  activeKey,
+  onSelect,
+  depth = 0,
+}: {
+  nodes: ReadonlyArray<NavMenuNode>;
+  activeKey?: string;
+  onSelect: (key: string) => void;
+  depth?: number;
+}) {
+  const renderLeaf = (node: NavMenuNode) => {
+    const active = isNavLinkActive(node.key, activeKey);
+    return (
+      <a
+        key={node.key}
+        href={node.key}
+        className='console-shell-flyout-item'
+        data-active={active}
+        aria-current={active ? 'page' : undefined}
+        onClick={(event) => {
+          if (isModifiedLinkClick(event)) return;
+          event.preventDefault();
+          onSelect(node.key);
+        }}
+      >
+        <span className='console-sb-item-text'>{node.label}</span>
+      </a>
+    );
+  };
+
+  if (depth === 0) {
+    const groups: Array<{ id: string; title?: string; items: Array<NavMenuNode> }> = [];
+    let looseLeaves: Array<NavMenuNode> = [];
+    const flushLoose = () => {
+      if (looseLeaves.length > 0) {
+        groups.push({ id: `loose-${groups.length}`, items: looseLeaves });
+        looseLeaves = [];
+      }
+    };
+    for (const node of nodes) {
+      if (node.children?.length) {
+        flushLoose();
+        groups.push({ id: node.key, title: node.label, items: node.children });
+      } else {
+        looseLeaves.push(node);
+      }
+    }
+    flushLoose();
+
+    return (
+      <>
+        {groups.map((group, idx) => (
+          <Fragment key={group.id}>
+            {idx > 0 ? <div className='console-shell-flyout-divider' role='separator' /> : null}
+            <div className='console-shell-flyout-group'>
+              {group.title ? <div className='console-shell-flyout-group-title'>{group.title}</div> : null}
+              <div className='console-shell-flyout-list'>
+                {group.title ? <FlyoutTree nodes={group.items} activeKey={activeKey} onSelect={onSelect} depth={depth + 1} /> : group.items.map(renderLeaf)}
+              </div>
+            </div>
+          </Fragment>
+        ))}
+      </>
+    );
+  }
+
+  return (
+    <>
+      {nodes.map((node) => {
+        if (node.children?.length) {
+          const defaultOpen = collectNavAncestorKeys([node], activeKey).length > 0;
+          return (
+            <FlyoutCollapsibleGroup key={node.key} node={node} activeKey={activeKey} onSelect={onSelect} depth={depth} defaultOpen={defaultOpen} />
+          );
+        }
+        return renderLeaf(node);
+      })}
+    </>
+  );
+}
+
+function FlyoutCollapsibleGroup({
+  node,
+  activeKey,
+  onSelect,
+  depth,
+  defaultOpen,
+}: {
+  node: NavMenuNode;
+  activeKey?: string;
+  onSelect: (key: string) => void;
+  depth: number;
+  defaultOpen: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <ShellCollapsible open={open} onOpenChange={setOpen}>
+      <ShellCollapsibleTrigger className='console-shell-flyout-folder-trigger'>
+        <ChevronIcon open={open} />
+        <span className='console-sb-item-text'>{node.label}</span>
+      </ShellCollapsibleTrigger>
+      <ShellCollapsibleContent className='console-shell-flyout-nested'>
+        <div className='console-shell-flyout-list'>
+          <FlyoutTree nodes={node.children!} activeKey={activeKey} onSelect={onSelect} depth={depth + 1} />
+        </div>
+      </ShellCollapsibleContent>
+    </ShellCollapsible>
+  );
+}
+
+export function ShellSubmenuFlyout({
+  title,
+  nodes,
+  activeKey,
+  onActivate,
+  side = 'right',
+  align = 'start',
+  sideOffset = 8,
+  tooltip,
+  tooltipSide = 'right',
+  tooltipDisabled = false,
+  onOpenChange,
+  children,
+}: {
+  title: string;
+  nodes: ReadonlyArray<NavMenuNode>;
+  activeKey?: string;
+  onActivate: (key: string) => void;
+  side?: 'right' | 'bottom';
+  align?: 'start' | 'center' | 'end';
+  sideOffset?: number;
+  tooltip?: ReactNode;
+  tooltipSide?: 'top' | 'right' | 'bottom' | 'left';
+  tooltipDisabled?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  children: ReactElement;
+}) {
+  const [open, setOpen] = useState(false);
+
+  const handleOpenChange = (next: boolean) => {
+    setOpen(next);
+    onOpenChange?.(next);
+  };
+
+  const trigger = <PopoverPrimitive.Trigger data-slot='shell-flyout-trigger' render={children} />;
+
+  return (
+    <PopoverPrimitive.Root open={open} onOpenChange={handleOpenChange} modal={false}>
+      <ShellTooltip title={tooltip} side={tooltipSide} disabled={tooltipDisabled || open}>
+        {trigger}
+      </ShellTooltip>
+      <PopoverPrimitive.Portal>
+        <PopoverPrimitive.Positioner side={side} align={align} sideOffset={sideOffset} className='console-shell-portal-popover'>
+          <PopoverPrimitive.Popup data-slot='shell-flyout-content' className='console-shell-flyout'>
+            <div className='console-shell-flyout-header'>{title}</div>
+            <div className='console-shell-flyout-body'>
+              <FlyoutTree
+                nodes={nodes}
+                activeKey={activeKey}
+                onSelect={(key) => {
+                  handleOpenChange(false);
+                  onActivate(key);
+                }}
+              />
+            </div>
+          </PopoverPrimitive.Popup>
+        </PopoverPrimitive.Positioner>
+      </PopoverPrimitive.Portal>
+    </PopoverPrimitive.Root>
   );
 }
 

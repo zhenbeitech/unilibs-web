@@ -18,9 +18,11 @@ import {
   ShellMobileNavTree,
   ShellNavToggleButton,
   ShellSheet,
+  ShellSubmenuFlyout,
   ShellTooltip,
   ShellTooltipProvider,
   collectNavAncestorKeys,
+  hasNavSubmenu,
   isNavLinkActive,
 } from './shell-primitives';
 
@@ -224,8 +226,15 @@ export function SupabaseStudioShell({
   const [hoverExpanded, setHoverExpanded] = useState(false);
   const [focusExpanded, setFocusExpanded] = useState(false);
   const [behaviorMenuOpen, setBehaviorMenuOpen] = useState(false);
+  const [openFlyoutKey, setOpenFlyoutKey] = useState<string | null>(null);
   const [filterText, setFilterText] = useState('');
   const [manualToggleOverrides, setManualToggleOverrides] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    if (!collapsed) {
+      setOpenFlyoutKey(null);
+    }
+  }, [collapsed]);
 
   const setBehavior = useCallback(
     (next: SidebarBehavior) => {
@@ -316,7 +325,9 @@ export function SupabaseStudioShell({
     return groups;
   }, [filteredChildren]);
 
-  const isPrimaryOpen = behavior === 'expanded' || (behavior === 'expandable' && (hoverExpanded || focusExpanded || behaviorMenuOpen));
+  const isPrimaryOpen =
+    behavior === 'expanded' ||
+    (behavior === 'expandable' && (hoverExpanded || focusExpanded || behaviorMenuOpen || openFlyoutKey !== null));
   const closeMobile = () => onOverlayOpenChange(false);
 
   return (
@@ -393,6 +404,46 @@ export function SupabaseStudioShell({
                       const prevSection = index > 0 ? menu[index - 1]?.section : undefined;
                       const showDivider = index > 0 && Boolean(node.section || prevSection) && node.section !== prevSection;
                       const isActive = node === activeModule;
+                      const useFlyout = collapsed && hasNavSubmenu(node);
+                      if (useFlyout) {
+                        return (
+                          <Fragment key={node.key}>
+                            {showDivider ? <div className='console-sb-primary-divider' role='separator' /> : null}
+                            <ShellSubmenuFlyout
+                              title={node.label}
+                              nodes={node.children!}
+                              activeKey={activeKey}
+                              onActivate={(key) => {
+                                if (behavior === 'expandable') {
+                                  setHoverExpanded(false);
+                                  setFocusExpanded(false);
+                                }
+                                onActivate(key);
+                              }}
+                              side='right'
+                              align='start'
+                              sideOffset={8}
+                              tooltip={node.label}
+                              tooltipSide='right'
+                              tooltipDisabled={behavior === 'expandable' || isPrimaryOpen}
+                              onOpenChange={(nextOpen) =>
+                                setOpenFlyoutKey((prev) => (nextOpen ? node.key : prev === node.key ? null : prev))
+                              }
+                            >
+                              <button
+                                type='button'
+                                className='console-sb-primary-item'
+                                aria-label={node.label}
+                                data-active={isActive}
+                                aria-current={isActive ? 'location' : undefined}
+                              >
+                                <span className='console-sb-primary-icon'>{node.icon ?? node.label.slice(0, 1)}</span>
+                                <span className='console-sb-item-text'>{node.label}</span>
+                              </button>
+                            </ShellSubmenuFlyout>
+                          </Fragment>
+                        );
+                      }
                       const link = (
                         <a
                           href={href}
@@ -407,7 +458,6 @@ export function SupabaseStudioShell({
                               setFocusExpanded(false);
                               (event.currentTarget as HTMLElement).blur();
                             }
-                            if (node.children?.length && collapsed) onCollapsedChange(false);
                             onActivate(href);
                           }}
                         >

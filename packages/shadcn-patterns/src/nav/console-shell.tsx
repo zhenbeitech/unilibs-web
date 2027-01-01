@@ -9,8 +9,10 @@ import {
   ShellMobileNavTree,
   ShellNavToggleButton,
   ShellSheet,
+  ShellSubmenuFlyout,
   ShellTooltip,
   ShellTooltipProvider,
+  hasNavSubmenu,
   isNavLinkActive,
 } from './shell-primitives';
 import { ClassicSidebarShell } from './classic-sidebar-shell';
@@ -115,6 +117,45 @@ function ClassicModernShell({
         menu.map((node) => {
           const href = firstLeafPath(node);
           if (!href) return null;
+          const useFlyout = desktop && collapsed && hasNavSubmenu(node);
+          const innerContent = rail ? (
+            (node.icon ?? node.label.slice(0, 1))
+          ) : (
+            <>
+              {node.icon}
+              {node.label}
+            </>
+          );
+
+          if (useFlyout) {
+            return (
+              <ShellSubmenuFlyout
+                key={node.key}
+                title={node.label}
+                nodes={node.children!}
+                activeKey={activeKey}
+                onActivate={onActivate}
+                side={rail ? 'right' : 'bottom'}
+                align='start'
+                sideOffset={rail ? 10 : 6}
+                tooltip={rail ? node.label : undefined}
+                tooltipSide='right'
+                tooltipDisabled={!rail}
+              >
+                <button
+                  type='button'
+                  aria-label={node.label}
+                  title={rail ? undefined : node.label}
+                  className={rail ? 'console-rail-btn' : 'console-domain-tab'}
+                  data-active={node === active}
+                  aria-current={node === active ? 'location' : undefined}
+                >
+                  {innerContent}
+                </button>
+              </ShellSubmenuFlyout>
+            );
+          }
+
           const link = (
             <a
               key={node.key}
@@ -127,18 +168,10 @@ function ClassicModernShell({
               onClick={(event) => {
                 if (isModifiedClick(event)) return;
                 event.preventDefault();
-                if (node.children?.length && collapsed) onCollapsedChange(false);
                 onActivate(href);
               }}
             >
-              {rail ? (
-                (node.icon ?? node.label.slice(0, 1))
-              ) : (
-                <>
-                  {node.icon}
-                  {node.label}
-                </>
-              )}
+              {innerContent}
             </a>
           );
 

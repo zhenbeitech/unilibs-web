@@ -3,7 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ClassicSidebarShell, ConsoleShell, SupabaseStudioShell, modernShells } from '../index';
+import { ClassicSidebarShell, ConsoleShell, DualRailShell, StudioTopShell, SupabaseStudioShell, modernShells } from '../index';
 import type { NavMenuNode } from '../index';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -169,12 +169,14 @@ describe('shadcn-patterns zero-AntD Base UI shells (Task 2)', () => {
     fireEvent.click(screen.getByRole('button', { name: '收起侧边栏' }));
     expect(onCollapsedChange).toHaveBeenCalledWith(true);
 
-    // Collapsed mode: section dividers instead of headings, clicking folder icon expands & opens
+    // Collapsed mode: section dividers instead of headings; clicking folder opens flyout without auto-expanding
+    onCollapsedChange.mockClear();
+    onActivate.mockClear();
     rerender(
       <ClassicSidebarShell
         menu={sectionMenu}
         brand={<span>UIAM</span>}
-        activeKey='/'
+        activeKey='/identity/ext/oidc'
         onActivate={onActivate}
         collapsed={true}
         onCollapsedChange={onCollapsedChange}
@@ -185,7 +187,89 @@ describe('shadcn-patterns zero-AntD Base UI shells (Task 2)', () => {
 
     expect(container.querySelectorAll('.console-classic-section-title')).toHaveLength(0);
     expect(container.querySelectorAll('.console-classic-section-divider')).toHaveLength(2);
-    fireEvent.click(screen.getByRole('button', { name: '身份中心' }));
-    expect(onCollapsedChange).toHaveBeenLastCalledWith(false);
+    expect(document.querySelector('[data-slot="shell-flyout-content"]')).toBeNull();
+
+    const identityTrigger = screen.getByRole('button', { name: '身份中心' });
+    fireEvent.mouseEnter(identityTrigger);
+    expect(document.querySelector('[data-slot="shell-flyout-content"]')).toBeNull();
+
+    fireEvent.click(identityTrigger);
+    expect(onCollapsedChange).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-slot="shell-flyout-content"]')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'OIDC 连接' }).getAttribute('aria-current')).toBe('page');
+
+    fireEvent.click(screen.getByRole('link', { name: '用户管理' }));
+    expect(onActivate).toHaveBeenCalledWith('/identity/users');
+    expect(onCollapsedChange).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-slot="shell-flyout-content"]')).toBeNull();
+  });
+
+  it('opens click-only submenu flyout without expanding collapsed secondary panel on SupabaseStudioShell', () => {
+    const onActivate = vi.fn();
+    const onCollapsedChange = vi.fn();
+    render(
+      <SupabaseStudioShell
+        menu={MENU}
+        brand={<span>UIAM</span>}
+        activeKey='/'
+        onActivate={onActivate}
+        collapsed={true}
+        onCollapsedChange={onCollapsedChange}
+        responsive={{ screenMode: 'desktop', overlayOpen: false, onOverlayOpenChange: vi.fn() }}
+        content={<div>Body</div>}
+      />,
+    );
+
+    // Single-leaf module navigates directly without flyout
+    fireEvent.click(screen.getByRole('link', { name: '概览' }));
+    expect(onActivate).toHaveBeenCalledWith('/');
+    expect(document.querySelector('[data-slot="shell-flyout-content"]')).toBeNull();
+
+    // Multi-child module: hover does NOT open flyout; click opens flyout without calling onCollapsedChange
+    const identityBtn = screen.getByRole('button', { name: '身份中心' });
+    fireEvent.mouseEnter(identityBtn);
+    expect(document.querySelector('[data-slot="shell-flyout-content"]')).toBeNull();
+
+    fireEvent.click(identityBtn);
+    expect(onCollapsedChange).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-slot="shell-flyout-content"]')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('link', { name: '用户管理' }));
+    expect(onActivate).toHaveBeenCalledWith('/identity/users');
+    expect(onCollapsedChange).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-slot="shell-flyout-content"]')).toBeNull();
+  });
+
+  it('opens click-only submenu flyout without expanding collapsed panel on DualRailShell and StudioTopShell', () => {
+    for (const Shell of [DualRailShell, StudioTopShell]) {
+      const onActivate = vi.fn();
+      const onCollapsedChange = vi.fn();
+      const { unmount } = render(
+        <Shell
+          menu={MENU}
+          brand={<span>UIAM</span>}
+          activeKey='/'
+          onActivate={onActivate}
+          collapsed={true}
+          onCollapsedChange={onCollapsedChange}
+          responsive={{ screenMode: 'desktop', overlayOpen: false, onOverlayOpenChange: vi.fn() }}
+          content={<div>Body</div>}
+        />,
+      );
+
+      const identityBtn = screen.getByRole('button', { name: '身份中心' });
+      fireEvent.mouseEnter(identityBtn);
+      expect(document.querySelector('[data-slot="shell-flyout-content"]')).toBeNull();
+
+      fireEvent.click(identityBtn);
+      expect(onCollapsedChange).not.toHaveBeenCalled();
+      expect(document.querySelector('[data-slot="shell-flyout-content"]')).toBeTruthy();
+
+      fireEvent.click(screen.getByRole('link', { name: '用户管理' }));
+      expect(onActivate).toHaveBeenCalledWith('/identity/users');
+      expect(onCollapsedChange).not.toHaveBeenCalled();
+      expect(document.querySelector('[data-slot="shell-flyout-content"]')).toBeNull();
+      unmount();
+    }
   });
 });
