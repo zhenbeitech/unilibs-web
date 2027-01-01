@@ -38,7 +38,7 @@
 import { MoreIcon } from '@zhenbei/unilibs-icons';
 import { App, Button, Dropdown, Flex, Grid, Popconfirm, Table } from 'antd';
 import { PageHeader } from '@zhenbei/unilibs-antd-ui';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { usePermissionPort } from '../access-port';
 import { createFillCardFamily } from './fill-card';
 import { SearchBar } from './search-bar';
@@ -344,6 +344,7 @@ export interface TableActionsProps<T = any> {
  * 表格操作列组件（AntD Button + Popconfirm + Dropdown 收拢规范）
  */
 export function TableActions<T = any>({ actions, record, maxCount = 2, showMoreText = false }: TableActionsProps<T>) {
+  const moreButton = useRef<HTMLButtonElement>(null);
   const [moreMenuVisible, setMoreMenuVisible] = useState(false);
   const { modal } = App.useApp();
   const { hasPermission } = usePermissionPort();
@@ -435,13 +436,33 @@ export function TableActions<T = any>({ actions, record, maxCount = 2, showMoreT
       {displayActions.map((action) => renderAction(action))}
 
       {moreActions.length > 0 && (
-        <Dropdown menu={{ items: moreMenuItems }} trigger={['click']} onOpenChange={setMoreMenuVisible} open={moreMenuVisible}>
+        <Dropdown
+          autoFocus
+          menu={{
+            items: moreMenuItems,
+            onKeyDown: (event) => {
+              // Do not let the same Enter activate a newly focused dialog button.
+              if (event.key === 'Enter') event.preventDefault();
+              if (event.key !== 'Escape') return;
+              event.stopPropagation();
+              setMoreMenuVisible(false);
+              // Arrow navigation schedules its own focus in this frame.
+              requestAnimationFrame(() => moreButton.current?.focus({ preventScroll: true }));
+            },
+          }}
+          trigger={['click']}
+          onOpenChange={setMoreMenuVisible}
+          open={moreMenuVisible}
+        >
           <Button
+            ref={moreButton}
+            aria-haspopup='menu'
+            aria-expanded={moreMenuVisible}
             type='text'
             size='small'
             aria-label='更多操作'
             icon={!showMoreText ? <MoreIcon /> : undefined}
-            className='!px-1.5'
+            className='unilibs-table-actions-more !px-1.5'
             onClick={(event) => event.preventDefault()}
           >
             {showMoreText ? '更多' : null}

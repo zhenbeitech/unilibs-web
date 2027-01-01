@@ -23,7 +23,7 @@ export function PageHeader({ title, subtitle, breadcrumb, extra, footer, content
 
   if (onBack) {
     return (
-      <div className="mb-4 w-full">
+      <div className="unilibs-page-header mb-4 w-full">
         {breadcrumb && <Breadcrumb items={breadcrumb} className="mb-2" />}
         <BackHeader title={typeof title === 'string' ? title : ''} onBack={onBack} extra={extra} />
         {hasTitle && typeof title !== 'string' ? (
@@ -38,14 +38,14 @@ export function PageHeader({ title, subtitle, breadcrumb, extra, footer, content
     );
   }
   return (
-    <div className="mb-4 w-full">
+    <div className="unilibs-page-header mb-4 w-full">
       {hasTitle || hasSubtitle || breadcrumb || extra || content ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0 flex-1">
             {breadcrumb && <Breadcrumb items={breadcrumb} className="mb-2" />}
             <Space orientation="vertical" size={2} className="w-full">
               {hasTitle || hasSubtitle ? (
-                <Space size={12} align="baseline" wrap>
+                <Space size={12} align="baseline" wrap className="unilibs-page-header-heading">
                   {hasTitle ? (
                     <Typography.Title level={4} className="!mb-0 !text-[20px] !font-semibold !leading-7 tracking-[-0.01em]">
                       {title}

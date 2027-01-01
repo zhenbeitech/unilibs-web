@@ -235,4 +235,31 @@ describe('TablePage', () => {
     expect(onReset).toHaveBeenCalledTimes(1);
     expect(onReset).toHaveBeenCalledWith(record);
   });
+
+  it('attaches unilibs-table-actions-more hook and aria-haspopup/expanded with Escape close handling', async () => {
+    const record: Row = { id: '3', name: 'Carol' };
+    render(
+      <App>
+        <TableActions<Row>
+          record={record}
+          maxCount={1}
+          actions={[
+            { key: 'edit', label: '编辑', onClick: vi.fn() },
+            { key: 'delete', label: '删除', onClick: vi.fn() },
+          ]}
+        />
+      </App>,
+    );
+
+    const trigger = screen.getByRole('button', { name: '更多操作' });
+    expect(trigger.className).toContain('unilibs-table-actions-more');
+    expect(trigger.getAttribute('aria-haspopup')).toBe('menu');
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.click(trigger);
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    const menuItem = await screen.findByText('删除');
+    fireEvent.keyDown(menuItem, { key: 'Escape' });
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+  });
 });
