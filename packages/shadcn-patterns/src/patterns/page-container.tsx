@@ -25,6 +25,8 @@ export function PageContainer({
   return (
     <div
       data-slot='page-container'
+      {...props}
+      data-page-container='true'
       data-max-width={maxWidth}
       className={cn(
         'mx-auto w-full space-y-6',
@@ -32,7 +34,6 @@ export function PageContainer({
         padded && 'px-5 py-6 md:px-8',
         className,
       )}
-      {...props}
     >
       {children}
     </div>

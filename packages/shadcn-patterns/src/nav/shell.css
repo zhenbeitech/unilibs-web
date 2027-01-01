@@ -1537,7 +1537,7 @@ html[data-content-width='fixed'] .console-shell-root {
   padding: 20px 24px 40px;
 }
 
-.console-sb-scaffold [data-slot='page-container'] {
+.console-sb-scaffold :is([data-page-container], [data-slot='page-container'], [data-slot='table-page'], [data-slot='detail-page-shell']) {
   padding: 0;
 }
 
@@ -1557,14 +1557,14 @@ html[data-content-width='fixed'] .console-sb-scaffold {
 
 html[data-content-width='fixed'] .console-sb-scaffold[data-scaffold-size='large'],
 html[data-content-width='fixed'] .console-sb-scaffold:has(.sb-scaffold-wide),
-html[data-content-width='fixed'] .console-sb-scaffold:has([data-slot='page-container'][data-max-width='wide']) {
+html[data-content-width='fixed'] .console-sb-scaffold:has([data-page-container][data-max-width='wide']) {
   max-width: 1440px;
 }
 
 html[data-content-width='fluid'] .console-sb-scaffold,
 html[data-content-width='fluid'] .console-sb-scaffold[data-scaffold-size='large'],
 html[data-content-width='fluid'] .console-sb-scaffold:has(.sb-scaffold-wide),
-html[data-content-width='fluid'] [data-slot='page-container'] {
+html[data-content-width='fluid'] :is([data-page-container], [data-slot='page-container'], [data-slot='table-page'], [data-slot='detail-page-shell']) {
   max-width: none;
 }
 

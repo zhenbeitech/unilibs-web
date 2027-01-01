@@ -73,7 +73,7 @@ describe('shadcn-patterns Supabase Studio patterns & workbench (Task 4)', () => 
       },
     ];
 
-    render(
+    const { container } = render(
       <ConfirmProvider>
         <TablePage
           header={{ title: '用户管理', description: '管理当前空间的身份与账号' }}
@@ -84,6 +84,8 @@ describe('shadcn-patterns Supabase Studio patterns & workbench (Task 4)', () => 
         />
       </ConfirmProvider>,
     );
+
+    expect(container.querySelector('[data-slot="table-page"]')?.getAttribute('data-page-container')).toBe('true');
 
     expect(screen.getByRole('heading', { name: '用户管理' })).toBeTruthy();
     expect(screen.getByLabelText('搜索用户')).toBeTruthy();
@@ -109,7 +111,7 @@ describe('shadcn-patterns Supabase Studio patterns & workbench (Task 4)', () => 
   it('FormSheet, FormDialog, DetailPageShell, MetricCard, and connector helpers work cleanly', () => {
     const onSubmit = vi.fn();
     const onBack = vi.fn();
-    const { rerender } = render(
+    const { container, rerender } = render(
       <DetailPageShell
         title='Alice'
         subtitle='alice@example.com'
@@ -127,6 +129,8 @@ describe('shadcn-patterns Supabase Studio patterns & workbench (Task 4)', () => 
         ]}
       />,
     );
+
+    expect(container.querySelector('[data-slot="detail-page-shell"]')?.getAttribute('data-page-container')).toBe('true');
 
     expect(screen.getByText('身份资料')).toBeTruthy();
     expect(screen.getByText('42')).toBeTruthy();
