@@ -46,6 +46,10 @@ html[data-ui-style='supabase'] {
   --radius-card: 8px;
   --density-font-size: 13px;
   --density-font-size-sm: 12px;
+  --badge-h: 18px;
+  --badge-px: 6px;
+  --badge-font-size: 11px;
+  --code-font-size: 11.5px;
   --control-h: 32px;
   --control-h-sm: 28px;
   --textarea-py: 8px;
@@ -347,6 +351,10 @@ html[data-radius='round'] {
 html[data-density='compact'] {
   --density-font-size: 12px;
   --density-font-size-sm: 11.5px;
+  --badge-h: 17px;
+  --badge-px: 5px;
+  --badge-font-size: 10.5px;
+  --code-font-size: 11px;
   --control-h: 26px;
   --control-h-sm: 22px;
   --textarea-py: 4px;
@@ -380,6 +388,10 @@ html[data-density='compact'] {
 html[data-density='comfortable'] {
   --density-font-size: 13px;
   --density-font-size-sm: 12px;
+  --badge-h: 18px;
+  --badge-px: 6px;
+  --badge-font-size: 11px;
+  --code-font-size: 11.5px;
   --control-h: 32px;
   --control-h-sm: 28px;
   --textarea-py: 8px;
@@ -413,6 +425,10 @@ html[data-density='comfortable'] {
 html[data-density='spacious'] {
   --density-font-size: 14px;
   --density-font-size-sm: 13px;
+  --badge-h: 20px;
+  --badge-px: 7px;
+  --badge-font-size: 11.5px;
+  --code-font-size: 12px;
   --control-h: 35px;
   --control-h-sm: 30px;
   --textarea-py: 9px;
@@ -605,8 +621,26 @@ html[data-density] :is([data-slot='page-header'], [data-slot='detail-page-shell'
   font-size: var(--density-font-size);
 }
 
-html[data-density] :is([data-slot='badge'], [data-slot='typography-code'], [data-slot='copyable-text'], [data-slot='pagination']) {
+html[data-density] [data-slot='pagination'] {
   font-size: var(--density-font-size-sm);
+}
+
+html[data-density] [data-slot='badge'] {
+  height: var(--badge-h);
+  padding-inline: var(--badge-px);
+  font-size: var(--badge-font-size);
+  line-height: 1;
+  border-radius: min(var(--radius, 6px), 5px);
+}
+
+html[data-density] :is([data-slot='typography-code'], [data-slot='copyable-text']) {
+  font-size: var(--code-font-size);
+}
+
+html[data-ui-style='supabase'] [data-slot='badge'][data-variant='default'] {
+  border-color: color-mix(in srgb, var(--success) 32%, transparent);
+  background-color: color-mix(in srgb, var(--brand) 12%, transparent);
+  color: var(--success);
 }
 
 html[data-density] :is([data-slot='page-section-body'], [data-slot='form-sheet'], [data-slot='form-dialog']) :is(form, .space-y-4) > :not(:last-child) {

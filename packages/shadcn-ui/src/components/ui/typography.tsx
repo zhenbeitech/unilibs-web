@@ -26,7 +26,7 @@ function CopyableText({ value, display, mono = true, className }: CopyableTextPr
     <span
       data-slot='copyable-text'
       className={cn(
-        'inline-flex max-w-full items-center gap-1.5 rounded-sm border border-border bg-muted px-1.5 py-0.5 text-xs text-foreground',
+        'inline-flex max-w-full items-center gap-1.5 rounded-[4px] border border-border/70 bg-muted/50 px-1.5 py-0.5 text-[11.5px] leading-tight text-foreground/90',
         mono && 'font-mono',
         className,
       )}
@@ -62,7 +62,7 @@ function TypographyText({ tone = 'default', code = false, className, ...props }:
     return (
       <code
         data-slot='typography-code'
-        className={cn('rounded-sm border border-border bg-muted px-1.5 py-0.5 font-mono text-xs', TONE_CLASSES[tone], className)}
+        className={cn('rounded-[4px] border border-border/70 bg-muted/50 px-1.5 py-0.5 font-mono text-[11.5px] leading-tight text-foreground/90', TONE_CLASSES[tone], className)}
         {...props}
       />
     );

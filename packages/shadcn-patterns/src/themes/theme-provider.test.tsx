@@ -126,7 +126,7 @@ describe('shadcn-patterns pure CSS ThemeProvider & ConfirmProvider (Task 2)', ()
     for (const density of ['compact', 'comfortable', 'spacious']) {
       expect(css).toContain(`html[data-density='${density}']`);
     }
-    for (const token of ['--density-font-size', '--density-font-size-sm', '--control-h', '--control-h-sm', '--cell-py', '--cell-px', '--section-pad', '--card-pad', '--metric-pad', '--page-gap', '--page-pad-y', '--topbar-h', '--nav-item-h']) {
+    for (const token of ['--density-font-size', '--density-font-size-sm', '--badge-h', '--badge-font-size', '--control-h', '--control-h-sm', '--cell-py', '--cell-px', '--section-pad', '--card-pad', '--metric-pad', '--page-gap', '--page-pad-y', '--topbar-h', '--nav-item-h']) {
       expect(css).toContain(token);
     }
     for (const slot of ['input', 'textarea', 'button', 'segmented-control', 'data-table', 'table-cell', 'page-section-body', 'card', 'metric-card']) {

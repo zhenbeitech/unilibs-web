@@ -9,6 +9,7 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
+  Badge,
   Breadcrumb,
   Button,
   Collapsible,
@@ -238,5 +239,15 @@ describe('@zhenbei/unilibs-shadcn-ui lean Base UI primitives (Task 1)', () => {
     expect(segs[0]?.getAttribute('data-size')).toBe('default');
     expect(segs[1]?.className).toContain('h-7');
     expect(segs[1]?.getAttribute('data-size')).toBe('sm');
+  });
+
+  it('renders Badge as a crisp translucent micro-tag instead of a solid pill', () => {
+    render(<Badge variant='success'>成功</Badge>);
+    const badge = screen.getByText('成功');
+    expect(badge.className).toContain('h-[18px]');
+    expect(badge.className).toContain('text-[11px]');
+    expect(badge.className).toContain('bg-success/10');
+    expect(badge.className).not.toContain('rounded-4xl');
+    expect(badge.className).not.toContain('bg-success text-white');
   });
 });
