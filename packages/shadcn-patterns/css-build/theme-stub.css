@@ -1,0 +1,32 @@
+/* 编译期词汇表（shadcn 主题全集）：生成 var(--color-*) 工具类，运行期取值来自消费方 themes.css */
+@theme {
+  --color-background: #000;
+  --color-foreground: #000;
+  --color-card: #000;
+  --color-card-foreground: #000;
+  --color-popover: #000;
+  --color-popover-foreground: #000;
+  --color-primary: #000;
+  --color-primary-foreground: #000;
+  --color-secondary: #000;
+  --color-secondary-foreground: #000;
+  --color-muted: #000;
+  --color-muted-foreground: #000;
+  --color-accent: #000;
+  --color-accent-foreground: #000;
+  --color-destructive: #000;
+  --color-destructive-foreground: #000;
+  --color-border: #000;
+  --color-input: #000;
+  --color-ring: #000;
+  --color-success: #000;
+  --color-warning: #000;
+  --color-sidebar: #000;
+  --color-sidebar-foreground: #000;
+  --color-sidebar-primary: #000;
+  --color-sidebar-primary-foreground: #000;
+  --color-sidebar-accent: #000;
+  --color-sidebar-accent-foreground: #000;
+  --color-sidebar-border: #000;
+  --color-sidebar-ring: #000;
+}

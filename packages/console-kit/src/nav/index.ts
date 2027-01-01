@@ -21,4 +21,6 @@ export * from './nav-layout-previews';
 export * from './nav-status';
 export * from './nav-brand';
 export * from './nav-tree';
+export * from './primitives/shell-primitives';
 export * from './console-shell';
+export * from './supabase-studio-shell';

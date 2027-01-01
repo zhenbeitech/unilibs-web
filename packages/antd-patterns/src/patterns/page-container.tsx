@@ -59,7 +59,7 @@ export function ContentSurface({ children, width = 'default', padding = 'default
 
   return (
     <div
-      className={`${width === 'narrow' ? 'max-w-5xl' : ''} border p-4 md:p-6 lg:p-8`}
+      className={`unilibs-content-surface ${width === 'narrow' ? 'max-w-5xl' : ''} border p-4 md:p-6 lg:p-8`}
       style={{
         background: token.colorBgContainer,
         borderColor: token.colorBorderSecondary,
@@ -130,7 +130,7 @@ export function PageContainer({
   const hasHeader = Boolean(resolvedTitle || resolvedSubTitle || resolvedExtra || content || (tabItems && tabItems.length > 0) || onBack);
 
   const body = (
-    <div className={`flex h-full flex-col ${className ?? ''}`.trim()} style={style}>
+    <div className={`unilibs-page-container flex h-full flex-col ${className ?? ''}`.trim()} style={style}>
       {hasHeader ? (
         <PageHeader
           title={resolvedTitle}

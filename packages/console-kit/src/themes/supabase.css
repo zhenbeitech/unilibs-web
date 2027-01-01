@@ -1,0 +1,548 @@
+/**
+ * Supabase Studio Ant Design 6 Custom Visual Skin
+ *
+ * Strictly scoped to `html[data-ui-style='supabase']` so sibling theme packs
+ * (`clerk`, `linear`, `stripe`, `classic`) remain 100% untouched.
+ *
+ * Palette derived verbatim from Supabase Studio `packages/ui/build/css/themes/{light,dark}.css`
+ * and `packages/ui/build/css/source/global.css`.
+ */
+
+/* ============================================================================
+ * 1. Semantic Design Tokens (Light & Dark — 0deg Neutral Grayscale + #3ecf8e)
+ * ========================================================================== */
+
+html[data-ui-style='supabase'] {
+  --sb-canvas: #f8f8f8;
+  --sb-sidebar: #fcfcfc;
+  --sb-surface-75: #ffffff;
+  --sb-surface-100: #fcfcfc;
+  --sb-surface-200: #f3f3f3;
+  --sb-surface-300: #ededed;
+  --sb-selection: #ededed;
+  --sb-input-bg: rgba(23, 23, 23, 0.02);
+  --sb-border-secondary: #ededed;
+  --sb-border-default: #dfdfdf;
+  --sb-border-overlay: #e5e5e5;
+  --sb-border-strong: #d4d4d4;
+  --sb-border-control: #c7c7c7;
+  --sb-border-stronger: #8f8f8f;
+  --sb-fg-default: #171717;
+  --sb-fg-light: #525252;
+  --sb-fg-lighter: #666666;
+  --sb-fg-muted: #8f8f8f;
+  --sb-table-header-bg: #f3f3f3;
+  --sb-brand: #3ecf8e;
+  --sb-brand-500: #16b674;
+  --sb-brand-600: #097c4f;
+  --sb-brand-soft: rgba(62, 207, 142, 0.12);
+  --sb-brand-border: rgba(22, 182, 116, 0.55);
+  --sb-primary-bg: #3ecf8e;
+  --sb-primary-bg-hover: #34c483;
+  --sb-primary-border: #16b674;
+  --sb-primary-fg: #171717;
+  --sb-default-btn-bg: #fcfcfc;
+  --sb-default-btn-bg-hover: #f3f3f3;
+  --sb-warning: #9a4d08;
+  --sb-warning-soft: rgba(220, 118, 24, 0.1);
+  --sb-warning-border: rgba(220, 118, 24, 0.45);
+  --sb-danger: #b8290f;
+  --sb-danger-btn-fg: #a9250e;
+  --sb-danger-btn-fg-hover: #9b1f09;
+  --sb-danger-bg: #fff0ee;
+  --sb-danger-bg-hover: #ffe1dc;
+  --sb-danger-border: #f3ae9f;
+  --sb-danger-soft: rgba(229, 77, 46, 0.1);
+  --sb-radius-sm: 4px;
+  --sb-radius-control: var(--ant-border-radius, 6px);
+  --sb-radius-card: var(--ant-border-radius-lg, 8px);
+  --sb-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+html[data-theme='dark'][data-ui-style='supabase'],
+.dark[data-ui-style='supabase'] {
+  --sb-canvas: #121212;
+  --sb-sidebar: #171717;
+  --sb-surface-75: #171717;
+  --sb-surface-100: #1f1f1f;
+  --sb-surface-200: #242424;
+  --sb-surface-300: #2e2e2e;
+  --sb-selection: #313131;
+  --sb-input-bg: rgba(250, 250, 250, 0.026);
+  --sb-border-secondary: #242424;
+  --sb-border-default: #2e2e2e;
+  --sb-border-overlay: #333333;
+  --sb-border-strong: #363636;
+  --sb-border-control: #393939;
+  --sb-border-stronger: #454545;
+  --sb-fg-default: #fafafa;
+  --sb-fg-light: #b4b4b4;
+  --sb-fg-lighter: #898989;
+  --sb-fg-muted: #6e6e6e;
+  --sb-table-header-bg: #1f1f1f;
+  --sb-brand: #3ecf8e;
+  --sb-brand-500: #006239;
+  --sb-brand-600: #85e0b7;
+  --sb-brand-soft: rgba(62, 207, 142, 0.12);
+  --sb-brand-border: rgba(62, 207, 142, 0.35);
+  --sb-primary-bg: #006239;
+  --sb-primary-bg-hover: #007a47;
+  --sb-primary-border: rgba(62, 207, 142, 0.42);
+  --sb-primary-fg: #fafafa;
+  --sb-default-btn-bg: #242424;
+  --sb-default-btn-bg-hover: #2e2e2e;
+  --sb-warning: #db8e00;
+  --sb-warning-soft: rgba(219, 142, 0, 0.14);
+  --sb-warning-border: rgba(219, 142, 0, 0.45);
+  --sb-danger: #f16a50;
+  --sb-danger-btn-fg: #fafafa;
+  --sb-danger-btn-fg-hover: #fafafa;
+  --sb-danger-bg: #541b15;
+  --sb-danger-bg-hover: #6d231b;
+  --sb-danger-border: #8c2d23;
+  --sb-danger-soft: rgba(229, 77, 46, 0.14);
+}
+
+/* ============================================================================
+ * 2. Typography, Scrollbars & Utility Chips
+ * ========================================================================== */
+
+html[data-ui-style='supabase'] body {
+  background: var(--sb-canvas);
+  color: var(--sb-fg-default);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html[data-ui-style='supabase'] h1,
+html[data-ui-style='supabase'] h2,
+html[data-ui-style='supabase'] h3 {
+  letter-spacing: -0.02em;
+  color: var(--sb-fg-default);
+}
+
+html[data-ui-style='supabase'] .sb-code-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: var(--sb-radius-sm);
+  border: 1px solid var(--sb-border-default);
+  background: var(--sb-surface-200);
+  color: var(--sb-fg-light);
+  font-family: var(--sb-font-mono);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+html[data-ui-style='supabase'] ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+html[data-ui-style='supabase'] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html[data-ui-style='supabase'] ::-webkit-scrollbar-thumb {
+  background: var(--sb-border-strong);
+  border-radius: 9999px;
+}
+
+html[data-ui-style='supabase'] ::-webkit-scrollbar-thumb:hover {
+  background: var(--sb-border-stronger);
+}
+
+/* ============================================================================
+ * 3. Buttons (Primary Emerald-Bordered, Default Neutral-Bordered, Danger, Icon)
+ * ========================================================================== */
+
+html[data-ui-style='supabase'] .ant-btn {
+  border-radius: var(--sb-radius-control);
+  font-weight: 500;
+  box-shadow: none !important;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+html[data-ui-style='supabase'] .ant-btn-primary:not(:disabled):not(.ant-btn-dangerous) {
+  background: var(--sb-primary-bg);
+  border: 1px solid var(--sb-primary-border);
+  color: var(--sb-primary-fg);
+}
+
+html[data-ui-style='supabase'] .ant-btn-primary:not(:disabled):not(.ant-btn-dangerous):hover {
+  background: var(--sb-primary-bg-hover);
+  border-color: var(--sb-brand);
+  color: var(--sb-primary-fg);
+}
+
+html[data-ui-style='supabase'] .ant-btn-default:not(:disabled):not(.ant-btn-dangerous) {
+  background: var(--sb-default-btn-bg);
+  border: 1px solid var(--sb-border-strong);
+  color: var(--sb-fg-default);
+}
+
+html[data-ui-style='supabase'] .ant-btn-default:not(:disabled):not(.ant-btn-dangerous):hover {
+  background: var(--sb-default-btn-bg-hover);
+  border-color: var(--sb-border-stronger);
+  color: var(--sb-fg-default);
+}
+
+html[data-ui-style='supabase'] .ant-btn-text:not(:disabled):not(.ant-btn-dangerous) {
+  color: var(--sb-fg-light);
+}
+
+html[data-ui-style='supabase'] .ant-btn-text:not(:disabled):not(.ant-btn-dangerous):hover {
+  background: var(--sb-surface-200);
+  color: var(--sb-fg-default);
+}
+
+html[data-ui-style='supabase'] .ant-btn-link:not(:disabled):not(.ant-btn-dangerous) {
+  color: var(--sb-brand-600);
+}
+
+html[data-ui-style='supabase'] .ant-btn-dangerous:not(.ant-btn-text):not(.ant-btn-link):not(:disabled) {
+  background: var(--sb-danger-bg);
+  border: 1px solid var(--sb-danger-border);
+  color: var(--sb-danger-btn-fg);
+}
+
+html[data-ui-style='supabase'] .ant-btn-dangerous:not(.ant-btn-text):not(.ant-btn-link):not(:disabled):hover {
+  background: var(--sb-danger-bg-hover);
+  border-color: var(--sb-danger);
+  color: var(--sb-danger-btn-fg-hover);
+}
+
+html[data-ui-style='supabase'] .unilibs-table-actions-more {
+  width: 28px;
+  height: 28px;
+  padding: 0 !important;
+  border-radius: var(--sb-radius-control) !important;
+  border: 1px solid var(--sb-border-strong) !important;
+  background: var(--sb-default-btn-bg) !important;
+  color: var(--sb-fg-lighter) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+html[data-ui-style='supabase'] .unilibs-table-actions-more:hover {
+  background: var(--sb-default-btn-bg-hover) !important;
+  border-color: var(--sb-border-stronger) !important;
+  color: var(--sb-fg-default) !important;
+}
+
+/* ============================================================================
+ * 4. Inputs, Selects, DatePickers & Form Controls
+ * ========================================================================== */
+
+html[data-ui-style='supabase'] .ant-input,
+html[data-ui-style='supabase'] .ant-input-affix-wrapper,
+html[data-ui-style='supabase'] .ant-input-number,
+html[data-ui-style='supabase'] .ant-picker,
+html[data-ui-style='supabase'] .ant-select .ant-select-selector {
+  background: var(--sb-input-bg) !important;
+  border-color: var(--sb-border-control) !important;
+  border-radius: var(--sb-radius-control);
+  color: var(--sb-fg-default);
+  box-shadow: none;
+}
+
+html[data-ui-style='supabase'] .ant-input-affix-wrapper > input.ant-input {
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+html[data-ui-style='supabase'] .ant-input:hover,
+html[data-ui-style='supabase'] .ant-input-affix-wrapper:hover,
+html[data-ui-style='supabase'] .ant-input-number:hover,
+html[data-ui-style='supabase'] .ant-picker:hover,
+html[data-ui-style='supabase'] .ant-select:not(.ant-select-disabled):hover .ant-select-selector {
+  border-color: var(--sb-border-stronger) !important;
+}
+
+html[data-ui-style='supabase'] .ant-input:focus,
+html[data-ui-style='supabase'] .ant-input-affix-wrapper-focused,
+html[data-ui-style='supabase'] .ant-input-number-focused,
+html[data-ui-style='supabase'] .ant-picker-focused,
+html[data-ui-style='supabase'] .ant-select-focused .ant-select-selector {
+  border-color: var(--sb-border-stronger) !important;
+  box-shadow: 0 0 0 2px rgba(62, 207, 142, 0.16) !important;
+}
+
+html[data-ui-style='supabase'] .ant-input-search .ant-input-affix-wrapper {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+html[data-ui-style='supabase'] .ant-input-search .ant-input-search-button {
+  background: var(--sb-default-btn-bg);
+  border-color: var(--sb-border-control);
+  color: var(--sb-fg-lighter);
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+html[data-ui-style='supabase'] .ant-input-search .ant-input-search-button:hover {
+  background: var(--sb-default-btn-bg-hover);
+  border-color: var(--sb-border-stronger);
+  color: var(--sb-fg-default);
+}
+
+html[data-ui-style='supabase'] .ant-segmented {
+  background: var(--sb-surface-100);
+  border: 1px solid var(--sb-border-default);
+  border-radius: var(--sb-radius-control);
+  padding: 2px;
+}
+
+html[data-ui-style='supabase'] .ant-segmented-item-selected {
+  background: var(--sb-surface-200);
+  color: var(--sb-fg-default);
+  box-shadow: none;
+}
+
+/* ============================================================================
+ * 5. PageHeader, FilterCard, Cards & Tables (Supabase Scaffold Paradigm)
+ * ========================================================================== */
+
+html[data-ui-style='supabase'] .unilibs-page-header {
+  margin-bottom: 20px;
+}
+
+html[data-ui-style='supabase'] .unilibs-page-header .unilibs-page-header-heading {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 4px !important;
+}
+
+html[data-ui-style='supabase'] .unilibs-page-header h4.ant-typography {
+  font-size: 24px !important;
+  font-weight: 500 !important;
+  line-height: 32px !important;
+  letter-spacing: -0.02em !important;
+  color: var(--sb-fg-default) !important;
+}
+
+html[data-ui-style='supabase'] .unilibs-page-header .ant-typography-secondary {
+  font-size: 14px !important;
+  line-height: 20px !important;
+  color: var(--sb-fg-light) !important;
+}
+
+html[data-ui-style='supabase'] .ant-card.filter-card {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  margin-bottom: 14px !important;
+}
+
+html[data-ui-style='supabase'] .ant-card.filter-card > .ant-card-body {
+  padding: 0 !important;
+}
+
+html[data-ui-style='supabase'] .ant-card {
+  border-radius: var(--sb-radius-card);
+  border: 1px solid var(--sb-border-default);
+  background: var(--sb-surface-100);
+  box-shadow: none;
+}
+
+html[data-ui-style='supabase'] .ant-card > .ant-card-head {
+  min-height: 44px;
+  padding-inline: 20px;
+  border-bottom: 1px solid var(--sb-border-default);
+  background: var(--sb-surface-100);
+  color: var(--sb-fg-default);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+html[data-ui-style='supabase'] .table-page-fill.ant-card {
+  border-radius: var(--sb-radius-card);
+  border: 1px solid var(--sb-border-default);
+  background: var(--sb-surface-75);
+  overflow: hidden;
+}
+
+html[data-ui-style='supabase'] .table-page-fill.ant-card > .ant-card-body {
+  padding: 0 !important;
+}
+
+html[data-ui-style='supabase'] .ant-table-wrapper .ant-table {
+  background: var(--sb-surface-75);
+  color: var(--sb-fg-default);
+  font-size: 13px;
+}
+
+html[data-ui-style='supabase'] .ant-table-wrapper .ant-table-thead > tr > th,
+html[data-ui-style='supabase'] .ant-table-wrapper .ant-table-thead > tr > th.ant-table-cell-fix-left,
+html[data-ui-style='supabase'] .ant-table-wrapper .ant-table-thead > tr > th.ant-table-cell-fix-right {
+  background: var(--sb-table-header-bg) !important;
+  color: var(--sb-fg-lighter) !important;
+  font-family: var(--sb-font-mono);
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid var(--sb-border-default) !important;
+  padding: 10px 16px !important;
+}
+
+html[data-ui-style='supabase'] .ant-table-wrapper .ant-table-thead > tr > th::before {
+  display: none !important;
+}
+
+html[data-ui-style='supabase'] .ant-table-wrapper .ant-table-tbody > tr:not(.ant-table-measure-row) > td {
+  background: var(--sb-surface-75);
+  border-bottom: 1px solid var(--sb-border-default) !important;
+  color: var(--sb-fg-default);
+  transition: background-color 120ms ease;
+}
+
+html[data-ui-style='supabase'] .ant-table-wrapper .ant-table-tbody > tr:not(.ant-table-measure-row) > td.ant-table-cell-fix-left,
+html[data-ui-style='supabase'] .ant-table-wrapper .ant-table-tbody > tr:not(.ant-table-measure-row) > td.ant-table-cell-fix-right {
+  background: var(--sb-surface-75) !important;
+}
+
+html[data-ui-style='supabase'] .ant-table-wrapper .ant-table-tbody > tr:not(.ant-table-measure-row):hover > td,
+html[data-ui-style='supabase'] .ant-table-wrapper .ant-table-tbody > tr:not(.ant-table-measure-row):hover > td.ant-table-cell-fix-left,
+html[data-ui-style='supabase'] .ant-table-wrapper .ant-table-tbody > tr:not(.ant-table-measure-row):hover > td.ant-table-cell-fix-right {
+  background: var(--sb-surface-200) !important;
+}
+
+html[data-ui-style='supabase'] .ant-table-wrapper .ant-table-tbody > tr.ant-table-row-selected:not(.ant-table-measure-row) > td.ant-table-cell {
+  background: var(--sb-surface-200) !important;
+}
+
+html[data-ui-style='supabase'] .ant-table-wrapper .ant-table-tbody > tr:last-child:not(.ant-table-measure-row) > td {
+  border-bottom: 0 !important;
+}
+
+html[data-ui-style='supabase'] .table-page-fill .ant-table-pagination.ant-pagination {
+  margin: 0 !important;
+  padding: 12px 16px !important;
+  border-top: 1px solid var(--sb-border-default);
+  background: var(--sb-surface-100);
+}
+
+/* ============================================================================
+ * 6. Tags, Alerts, Tabs, Modals, Drawers, Dropdowns & Popovers
+ * ========================================================================== */
+
+html[data-ui-style='supabase'] .ant-tag {
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 18px;
+  padding: 1px 8px;
+  border: 1px solid var(--sb-border-strong);
+  background: var(--sb-surface-200);
+  color: var(--sb-fg-light);
+}
+
+html[data-ui-style='supabase'] .ant-tag-success,
+html[data-ui-style='supabase'] .ant-tag-green {
+  background: var(--sb-brand-soft);
+  border-color: var(--sb-brand-border);
+  color: var(--sb-brand-600);
+}
+
+html[data-ui-style='supabase'] .ant-tag-warning,
+html[data-ui-style='supabase'] .ant-tag-orange,
+html[data-ui-style='supabase'] .ant-tag-gold {
+  background: var(--sb-warning-soft);
+  border-color: var(--sb-warning-border);
+  color: var(--sb-warning);
+}
+
+html[data-ui-style='supabase'] .ant-tag-error,
+html[data-ui-style='supabase'] .ant-tag-red {
+  background: var(--sb-danger-soft);
+  border-color: var(--sb-danger-border);
+  color: var(--sb-danger);
+}
+
+html[data-ui-style='supabase'] .ant-alert {
+  border-radius: var(--sb-radius-card);
+  border: 1px solid var(--sb-border-default);
+  background: var(--sb-surface-100);
+  color: var(--sb-fg-default);
+  padding: 12px 16px;
+}
+
+html[data-ui-style='supabase'] .ant-tabs .ant-tabs-nav::before {
+  border-bottom: 1px solid var(--sb-border-default);
+}
+
+html[data-ui-style='supabase'] .ant-tabs .ant-tabs-tab {
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 8px 0;
+  color: var(--sb-fg-lighter);
+}
+
+html[data-ui-style='supabase'] .ant-tabs .ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: var(--sb-fg-default);
+}
+
+html[data-ui-style='supabase'] .ant-modal-content,
+html[data-ui-style='supabase'] .ant-drawer-content {
+  background: var(--sb-surface-100);
+  border: 1px solid var(--sb-border-overlay);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+}
+
+html[data-ui-style='supabase'] .ant-modal-header,
+html[data-ui-style='supabase'] .ant-drawer-header {
+  background: var(--sb-surface-100);
+  border-bottom: 1px solid var(--sb-border-default);
+}
+
+html[data-ui-style='supabase'] .ant-modal-footer,
+html[data-ui-style='supabase'] .ant-drawer-footer {
+  border-top: 1px solid var(--sb-border-default);
+}
+
+html[data-ui-style='supabase'] .ant-dropdown-menu,
+html[data-ui-style='supabase'] .ant-select-dropdown,
+html[data-ui-style='supabase'] .ant-popover-inner {
+  background: var(--sb-surface-100);
+  border: 1px solid var(--sb-border-overlay);
+  border-radius: var(--sb-radius-card);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+}
+
+html[data-ui-style='supabase'] .unilibs-nav-header--fixed {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--sb-sidebar) !important;
+}
+
+html[data-ui-style='supabase'] .unilibs-nav-sider .ant-menu-item-selected {
+  background: var(--sb-surface-200) !important;
+  color: var(--sb-fg-default) !important;
+  font-weight: 500;
+}
+
+html[data-ui-style='supabase'] .unilibs-content-surface {
+  border-radius: var(--sb-radius-card) !important;
+  border-color: var(--sb-border-default) !important;
+  background: var(--sb-surface-100) !important;
+}
+
+/* Keep list controls wrapping cleanly inside narrow viewports */
+html[data-ui-style='supabase'] .filter-card .ant-space-horizontal,
+html[data-ui-style='supabase'] .filter-card .ant-form-inline {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+html[data-ui-style='supabase'] .ant-table-content {
+  overflow-x: auto;
+}

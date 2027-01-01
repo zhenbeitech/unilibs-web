@@ -24,6 +24,11 @@ const PKGS = [
     dir: 'antd-patterns',
     sentinels: ['.lg\\:p-8', '.bg-background', '.border-border'],
   },
+  {
+    name: '@zhenbei/unilibs-shadcn-patterns',
+    dir: 'shadcn-patterns',
+    sentinels: ['.bg-background', '.border-border', '.text-foreground'],
+  },
 ];
 
 // shadcn 主题词汇表族（语义 token 全集）；类引用形态如 bg-accent / text-muted-foreground / border-border
@@ -103,4 +108,4 @@ if (failures.length > 0) {
   for (const f of failures) console.error(`  - ${f}`);
   process.exit(1);
 }
-console.log('✓ ui.css 完整性检查通过（antd-ui / antd-patterns / console-kit）');
+console.log('✓ ui.css 完整性检查通过（antd-ui / antd-patterns / console-kit / shadcn-patterns）');

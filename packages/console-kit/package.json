@@ -9,6 +9,7 @@
       "default": "./src/index.ts"
     },
     "./themes/airy.css": "./src/themes/airy.css",
+    "./themes/supabase.css": "./src/themes/supabase.css",
     "./themes/theme-packs.css": "./src/themes/theme-packs.css",
     "./tokens.css": "./src/tokens.css",
     "./ui.css": "./dist/ui.css",
@@ -21,6 +22,7 @@
     "prepack": "node ../../scripts/package-designs.mjs console"
   },
   "dependencies": {
+    "@base-ui/react": "^1.3.0",
     "@zhenbei/unilibs-icons": "workspace:*",
     "@zhenbei/unilibs-antd-ui": "workspace:*",
     "@zhenbei/unilibs-web-utils": "workspace:*",

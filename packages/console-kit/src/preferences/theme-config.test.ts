@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { theme as antdTheme } from 'antd';
 import type { MappingAlgorithm } from 'antd';
 
-import { AIRY_THEME_PACK, CLASSIC_THEME_PACK, CLERK_THEME_PACK, LINEAR_THEME_PACK } from './theme-packs';
+import { AIRY_THEME_PACK, CLASSIC_THEME_PACK, CLERK_THEME_PACK, LINEAR_THEME_PACK, SUPABASE_THEME_PACK } from './theme-packs';
 import { createUnilibsAlgorithms, createUnilibsThemeConfig } from './theme-config';
 
 function deriveTokens(algorithms: Array<MappingAlgorithm>) {
@@ -104,5 +104,70 @@ describe('createUnilibsThemeConfig', () => {
     const antdDark = deriveTokens([antdTheme.darkAlgorithm, antdTheme.compactAlgorithm]);
     expect(darkDerived.colorBgBase).toBe(antdDark.colorBgBase);
     expect(darkDerived.colorBgContainer).toBe(antdDark.colorBgContainer);
+  });
+
+  it('compiles supabase pack with 6/4/8px radius, 32px controlHeight, 48px header, and no compactAlgorithm on comfortable', () => {
+    const darkConfig = createUnilibsThemeConfig({
+      colorPrimary: '#3ecf8e',
+      compact: false,
+      isDarkMode: true,
+      themePack: SUPABASE_THEME_PACK,
+      density: 'comfortable',
+      radiusPreset: 'medium',
+      surfaceStyle: 'bordered',
+    });
+    const darkAlgorithms = Array.isArray(darkConfig.algorithm) ? darkConfig.algorithm : [darkConfig.algorithm];
+    expect(darkAlgorithms).not.toContain(antdTheme.compactAlgorithm);
+    expect(darkConfig.token?.colorBgLayout).toBe('#121212');
+    expect(darkConfig.token?.colorBgContainer).toBe('#1f1f1f');
+    expect(darkConfig.token?.borderRadius).toBe(6);
+    expect(darkConfig.token?.borderRadiusSM).toBe(4);
+    expect(darkConfig.token?.borderRadiusLG).toBe(8);
+    expect(darkConfig.token?.controlHeight).toBe(32);
+    expect(darkConfig.token?.controlHeightSM).toBe(26);
+    expect(darkConfig.token?.controlHeightLG).toBe(38);
+    expect(darkConfig.components?.Layout?.headerHeight).toBe(48);
+    expect(darkConfig.components?.Card?.bodyPadding).toBe(20);
+    expect(darkConfig.components?.Table?.cellPaddingBlock).toBe(11);
+    expect(darkConfig.components?.Tabs?.inkBarColor).toBe('#fafafa');
+
+    const lightConfig = createUnilibsThemeConfig({
+      colorPrimary: '#3ecf8e',
+      compact: false,
+      isDarkMode: false,
+      themePack: SUPABASE_THEME_PACK,
+      density: 'comfortable',
+      radiusPreset: 'medium',
+      surfaceStyle: 'bordered',
+    });
+    expect(lightConfig.token?.colorBgLayout).toBe('#f8f8f8');
+    expect(lightConfig.token?.colorBgContainer).toBe('#ffffff');
+    expect(lightConfig.components?.Tabs?.inkBarColor).toBe('#171717');
+  });
+
+  it('scales supabase radiusPreset (sharp=4, medium=6, round=10) and enables compactAlgorithm only on compact density', () => {
+    const sharp = createUnilibsThemeConfig({
+      colorPrimary: '#3ecf8e',
+      compact: true,
+      isDarkMode: true,
+      themePack: SUPABASE_THEME_PACK,
+      density: 'compact',
+      radiusPreset: 'sharp',
+    });
+    expect(sharp.token?.borderRadius).toBe(4);
+    expect(sharp.token?.controlHeight).toBe(28);
+    expect(Array.isArray(sharp.algorithm) ? sharp.algorithm : []).toContain(antdTheme.compactAlgorithm);
+
+    const round = createUnilibsThemeConfig({
+      colorPrimary: '#3ecf8e',
+      compact: false,
+      isDarkMode: true,
+      themePack: SUPABASE_THEME_PACK,
+      density: 'spacious',
+      radiusPreset: 'round',
+    });
+    expect(round.token?.borderRadius).toBe(10);
+    expect(round.token?.borderRadiusLG).toBe(12);
+    expect(round.token?.controlHeight).toBe(36);
   });
 });
