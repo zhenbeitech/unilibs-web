@@ -1109,8 +1109,9 @@ html[data-ui-style='classic'] .console-icon-rail .console-rail-btn[data-active='
 .console-shell-root .ant-pagination {
   margin-top: 16px !important;
 }
+html[data-content-width='fixed'],
 html[data-content-width='fixed'] .console-shell-root {
-  --console-content-width: 1440px;
+  --console-content-width: 1280px;
 }
 .console-shell-root :is(.console-domain-tab, .console-subnav-item, .console-rail-btn) {
   text-decoration: none;
@@ -1568,14 +1569,22 @@ html[data-content-width='fixed'] .console-shell-root {
   max-width: none;
 }
 
-html[data-content-width='fixed'] .console-sb-scaffold {
-  max-width: 1280px;
+html[data-content-width='fixed'] :is(
+  .console-sb-scaffold,
+  .console-sb-scaffold[data-scaffold-size='large'],
+  .console-sb-scaffold[data-scaffold-size='full'],
+  .console-sb-scaffold:has(.sb-scaffold-wide),
+  .console-sb-scaffold:has(.sb-scaffold-full)
+) {
+  max-width: var(--console-content-width, 1280px);
 }
 
-html[data-content-width='fixed'] .console-sb-scaffold[data-scaffold-size='large'],
-html[data-content-width='fixed'] .console-sb-scaffold:has(.sb-scaffold-wide),
-html[data-content-width='fixed'] .console-sb-scaffold:has([data-page-container][data-max-width='wide']) {
-  max-width: 1440px;
+html[data-content-width='fixed'] :is([data-page-container], [data-slot='page-container'], [data-slot='table-page'], [data-slot='detail-page-shell']) {
+  max-width: var(--console-content-width, 1280px);
+}
+
+html[data-content-width='fixed'] :is(.console-sb-scaffold, .console-classic-scaffold, .console-dual-content, .console-studio-canvas) :is([data-page-container], [data-slot='page-container'], [data-slot='table-page'], [data-slot='detail-page-shell']) {
+  max-width: none;
 }
 
 html[data-content-width='fluid'] .console-sb-scaffold,
@@ -2221,14 +2230,14 @@ html[data-content-width='fluid'] :is([data-page-container], [data-slot='page-con
   max-width: none;
 }
 
-html[data-content-width='fixed'] .console-classic-scaffold {
-  max-width: 1280px;
-}
-
-html[data-content-width='fixed'] .console-classic-scaffold[data-scaffold-size='large'],
-html[data-content-width='fixed'] .console-classic-scaffold:has(.sb-scaffold-wide),
-html[data-content-width='fixed'] .console-classic-scaffold:has([data-page-container][data-max-width='wide']) {
-  max-width: 1440px;
+html[data-content-width='fixed'] :is(
+  .console-classic-scaffold,
+  .console-classic-scaffold[data-scaffold-size='large'],
+  .console-classic-scaffold[data-scaffold-size='full'],
+  .console-classic-scaffold:has(.sb-scaffold-wide),
+  .console-classic-scaffold:has(.sb-scaffold-full)
+) {
+  max-width: var(--console-content-width, 1280px);
 }
 
 html[data-content-width='fluid'] .console-classic-scaffold,

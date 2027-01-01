@@ -272,4 +272,14 @@ describe('shadcn-patterns zero-AntD Base UI shells (Task 2)', () => {
       unmount();
     }
   });
+
+  it('locks fixed contentWidth uniformly to 1280px across all shells and page containers', () => {
+    const css = readFileSync(resolve(HERE, './shell.css'), 'utf8');
+    expect(css).toContain('--console-content-width: 1280px;');
+    expect(css).not.toContain('max-width: 1440px;\n}\n\nhtml[data-content-width=\'fluid\']');
+    expect(css).not.toMatch(/html\[data-content-width='fixed'\][^}]*1440px/);
+    expect(css).toContain(
+      "html[data-content-width='fixed'] :is(.console-sb-scaffold, .console-classic-scaffold, .console-dual-content, .console-studio-canvas) :is([data-page-container], [data-slot='page-container'], [data-slot='table-page'], [data-slot='detail-page-shell']) {\n  max-width: none;\n}",
+    );
+  });
 });
