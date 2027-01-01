@@ -52,7 +52,13 @@ function LayoutPicker({ preferences, registry = defaultNavRegistry }: ConsoleSet
       preview: (
         <svg aria-hidden='true' width='40' viewBox='0 0 40 26' fill='currentColor'>
           <rect width='40' height='26' rx='3' opacity='.1' />
-          {mode === 'dual-rail' ? (
+          {mode === 'supabase-studio' ? (
+            <>
+              <rect width='40' height='5' />
+              <rect y='6' width='7' height='20' opacity='.5' />
+              <rect x='8' y='6' width='9' height='20' opacity='.3' />
+            </>
+          ) : mode === 'dual-rail' ? (
             <>
               <rect width='5' height='26' />
               <rect x='6' width='9' height='26' opacity='.35' />

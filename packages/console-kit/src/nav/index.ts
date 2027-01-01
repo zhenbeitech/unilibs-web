@@ -22,3 +22,4 @@ export * from './nav-status';
 export * from './nav-brand';
 export * from './nav-tree';
 export * from './console-shell';
+export * from './supabase-studio-shell';

@@ -6,8 +6,10 @@ import { createNavLayoutRegistry, resolveNavLayout } from './registry';
 import { firstLeafPath, findNavModule, resolveActiveModuleKey } from './selection';
 import { isModifiedClick, NavMenu } from './nav-menu';
 import { NavHamburgerButton, NavOverlayDrawer } from './shell-shared';
+import { SupabaseStudioShell } from './supabase-studio-shell';
 
 export const modernShells = [
+  { mode: 'supabase-studio', label: 'Supabase 工作台' },
   { mode: 'dual-rail', label: '双轨工作台' },
   { mode: 'studio-top', label: '顶栏画布' },
 ] as const;
@@ -208,7 +210,7 @@ export function StudioTopShell(props: NavShellProps) {
 
 export function ConsoleShell({ mode, navLayout = 'classic', registry = defaultNavRegistry, ...props }: ConsoleShellProps) {
   const selected = mode === 'kit' ? resolveNavLayout(registry, navLayout) : undefined;
-  const Shell = selected?.Shell ?? (mode === 'dual-rail' ? DualRailShell : StudioTopShell);
+  const Shell = selected?.Shell ?? (mode === 'supabase-studio' ? SupabaseStudioShell : mode === 'dual-rail' ? DualRailShell : StudioTopShell);
   return (
     <div
       className='console-shell-root'
