@@ -427,6 +427,9 @@ importers:
 
   packages/console-kit:
     dependencies:
+      '@base-ui/react':
+        specifier: ^1.3.0
+        version: 1.8.0(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@zhenbei/unilibs-antd-ui':
         specifier: workspace:*
         version: link:../antd-ui

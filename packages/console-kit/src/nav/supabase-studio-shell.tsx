@@ -1,12 +1,29 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
-import { Dropdown, Tooltip } from 'antd';
 import { NavScrollModeProvider } from '@zhenbei/unilibs-antd-ui';
 import { DEFAULT_SIDEBAR_BEHAVIOR, type SidebarBehavior } from '@zhenbei/unilibs-web-utils';
-import type { MenuProps } from 'antd';
+import type { MouseEvent } from 'react';
 import type { NavMenuNode, NavShellProps } from './contracts';
 import { firstLeafPath, findNavModule, resolveActiveModuleKey } from './selection';
-import { isModifiedClick, NavMenu } from './nav-menu';
-import { NavHamburgerButton, NavOverlayDrawer } from './shell-shared';
+import {
+  ShellCollapsible,
+  ShellCollapsibleContent,
+  ShellCollapsibleTrigger,
+  ShellDropdownMenu,
+  ShellDropdownMenuContent,
+  ShellDropdownMenuGroup,
+  ShellDropdownMenuLabel,
+  ShellDropdownMenuRadioGroup,
+  ShellDropdownMenuRadioItem,
+  ShellDropdownMenuSeparator,
+  ShellDropdownMenuTrigger,
+  ShellMobileNavTree,
+  ShellNavToggleButton,
+  ShellSheet,
+  ShellTooltip,
+  ShellTooltipProvider,
+  collectNavAncestorKeys,
+  isNavLinkActive,
+} from './primitives/shell-primitives';
 
 const DEFAULT_SIDEBAR_BEHAVIOR_STORAGE_KEY = 'unilibs.supabase.sidebarBehavior';
 const DEFAULT_FILTER_THRESHOLD = 10;
@@ -20,6 +37,10 @@ export interface SupabaseStudioShellProps extends NavShellProps {
   filterThreshold?: number;
   /** 内容 Scaffold 居中最大宽度档位（default: 1200px, large: 1440px, full: 不限宽） */
   scaffoldSize?: 'default' | 'large' | 'full';
+}
+
+function isModifiedClick(event: MouseEvent<HTMLElement>): boolean {
+  return event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
 }
 
 function readStoredBehavior(storageKey: string): SidebarBehavior {
@@ -56,28 +77,12 @@ function countLeaves(nodes: ReadonlyArray<NavMenuNode>): number {
   return count;
 }
 
-function collectAncestorKeys(nodes: ReadonlyArray<NavMenuNode>, activeKey: string | undefined): Array<string> {
-  if (!activeKey) return [];
-  for (const node of nodes) {
-    if (node.children?.length) {
-      const childPath = collectAncestorKeys(node.children, activeKey);
-      if (childPath.length > 0) {
-        return [node.key, ...childPath];
-      }
-      if (node.key === activeKey) return [node.key];
-    } else if (isLinkActive(node.key, activeKey)) {
-      return [node.key];
-    }
-  }
-  return [];
-}
-
 function filterMenuNodes(nodes: ReadonlyArray<NavMenuNode>, query: string): Array<NavMenuNode> {
   const q = query.trim().toLowerCase();
   if (!q) return [...nodes];
   const result: Array<NavMenuNode> = [];
   for (const node of nodes) {
-    const labelMatches = node.label.toLowerCase().includes(q) || node.key.toLowerCase().includes(q);
+    const labelMatches = node.label.toLowerCase().includes(q) || (!node.children?.length && node.key.toLowerCase().includes(q));
     if (node.children?.length) {
       if (labelMatches) {
         result.push(node);
@@ -92,11 +97,6 @@ function filterMenuNodes(nodes: ReadonlyArray<NavMenuNode>, query: string): Arra
     }
   }
   return result;
-}
-
-function isLinkActive(nodeKey: string, activeKey?: string): boolean {
-  if (!activeKey) return false;
-  return nodeKey === activeKey || (nodeKey !== '/' && activeKey.startsWith(`${nodeKey}/`));
 }
 
 function PanelLeftDashedIcon() {
@@ -181,33 +181,31 @@ function NestedSubTree({
         if (node.children?.length) {
           const isOpen = forceExpand || expandedFolders.has(node.key);
           return (
-            <div key={node.key} className='console-sb-tree-folder'>
-              <button
-                type='button'
-                className='console-sb-tree-trigger'
-                aria-expanded={isOpen}
-                onClick={() => onToggleFolder(node.key)}
-              >
+            <ShellCollapsible
+              key={node.key}
+              className='console-sb-tree-folder'
+              open={isOpen}
+              onOpenChange={() => onToggleFolder(node.key)}
+            >
+              <ShellCollapsibleTrigger className='console-sb-tree-trigger'>
                 <ChevronRightIcon open={isOpen} />
                 <span className='console-sb-item-text'>{node.label}</span>
-              </button>
-              {isOpen ? (
-                <div className='console-sb-tree-children'>
-                  <NestedSubTree
-                    nodes={node.children}
-                    activeKey={activeKey}
-                    onActivate={onActivate}
-                    expandedFolders={expandedFolders}
-                    onToggleFolder={onToggleFolder}
-                    forceExpand={forceExpand}
-                  />
-                </div>
-              ) : null}
-            </div>
+              </ShellCollapsibleTrigger>
+              <ShellCollapsibleContent className='console-sb-tree-children'>
+                <NestedSubTree
+                  nodes={node.children}
+                  activeKey={activeKey}
+                  onActivate={onActivate}
+                  expandedFolders={expandedFolders}
+                  onToggleFolder={onToggleFolder}
+                  forceExpand={forceExpand}
+                />
+              </ShellCollapsibleContent>
+            </ShellCollapsible>
           );
         }
 
-        const active = isLinkActive(node.key, activeKey);
+        const active = isNavLinkActive(node.key, activeKey);
         return (
           <a
             key={node.key}
@@ -230,10 +228,10 @@ function NestedSubTree({
 }
 
 /**
- * Supabase Studio 三段式多级导航壳层：
+ * Supabase Studio 三段式多级导航壳层（基于 Base UI + shadcn 语义原语，零 AntD 依赖）：
  * - 全宽 48px 实色顶栏
- * - 左侧一级主栏（支持展开 208px / 折叠 48px / 悬停展开 3 态 + 左下角控制按钮 + 1px 分组横线）
- * - 二级语境面板（224px，支持 2 级等宽分组标题 + 组间 1px 横线 + 3 级+ 可折叠目录树 + 长菜单自动过滤）
+ * - 左侧一级主栏（支持展开 208px / 折叠 48px / 悬停展开 3 态 + 左下角 Base UI RadioMenu 控制 + 1px 分组横线）
+ * - 二级语境面板（224px，支持 2 级等宽分组标题 + 组间 1px 横线 + Base UI Collapsible 3 级+ 目录树 + 长菜单自动过滤）
  * - 居中 Scaffold 主内容滚动画布（NavScrollMode = 'page'）
  */
 export function SupabaseStudioShell({
@@ -247,8 +245,6 @@ export function SupabaseStudioShell({
   onCollapsedChange,
   content,
   fallback,
-  theme,
-  navRegionsTheme,
   breadcrumb,
   sidebarBehavior: controlledBehavior,
   onSidebarBehaviorChange,
@@ -295,7 +291,7 @@ export function SupabaseStudioShell({
     setFilterText('');
   }, [activeModule?.key]);
 
-  const activeAncestors = useMemo(() => new Set(collectAncestorKeys(activeChildren, activeKey)), [activeChildren, activeKey]);
+  const activeAncestors = useMemo(() => new Set(collectNavAncestorKeys(activeChildren, activeKey)), [activeChildren, activeKey]);
 
   // Clear stale manual-collapse overrides for active ancestors whenever route changes
   useEffect(() => {
@@ -338,8 +334,6 @@ export function SupabaseStudioShell({
     [activeChildren, filterText, showInlineFilter],
   );
 
-  // Normalize secondary panel into groups: top-level nodes with children become section groups;
-  // stray top-level leaves gather into an untitled leading group.
   const secondaryGroups = useMemo(() => {
     const groups: Array<{ id: string; title?: string; items: Array<NavMenuNode> }> = [];
     let looseLeaves: Array<NavMenuNode> = [];
@@ -366,221 +360,225 @@ export function SupabaseStudioShell({
   const isPrimaryOpen = behavior === 'expanded' || (behavior === 'expandable' && (hoverExpanded || focusExpanded || behaviorMenuOpen));
   const closeMobile = () => onOverlayOpenChange(false);
 
-  const behaviorMenuItems: MenuProps['items'] = [
-    { key: 'title', type: 'group', label: '侧栏控制' },
-    { type: 'divider' },
-    { key: 'expanded', label: behavior === 'expanded' ? '✓ 展开' : '展开', onClick: () => setBehavior('expanded') },
-    { key: 'collapsed', label: behavior === 'collapsed' ? '✓ 折叠' : '折叠', onClick: () => setBehavior('collapsed') },
-    { key: 'expandable', label: behavior === 'expandable' ? '✓ 悬停展开' : '悬停展开', onClick: () => setBehavior('expandable') },
-  ];
-
   return (
-    <div className='console-sb-shell' data-sidebar-behavior={behavior}>
-      {!desktop ? (
-        <NavOverlayDrawer open={overlayOpen} onClose={closeMobile} themeConfig={navRegionsTheme?.sidebar} brand={brand}>
-          {headerSlots?.leading ? <div className='console-sb-mobile-context'>{headerSlots.leading}</div> : null}
-          {fallback ?? (
-            <NavMenu
-              nodes={menu}
-              activeKey={activeKey}
-              theme={theme}
-              onActivate={(key) => {
-                closeMobile();
-                onActivate(key);
-              }}
-            />
-          )}
-        </NavOverlayDrawer>
-      ) : null}
-
-      {/* Full-width 48px solid topbar */}
-      <header className='console-sb-topbar'>
-        <div className='console-sb-topbar-left'>
-          {!desktop ? (
-            <NavHamburgerButton
-              screenMode={screenMode}
-              collapsed={collapsed}
-              overlayOpen={overlayOpen}
-              onToggle={() => onOverlayOpenChange(!overlayOpen)}
-            />
-          ) : null}
-          {brand}
-          {headerSlots?.leading}
-          {desktop && hasSecondaryPanel && collapsed ? (
-            <Tooltip title='展开子菜单'>
-              <button
-                type='button'
-                className='console-sb-icon-btn'
-                aria-label='展开子菜单'
-                onClick={() => onCollapsedChange(false)}
-              >
-                <PanelLeftOpenIcon />
-              </button>
-            </Tooltip>
-          ) : null}
-        </div>
-        {headerSlots?.center || breadcrumb ? <div className='console-sb-topbar-center'>{headerSlots?.center ?? breadcrumb}</div> : null}
-        <div className='console-sb-topbar-right'>{headerSlots?.trailing}</div>
-      </header>
-
-      {/* Below topbar: Level-1 primary sidebar + Level-2 contextual panel + scrollable main scaffold */}
-      <div className='console-sb-body'>
-        {desktop ? (
-          <div className='console-sb-primary-slot' data-sidebar-behavior={behavior}>
-            <aside
-              className='console-sb-primary'
-              aria-label='主业务域导航'
-              data-sidebar-behavior={behavior}
-              data-sidebar-open={isPrimaryOpen}
-              onMouseEnter={() => {
-                if (behavior === 'expandable') setHoverExpanded(true);
-              }}
-              onMouseLeave={() => {
-                if (behavior === 'expandable') setHoverExpanded(false);
-              }}
-              onFocus={() => {
-                if (behavior === 'expandable') setFocusExpanded(true);
-              }}
-              onBlur={(event) => {
-                if (behavior === 'expandable' && !event.currentTarget.contains(event.relatedTarget as Node | null)) {
-                  setFocusExpanded(false);
-                }
-              }}
-            >
-              <nav className='console-sb-primary-nav'>
-                {fallback ??
-                  menu.map((node, index) => {
-                    const href = firstLeafPath(node);
-                    if (!href) return null;
-                    const prevSection = index > 0 ? menu[index - 1]?.section : undefined;
-                    const showDivider = index > 0 && Boolean(node.section || prevSection) && node.section !== prevSection;
-                    const isActive = node === activeModule;
-                    const link = (
-                      <a
-                        href={href}
-                        className='console-sb-primary-item'
-                        aria-label={node.label}
-                        data-active={isActive}
-                        aria-current={isActive ? 'location' : undefined}
-                        onClick={(event) => {
-                          if (isModifiedClick(event)) return;
-                          event.preventDefault();
-                          if (node.children?.length && collapsed) onCollapsedChange(false);
-                          onActivate(href);
-                        }}
-                      >
-                        <span className='console-sb-primary-icon'>{node.icon ?? node.label.slice(0, 1)}</span>
-                        {isPrimaryOpen ? <span className='console-sb-item-text'>{node.label}</span> : null}
-                      </a>
-                    );
-
-                    return (
-                      <Fragment key={node.key}>
-                        {showDivider ? <div className='console-sb-primary-divider' role='separator' /> : null}
-                        {!isPrimaryOpen ? (
-                          <Tooltip title={node.label} placement='right'>
-                            {link}
-                          </Tooltip>
-                        ) : (
-                          link
-                        )}
-                      </Fragment>
-                    );
-                  })}
-              </nav>
-
-              <div className='console-sb-primary-footer'>
-                <Dropdown
-                  menu={{ items: behaviorMenuItems }}
-                  trigger={['click']}
-                  placement='topLeft'
-                  open={behaviorMenuOpen}
-                  onOpenChange={setBehaviorMenuOpen}
-                >
-                  <button
-                    type='button'
-                    className='console-sb-icon-btn'
-                    aria-label='侧栏显示模式'
-                    title='侧栏显示模式'
-                  >
-                    <PanelLeftDashedIcon />
-                  </button>
-                </Dropdown>
-                {headerSlots?.railFooter}
-              </div>
-            </aside>
-          </div>
+    <ShellTooltipProvider>
+      <div className='console-sb-shell' data-slot='supabase-studio-shell' data-sidebar-behavior={behavior}>
+        {!desktop ? (
+          <ShellSheet open={overlayOpen} onOpenChange={onOverlayOpenChange} side='left' brand={brand} title='导航菜单'>
+            {headerSlots?.leading ? <div className='console-sb-mobile-context'>{headerSlots.leading}</div> : null}
+            {fallback ?? (
+              <ShellMobileNavTree
+                nodes={menu}
+                activeKey={activeKey}
+                onActivate={(key) => {
+                  closeMobile();
+                  onActivate(key);
+                }}
+              />
+            )}
+          </ShellSheet>
         ) : null}
 
-        {showSecondaryPanel && activeModule ? (
-          <aside className='console-sb-secondary' aria-label={activeModule.label}>
-            <div className='console-sb-secondary-head'>
-              <span className='console-sb-secondary-title'>{activeModule.label}</span>
-              <Tooltip title='收起子菜单'>
+        {/* Full-width 48px solid topbar */}
+        <header className='console-sb-topbar' data-slot='shell-topbar'>
+          <div className='console-sb-topbar-left'>
+            {!desktop ? (
+              <ShellNavToggleButton
+                expanded={overlayOpen}
+                onClick={() => onOverlayOpenChange(!overlayOpen)}
+              />
+            ) : null}
+            {brand}
+            {headerSlots?.leading}
+            {desktop && hasSecondaryPanel && collapsed ? (
+              <ShellTooltip title='展开子菜单' side='bottom'>
                 <button
                   type='button'
                   className='console-sb-icon-btn'
-                  aria-label='收起子菜单'
-                  onClick={() => onCollapsedChange(true)}
+                  aria-label='展开子菜单'
+                  onClick={() => onCollapsedChange(false)}
                 >
-                  <PanelLeftCloseIcon />
+                  <PanelLeftOpenIcon />
                 </button>
-              </Tooltip>
-            </div>
-
-            {showInlineFilter ? (
-              <div className='console-sb-filter'>
-                <span className='console-sb-filter-icon'>
-                  <SearchMiniIcon />
-                </span>
-                <input
-                  type='text'
-                  className='console-sb-filter-input'
-                  value={filterText}
-                  onChange={(event) => setFilterText(event.target.value)}
-                  placeholder='筛选菜单...'
-                  aria-label='筛选菜单'
-                />
-                {filterText ? (
-                  <button type='button' className='console-sb-filter-clear' aria-label='清空菜单筛选' onClick={() => setFilterText('')}>
-                    ×
-                  </button>
-                ) : null}
-              </div>
+              </ShellTooltip>
             ) : null}
-
-            <div className='console-sb-secondary-body'>
-              {secondaryGroups.length === 0 ? (
-                <div className='console-sb-empty'>无匹配菜单</div>
-              ) : (
-                secondaryGroups.map((group, idx) => (
-                  <Fragment key={group.id}>
-                    {idx > 0 ? <div className='console-sb-group-divider' role='separator' /> : null}
-                    <div className='console-sb-group'>
-                      {group.title ? <div className='console-sb-group-title'>{group.title}</div> : null}
-                      <NestedSubTree
-                        nodes={group.items}
-                        activeKey={activeKey}
-                        onActivate={onActivate}
-                        expandedFolders={expandedFolders}
-                        onToggleFolder={handleToggleFolder}
-                        forceExpand={Boolean(filterText.trim())}
-                      />
-                    </div>
-                  </Fragment>
-                ))
-              )}
-            </div>
-          </aside>
-        ) : null}
-
-        <main className='console-sb-main ant-layout-content' data-nav-scroll-mode='page'>
-          <div className='console-sb-scaffold' data-scaffold-size={scaffoldSize}>
-            {headerSlots?.contentTop}
-            <NavScrollModeProvider value='page'>{content}</NavScrollModeProvider>
           </div>
-        </main>
+          {headerSlots?.center || breadcrumb ? <div className='console-sb-topbar-center'>{headerSlots?.center ?? breadcrumb}</div> : null}
+          <div className='console-sb-topbar-right'>{headerSlots?.trailing}</div>
+        </header>
+
+        {/* Below topbar: Level-1 primary sidebar + Level-2 contextual panel + scrollable main scaffold */}
+        <div className='console-sb-body'>
+          {desktop ? (
+            <div className='console-sb-primary-slot' data-sidebar-behavior={behavior}>
+              <aside
+                className='console-sb-primary'
+                data-slot='shell-primary-sidebar'
+                aria-label='主业务域导航'
+                data-sidebar-behavior={behavior}
+                data-sidebar-open={isPrimaryOpen}
+                onMouseEnter={() => {
+                  if (behavior === 'expandable') setHoverExpanded(true);
+                }}
+                onMouseLeave={() => {
+                  if (behavior === 'expandable') setHoverExpanded(false);
+                }}
+                onFocus={() => {
+                  if (behavior === 'expandable') setFocusExpanded(true);
+                }}
+                onBlur={(event) => {
+                  if (behavior === 'expandable' && !event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                    setFocusExpanded(false);
+                  }
+                }}
+              >
+                <nav className='console-sb-primary-nav'>
+                  {fallback ??
+                    menu.map((node, index) => {
+                      const href = firstLeafPath(node);
+                      if (!href) return null;
+                      const prevSection = index > 0 ? menu[index - 1]?.section : undefined;
+                      const showDivider = index > 0 && Boolean(node.section || prevSection) && node.section !== prevSection;
+                      const isActive = node === activeModule;
+                      const link = (
+                        <a
+                          href={href}
+                          className='console-sb-primary-item'
+                          aria-label={node.label}
+                          data-active={isActive}
+                          aria-current={isActive ? 'location' : undefined}
+                          onClick={(event) => {
+                            if (isModifiedClick(event)) return;
+                            event.preventDefault();
+                            if (node.children?.length && collapsed) onCollapsedChange(false);
+                            onActivate(href);
+                          }}
+                        >
+                          <span className='console-sb-primary-icon'>{node.icon ?? node.label.slice(0, 1)}</span>
+                          {isPrimaryOpen ? <span className='console-sb-item-text'>{node.label}</span> : null}
+                        </a>
+                      );
+
+                      return (
+                        <Fragment key={node.key}>
+                          {showDivider ? <div className='console-sb-primary-divider' role='separator' /> : null}
+                          <ShellTooltip title={node.label} side='right' disabled={isPrimaryOpen}>
+                            {link}
+                          </ShellTooltip>
+                        </Fragment>
+                      );
+                    })}
+                </nav>
+
+                <div className='console-sb-primary-footer'>
+                  <ShellDropdownMenu open={behaviorMenuOpen} onOpenChange={setBehaviorMenuOpen}>
+                    <ShellDropdownMenuTrigger
+                      render={
+                        <button
+                          type='button'
+                          className='console-sb-icon-btn'
+                          aria-label='侧栏显示模式'
+                          title='侧栏显示模式'
+                        />
+                      }
+                    >
+                      <PanelLeftDashedIcon />
+                    </ShellDropdownMenuTrigger>
+                    <ShellDropdownMenuContent side='top' align='start' sideOffset={8}>
+                      <ShellDropdownMenuGroup>
+                        <ShellDropdownMenuLabel>侧栏控制</ShellDropdownMenuLabel>
+                        <ShellDropdownMenuSeparator />
+                        <ShellDropdownMenuRadioGroup
+                          value={behavior}
+                          onValueChange={(nextValue) => {
+                            if (nextValue === 'expanded' || nextValue === 'collapsed' || nextValue === 'expandable') {
+                              setBehavior(nextValue);
+                            }
+                          }}
+                        >
+                          <ShellDropdownMenuRadioItem value='expanded'>展开</ShellDropdownMenuRadioItem>
+                          <ShellDropdownMenuRadioItem value='collapsed'>折叠</ShellDropdownMenuRadioItem>
+                          <ShellDropdownMenuRadioItem value='expandable'>悬停展开</ShellDropdownMenuRadioItem>
+                        </ShellDropdownMenuRadioGroup>
+                      </ShellDropdownMenuGroup>
+                    </ShellDropdownMenuContent>
+                  </ShellDropdownMenu>
+                  {headerSlots?.railFooter}
+                </div>
+              </aside>
+            </div>
+          ) : null}
+
+          {showSecondaryPanel && activeModule ? (
+            <aside className='console-sb-secondary' data-slot='shell-secondary-sidebar' aria-label={activeModule.label}>
+              <div className='console-sb-secondary-head'>
+                <span className='console-sb-secondary-title'>{activeModule.label}</span>
+                <ShellTooltip title='收起子菜单' side='bottom'>
+                  <button
+                    type='button'
+                    className='console-sb-icon-btn'
+                    aria-label='收起子菜单'
+                    onClick={() => onCollapsedChange(true)}
+                  >
+                    <PanelLeftCloseIcon />
+                  </button>
+                </ShellTooltip>
+              </div>
+
+              {showInlineFilter ? (
+                <div className='console-sb-filter'>
+                  <span className='console-sb-filter-icon'>
+                    <SearchMiniIcon />
+                  </span>
+                  <input
+                    type='text'
+                    className='console-sb-filter-input'
+                    value={filterText}
+                    onChange={(event) => setFilterText(event.target.value)}
+                    placeholder='筛选菜单...'
+                    aria-label='筛选菜单'
+                  />
+                  {filterText ? (
+                    <button type='button' className='console-sb-filter-clear' aria-label='清空菜单筛选' onClick={() => setFilterText('')}>
+                      ×
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
+
+              <div className='console-sb-secondary-body'>
+                {secondaryGroups.length === 0 ? (
+                  <div className='console-sb-empty'>无匹配菜单</div>
+                ) : (
+                  secondaryGroups.map((group, idx) => (
+                    <Fragment key={group.id}>
+                      {idx > 0 ? <div className='console-sb-group-divider' role='separator' /> : null}
+                      <div className='console-sb-group'>
+                        {group.title ? <div className='console-sb-group-title'>{group.title}</div> : null}
+                        <NestedSubTree
+                          nodes={group.items}
+                          activeKey={activeKey}
+                          onActivate={onActivate}
+                          expandedFolders={expandedFolders}
+                          onToggleFolder={handleToggleFolder}
+                          forceExpand={Boolean(filterText.trim())}
+                        />
+                      </div>
+                    </Fragment>
+                  ))
+                )}
+              </div>
+            </aside>
+          ) : null}
+
+          <main className='console-sb-main ant-layout-content' data-slot='shell-main' data-nav-scroll-mode='page'>
+            <div className='console-sb-scaffold' data-scaffold-size={scaffoldSize}>
+              {headerSlots?.contentTop}
+              <NavScrollModeProvider value='page'>{content}</NavScrollModeProvider>
+            </div>
+          </main>
+        </div>
       </div>
-    </div>
+    </ShellTooltipProvider>
   );
 }

@@ -1557,3 +1557,228 @@ html[data-content-width='fixed'] .console-shell-root {
   outline: 2px solid var(--sb-fg-default, var(--ant-color-text, #171717));
   outline-offset: -2px;
 }
+
+/* ============================================================================
+ * 7. Base UI + shadcn Standardized Shell Primitives (.console-shell-*)
+ *    Headless Base UI portals styled via semantic CSS vars and stacked above
+ *    AntD overlays (--z-modal: 1050, --z-popover: 1060, --z-tooltip: 1070).
+ * ========================================================================== */
+
+.console-shell-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.console-shell-portal-tooltip {
+  z-index: var(--z-tooltip, 1070);
+}
+
+.console-shell-tooltip {
+  padding: 5px 9px;
+  border-radius: var(--sb-radius-sm, 4px);
+  border: 1px solid var(--sb-border-overlay, var(--console-border-strong, rgba(255, 255, 255, 0.14)));
+  background: var(--sb-surface-200, var(--console-text, #171717));
+  color: var(--sb-fg-default, var(--console-surface, #fafafa));
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.console-shell-tooltip[data-starting-style],
+.console-shell-tooltip[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+.console-shell-portal-popover {
+  z-index: var(--z-popover, 1060);
+  outline: none;
+}
+
+.console-shell-menu {
+  min-width: 152px;
+  padding: 4px;
+  border-radius: var(--sb-radius-card, var(--console-radius-card, 8px));
+  border: 1px solid var(--sb-border-overlay, var(--console-border-strong, #dfdfdf));
+  background: var(--sb-surface-100, var(--console-surface, #ffffff));
+  color: var(--sb-fg-default, var(--console-text, #171717));
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  outline: none;
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.console-shell-menu[data-starting-style],
+.console-shell-menu[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.97);
+}
+
+.console-shell-menu-label {
+  padding: 6px 10px 4px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--sb-fg-lighter, var(--console-text-muted, #666666));
+}
+
+.console-shell-menu-separator {
+  height: 1px;
+  margin: 4px -4px;
+  background: var(--sb-border-default, var(--console-border, #dfdfdf));
+}
+
+.console-shell-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: var(--sb-radius-control, 6px);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--sb-fg-light, var(--console-text-secondary, #525252));
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  transition: background-color 100ms ease, color 100ms ease;
+}
+
+.console-shell-menu-item:hover,
+.console-shell-menu-item[data-highlighted] {
+  background: var(--sb-surface-200, var(--console-surface-subtle, #f3f3f3));
+  color: var(--sb-fg-default, var(--console-text, #171717));
+}
+
+.console-shell-menu-radio-item {
+  padding-left: 8px;
+}
+
+.console-shell-menu-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--sb-brand, var(--console-accent, #3ecf8e));
+}
+
+.console-shell-menu-item-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.console-shell-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal-backdrop, 1040);
+  background: rgba(0, 0, 0, 0.45);
+  transition: opacity 160ms ease;
+}
+
+.console-shell-sheet-backdrop[data-starting-style],
+.console-shell-sheet-backdrop[data-ending-style] {
+  opacity: 0;
+}
+
+.console-shell-sheet {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  z-index: var(--z-modal, 1050);
+  width: min(296px, 84vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--sb-sidebar, var(--console-surface, #fcfcfc));
+  color: var(--sb-fg-default, var(--console-text, #171717));
+  border-right: 1px solid var(--sb-border-default, var(--console-border, #dfdfdf));
+  box-shadow: 12px 0 36px rgba(0, 0, 0, 0.28);
+  outline: none;
+  transition: transform 180ms ease, opacity 160ms ease;
+}
+
+.console-shell-sheet[data-side='left'] {
+  left: 0;
+}
+
+.console-shell-sheet[data-side='right'] {
+  right: 0;
+  border-right: 0;
+  border-left: 1px solid var(--sb-border-default, var(--console-border, #dfdfdf));
+}
+
+.console-shell-sheet[data-side='left'][data-starting-style],
+.console-shell-sheet[data-side='left'][data-ending-style] {
+  transform: translateX(-100%);
+  opacity: 0;
+}
+
+.console-shell-sheet[data-side='right'][data-starting-style],
+.console-shell-sheet[data-side='right'][data-ending-style] {
+  transform: translateX(100%);
+  opacity: 0;
+}
+
+.console-shell-sheet-header {
+  height: 48px;
+  flex-shrink: 0;
+  padding: 0 12px 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--sb-border-default, var(--console-border, #dfdfdf));
+}
+
+.console-shell-sheet-brand {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.console-shell-sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.console-shell-mobile-nav {
+  padding: 10px 10px 24px;
+}
+
+.console-subnav-nested {
+  margin-top: 4px;
+}
+
+.console-subnav-nested-trigger {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.console-subnav-nested-children {
+  padding-left: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .console-sb-primary,
+  .console-sb-chevron,
+  .console-shell-sheet,
+  .console-shell-sheet-backdrop,
+  .console-shell-menu,
+  .console-shell-tooltip {
+    transition: none !important;
+  }
+}
