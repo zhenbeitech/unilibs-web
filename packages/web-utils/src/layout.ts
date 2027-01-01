@@ -9,6 +9,16 @@ export type LayoutScreenMode = 'mobile' | 'tablet' | 'desktop';
  */
 export type LayoutScrollMode = 'page' | 'viewport';
 
+/**
+ * 一级侧栏交互形态（Supabase Studio 3-state sidebar contract）：
+ * - expanded：常驻展开（图标 + 文字）
+ * - collapsed：折叠仅图标
+ * - expandable：默认折叠，鼠标移入平滑悬浮展开
+ */
+export type SidebarBehavior = 'expanded' | 'collapsed' | 'expandable';
+
+export const DEFAULT_SIDEBAR_BEHAVIOR: SidebarBehavior = 'expanded';
+
 export const SIDEBAR_EXPANDED_WIDTH = 208;
 export const SIDEBAR_COLLAPSED_WIDTH = 80;
 export const MOBILE_MAX_WIDTH = 767;

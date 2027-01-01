@@ -2,13 +2,16 @@ import { describe, expect, it } from 'vitest';
 
 import {
   DEFAULT_THEME_SETTINGS_STORAGE_KEY,
+  MODERN_COLOR_PRESETS,
   THEME_SETTINGS_STORAGE_VERSION,
   defaultSettings,
   legacyLayoutToNavLayout,
   legacyLayoutToNavLayoutV1,
   persistThemeSettings,
   readStoredThemeSettings,
+  type BuiltinThemePackId,
 } from './preferences';
+import { DEFAULT_SIDEBAR_BEHAVIOR, type SidebarBehavior } from './layout';
 
 /** node 环境无 localStorage，用内存版 Storage 桩验证读写闭环 */
 function createMemoryStorage(): Storage {
@@ -105,5 +108,19 @@ describe('preferences · 一次性纠偏（settingsVersion，与 kit 读路径�
     const raw = JSON.parse(storage.getItem('k')!) as { settingsVersion?: number };
     expect(raw.settingsVersion).toBe(THEME_SETTINGS_STORAGE_VERSION);
     expect(THEME_SETTINGS_STORAGE_VERSION).toBe(4);
+  });
+});
+
+describe('supabase theme & sidebar behavior contracts', () => {
+  it('supports supabase builtin theme pack id and emerald color preset first', () => {
+    const id: BuiltinThemePackId = 'supabase';
+    expect(id).toBe('supabase');
+    expect(MODERN_COLOR_PRESETS[0]).toEqual({ key: 'Supabase 翠绿', color: '#3ecf8e' });
+  });
+
+  it('exports 3-state SidebarBehavior contract defaulting to expanded', () => {
+    const modes: ReadonlyArray<SidebarBehavior> = ['expanded', 'collapsed', 'expandable'];
+    expect(modes).toHaveLength(3);
+    expect(DEFAULT_SIDEBAR_BEHAVIOR).toBe('expanded');
   });
 });

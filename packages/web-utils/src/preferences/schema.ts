@@ -7,7 +7,7 @@ export type NavTheme = 'light' | 'dark';
 export type LayoutMode = 'side' | 'top' | 'mix';
 export type ContentWidth = 'Fluid' | 'Fixed';
 
-export type BuiltinThemePackId = 'clerk' | 'linear' | 'stripe' | 'classic' | 'airy' | 'studio';
+export type BuiltinThemePackId = 'supabase' | 'clerk' | 'linear' | 'stripe' | 'classic' | 'airy' | 'studio';
 export type UiStyleId = BuiltinThemePackId | (string & {});
 
 export type UiDensity = 'compact' | 'comfortable' | 'spacious';
@@ -227,6 +227,7 @@ export const THEME_COLOR_PRESETS = [
 ] as const;
 
 export const MODERN_COLOR_PRESETS = [
+  { key: 'Supabase 翠绿', color: '#3ecf8e' },
   { key: '电光紫', color: '#6c47ff' },
   { key: '极简黑', color: '#18181b' },
   { key: '靛蓝', color: '#635bff' },
