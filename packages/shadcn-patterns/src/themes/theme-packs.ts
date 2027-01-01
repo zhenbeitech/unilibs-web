@@ -115,7 +115,7 @@ export const DEFAULT_SHADCN_THEME_SETTINGS: ShadcnThemeSettings = {
   density: SUPABASE_THEME_PACK.defaults.density,
   surfaceStyle: SUPABASE_THEME_PACK.defaults.surfaceStyle,
   navLayout: 'supabase-studio',
-  contentWidth: 'fixed',
+  contentWidth: 'fluid',
 };
 
 const VALID_PACK_IDS = new Set<string>(SHADCN_THEME_PACKS.map((p) => p.id));
@@ -172,7 +172,8 @@ export function coerceShadcnThemeSettings(
     ? obj.colorPrimary
     : pack.defaults.colorPrimary;
 
-  const contentWidth = obj.contentWidth === 'fluid' || obj.contentWidth === 'fixed' ? obj.contentWidth : defaults.contentWidth;
+  const normalizedWidth = typeof obj.contentWidth === 'string' ? obj.contentWidth.toLowerCase() : '';
+  const contentWidth = normalizedWidth === 'fluid' || normalizedWidth === 'fixed' ? normalizedWidth : defaults.contentWidth;
 
   return {
     uiStyle,

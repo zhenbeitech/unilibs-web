@@ -1534,7 +1534,11 @@ html[data-content-width='fixed'] .console-shell-root {
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 28px 32px 56px;
+  padding: 20px 24px 40px;
+}
+
+.console-sb-scaffold [data-slot='page-container'] {
+  padding: 0;
 }
 
 .console-sb-scaffold[data-scaffold-size='large'],
@@ -1547,9 +1551,26 @@ html[data-content-width='fixed'] .console-shell-root {
   max-width: none;
 }
 
+html[data-content-width='fixed'] .console-sb-scaffold {
+  max-width: 1280px;
+}
+
+html[data-content-width='fixed'] .console-sb-scaffold[data-scaffold-size='large'],
+html[data-content-width='fixed'] .console-sb-scaffold:has(.sb-scaffold-wide),
+html[data-content-width='fixed'] .console-sb-scaffold:has([data-slot='page-container'][data-max-width='wide']) {
+  max-width: 1440px;
+}
+
+html[data-content-width='fluid'] .console-sb-scaffold,
+html[data-content-width='fluid'] .console-sb-scaffold[data-scaffold-size='large'],
+html[data-content-width='fluid'] .console-sb-scaffold:has(.sb-scaffold-wide),
+html[data-content-width='fluid'] [data-slot='page-container'] {
+  max-width: none;
+}
+
 @media (max-width: 960px) {
   .console-sb-scaffold {
-    padding: 20px 16px 40px;
+    padding: 16px 16px 32px;
   }
 }
 
