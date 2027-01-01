@@ -19,6 +19,7 @@ import {
   CopyableText,
   Descriptions,
   EmptyState,
+  Input,
   NumberField,
   Pagination,
   PasswordInput,
@@ -191,5 +192,44 @@ describe('@zhenbei/unilibs-shadcn-ui lean Base UI primitives (Task 1)', () => {
     expect(screen.getByText('权限配置')).toBeTruthy();
     expect(screen.getByText('usr_123456')).toBeTruthy();
     expect(screen.getByText('在线')).toBeTruthy();
+  });
+
+  it('uses consistent text-sm on Input/Textarea and aligns SegmentedControl heights to h-8 / h-7', () => {
+    const { container } = render(
+      <>
+        <Input aria-label='输入框' />
+        <Textarea aria-label='多行框' />
+        <SegmentedControl
+          value='a'
+          onChange={vi.fn()}
+          options={[
+            { value: 'a', label: '全部' },
+            { value: 'b', label: '启用' },
+          ]}
+        />
+        <SegmentedControl
+          size='sm'
+          value='a'
+          onChange={vi.fn()}
+          options={[
+            { value: 'a', label: '小号' },
+          ]}
+        />
+      </>,
+    );
+
+    const input = screen.getByLabelText('输入框');
+    expect(input.className).toContain('text-sm');
+    expect(input.className).not.toContain('text-base');
+    expect(input.className).not.toContain('md:text-sm');
+
+    const textarea = screen.getByLabelText('多行框');
+    expect(textarea.className).toContain('text-sm');
+    expect(textarea.className).not.toContain('text-base');
+    expect(textarea.className).not.toContain('md:text-sm');
+
+    const segs = container.querySelectorAll('[data-slot="segmented-control"]');
+    expect(segs[0]?.className).toContain('h-8');
+    expect(segs[1]?.className).toContain('h-7');
   });
 });
