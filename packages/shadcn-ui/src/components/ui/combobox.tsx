@@ -126,7 +126,9 @@ function Combobox({
               );
             })
           ) : (
-            <span className='truncate'>{optionMap.get(selectedList[0])?.label ?? selectedList[0]}</span>
+            <span className='truncate'>
+              {selectedList[0] !== undefined ? (optionMap.get(selectedList[0])?.label ?? selectedList[0]) : null}
+            </span>
           )}
         </span>
         <span className='flex shrink-0 items-center gap-1 text-muted-foreground'>
