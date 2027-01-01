@@ -1,0 +1,72 @@
+{
+  "name": "@zhenbei/unilibs-shadcn-patterns",
+  "version": "0.11.0",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./ui.css": "./dist/ui.css",
+    "./themes.css": "./src/themes/themes.css",
+    "./shell.css": "./src/nav/shell.css"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --environment jsdom",
+    "build:css": "node scripts/build-css.mjs"
+  },
+  "dependencies": {
+    "@base-ui/react": "catalog:",
+    "@hookform/resolvers": "catalog:",
+    "@tanstack/react-table": "catalog:",
+    "@tanstack/react-virtual": "catalog:",
+    "@zhenbei/unilibs-icons": "workspace:*",
+    "@zhenbei/unilibs-react-runtime": "workspace:*",
+    "@zhenbei/unilibs-shadcn-ui": "workspace:*",
+    "@zhenbei/unilibs-tanstack-kit": "workspace:*",
+    "@zhenbei/unilibs-web-utils": "workspace:*",
+    "cmdk": "catalog:",
+    "react-day-picker": "catalog:",
+    "react-hook-form": "catalog:",
+    "sonner": "catalog:",
+    "zod": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "*",
+    "react-dom": "*",
+    "@tanstack/store": "*"
+  },
+  "devDependencies": {
+    "@tanstack/store": "catalog:",
+    "@testing-library/dom": "catalog:",
+    "@testing-library/react": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "jsdom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "files": [
+    "src",
+    "dist/ui.css",
+    "!src/**/*.test.ts",
+    "!src/**/*.test.tsx",
+    "!src/test-setup.ts"
+  ],
+  "description": "Zero-AntD shadcn + Base UI console shells, enterprise widgets, Supabase Studio page patterns, and pure CSS theme engine",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhenbeitech/unilibs-web.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zhenbeitech/unilibs-web/issues"
+  },
+  "homepage": "https://github.com/zhenbeitech/unilibs-web#readme"
+}

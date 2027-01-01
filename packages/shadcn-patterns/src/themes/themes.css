@@ -1,0 +1,344 @@
+/**
+ * @zhenbei/unilibs-shadcn-patterns — Pure CSS-Variable Multi-Theme System
+ *
+ * Drives all 4 theme packs (`supabase` default, `linear`, `clerk`, `stripe`),
+ * Dark/Light modes, and radius/density/surface axes with ZERO AntD dependency.
+ */
+
+:root,
+html[data-ui-style='supabase'] {
+  --background: #f8f8f8;
+  --foreground: #171717;
+  --card: #ffffff;
+  --card-foreground: #171717;
+  --popover: #ffffff;
+  --popover-foreground: #171717;
+  --primary: #3ecf8e;
+  --primary-foreground: #171717;
+  --primary-border: #16b674;
+  --brand: #3ecf8e;
+  --secondary: #f3f3f3;
+  --secondary-foreground: #171717;
+  --muted: #f3f3f3;
+  --muted-foreground: #666666;
+  --accent: #ededed;
+  --accent-foreground: #171717;
+  --destructive: #b8290f;
+  --destructive-foreground: #fafafa;
+  --success: #097c4f;
+  --warning: #9a4d08;
+  --border: #dfdfdf;
+  --border-strong: #d4d4d4;
+  --input: #c7c7c7;
+  --ring: #3ecf8e;
+  --sidebar: #fcfcfc;
+  --sidebar-foreground: #171717;
+  --sidebar-primary: #3ecf8e;
+  --sidebar-primary-foreground: #171717;
+  --sidebar-accent: #f3f3f3;
+  --sidebar-accent-foreground: #171717;
+  --sidebar-border: #dfdfdf;
+  --sidebar-ring: #3ecf8e;
+
+  --surface-row: #ffffff;
+  --surface-header: #f3f3f3;
+  --radius: 6px;
+  --radius-card: 8px;
+  --control-h: 32px;
+  --cell-py: 12px;
+  --cell-px: 16px;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Bridge --sb-* tokens consumed by shell.css */
+  --sb-canvas: var(--background);
+  --sb-sidebar: var(--sidebar);
+  --sb-surface-75: var(--surface-row);
+  --sb-surface-100: var(--card);
+  --sb-surface-200: var(--muted);
+  --sb-surface-300: var(--accent);
+  --sb-input-bg: rgba(23, 23, 23, 0.02);
+  --sb-border-default: var(--border);
+  --sb-border-overlay: #e5e5e5;
+  --sb-border-strong: var(--border-strong);
+  --sb-border-control: var(--input);
+  --sb-border-stronger: #8f8f8f;
+  --sb-fg-default: var(--foreground);
+  --sb-fg-light: #525252;
+  --sb-fg-lighter: var(--muted-foreground);
+  --sb-fg-muted: #8f8f8f;
+  --sb-brand: var(--brand);
+  --sb-radius-sm: 4px;
+  --sb-radius-control: var(--radius);
+  --sb-radius-card: var(--radius-card);
+
+  /* Z-index tokens */
+  --z-dropdown: 1000;
+  --z-sticky: 1020;
+  --z-fixed: 1030;
+  --z-modal-backdrop: 1040;
+  --z-modal: 1050;
+  --z-popover: 1060;
+  --z-tooltip: 1070;
+}
+
+html.dark,
+html[data-theme='dark'],
+html.dark[data-ui-style='supabase'],
+html[data-theme='dark'][data-ui-style='supabase'] {
+  --background: #121212;
+  --foreground: #fafafa;
+  --card: #1f1f1f;
+  --card-foreground: #fafafa;
+  --popover: #1f1f1f;
+  --popover-foreground: #fafafa;
+  --primary: #006239;
+  --primary-foreground: #fafafa;
+  --primary-border: rgba(62, 207, 142, 0.42);
+  --brand: #3ecf8e;
+  --secondary: #242424;
+  --secondary-foreground: #fafafa;
+  --muted: #242424;
+  --muted-foreground: #898989;
+  --accent: #2e2e2e;
+  --accent-foreground: #fafafa;
+  --destructive: #f16a50;
+  --destructive-foreground: #fafafa;
+  --success: #3ecf8e;
+  --warning: #db8e00;
+  --border: #2e2e2e;
+  --border-strong: #363636;
+  --input: #393939;
+  --ring: #3ecf8e;
+  --sidebar: #171717;
+  --sidebar-foreground: #fafafa;
+  --sidebar-primary: #006239;
+  --sidebar-primary-foreground: #fafafa;
+  --sidebar-accent: #242424;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: #2e2e2e;
+  --sidebar-ring: #3ecf8e;
+
+  --surface-row: #171717;
+  --surface-header: #1f1f1f;
+  --sb-input-bg: rgba(250, 250, 250, 0.026);
+  --sb-border-overlay: #333333;
+  --sb-border-stronger: #454545;
+  --sb-fg-light: #b4b4b4;
+  --sb-fg-muted: #6e6e6e;
+}
+
+/* ---------- Linear / Vercel Theme Pack ---------- */
+html[data-ui-style='linear'] {
+  --background: #ffffff;
+  --foreground: #09090b;
+  --card: #fafafa;
+  --card-foreground: #09090b;
+  --popover: #ffffff;
+  --popover-foreground: #09090b;
+  --primary: #18181b;
+  --primary-foreground: #fafafa;
+  --brand: #18181b;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #09090b;
+  --muted: #f4f4f5;
+  --muted-foreground: #52525b;
+  --accent: #e4e4e7;
+  --accent-foreground: #09090b;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --input: #d4d4d8;
+  --ring: #18181b;
+  --sidebar: #fafafa;
+  --sidebar-foreground: #09090b;
+  --sidebar-border: #e4e4e7;
+  --surface-row: #ffffff;
+  --surface-header: #f4f4f5;
+  --radius: 4px;
+  --radius-card: 6px;
+}
+
+html.dark[data-ui-style='linear'],
+html[data-theme='dark'][data-ui-style='linear'] {
+  --background: #050506;
+  --foreground: #fafafa;
+  --card: #0c0c0e;
+  --card-foreground: #fafafa;
+  --popover: #111114;
+  --popover-foreground: #fafafa;
+  --primary: #fafafa;
+  --primary-foreground: #09090b;
+  --brand: #fafafa;
+  --secondary: #18181b;
+  --secondary-foreground: #fafafa;
+  --muted: #18181b;
+  --muted-foreground: #a1a1aa;
+  --accent: #27272a;
+  --accent-foreground: #fafafa;
+  --border: #27272a;
+  --border-strong: #3f3f46;
+  --input: #3f3f46;
+  --ring: #fafafa;
+  --sidebar: #09090b;
+  --sidebar-foreground: #fafafa;
+  --sidebar-border: #27272a;
+  --surface-row: #0c0c0e;
+  --surface-header: #141418;
+}
+
+/* ---------- Clerk Theme Pack ---------- */
+html[data-ui-style='clerk'] {
+  --background: #f5f5f8;
+  --foreground: #09090b;
+  --card: #ffffff;
+  --card-foreground: #09090b;
+  --popover: #ffffff;
+  --popover-foreground: #09090b;
+  --primary: #6c47ff;
+  --primary-foreground: #ffffff;
+  --brand: #6c47ff;
+  --secondary: #f4f4f7;
+  --secondary-foreground: #09090b;
+  --muted: #f4f4f7;
+  --muted-foreground: #52525b;
+  --accent: #ececf2;
+  --accent-foreground: #09090b;
+  --border: #e4e4ec;
+  --border-strong: #d4d4e0;
+  --input: #d4d4e0;
+  --ring: #6c47ff;
+  --sidebar: #f1f1f6;
+  --sidebar-foreground: #09090b;
+  --sidebar-border: #e4e4ec;
+  --surface-row: #ffffff;
+  --surface-header: #f4f4f7;
+  --radius: 8px;
+  --radius-card: 12px;
+}
+
+html.dark[data-ui-style='clerk'],
+html[data-theme='dark'][data-ui-style='clerk'] {
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #111114;
+  --card-foreground: #fafafa;
+  --popover: #16161b;
+  --popover-foreground: #fafafa;
+  --primary: #7c5cff;
+  --primary-foreground: #ffffff;
+  --brand: #8b6dff;
+  --secondary: #18181c;
+  --secondary-foreground: #fafafa;
+  --muted: #18181c;
+  --muted-foreground: #a1a1aa;
+  --accent: #222228;
+  --accent-foreground: #fafafa;
+  --border: #26262e;
+  --border-strong: #363642;
+  --input: #363642;
+  --ring: #8b6dff;
+  --sidebar: #0d0d10;
+  --sidebar-foreground: #fafafa;
+  --sidebar-border: #26262e;
+  --surface-row: #111114;
+  --surface-header: #18181c;
+}
+
+/* ---------- Stripe Theme Pack ---------- */
+html[data-ui-style='stripe'] {
+  --background: #edf2fb;
+  --foreground: #0a2540;
+  --card: #ffffff;
+  --card-foreground: #0a2540;
+  --popover: #ffffff;
+  --popover-foreground: #0a2540;
+  --primary: #635bff;
+  --primary-foreground: #ffffff;
+  --brand: #635bff;
+  --secondary: #f4f7fd;
+  --secondary-foreground: #0a2540;
+  --muted: #f4f7fd;
+  --muted-foreground: #425466;
+  --accent: #e9effb;
+  --accent-foreground: #0a2540;
+  --border: #d9e2f2;
+  --border-strong: #c2d1eb;
+  --input: #c2d1eb;
+  --ring: #635bff;
+  --sidebar: #e7eefb;
+  --sidebar-foreground: #0a2540;
+  --sidebar-border: #d9e2f2;
+  --surface-row: #ffffff;
+  --surface-header: #f4f7fd;
+  --radius: 10px;
+  --radius-card: 14px;
+}
+
+html.dark[data-ui-style='stripe'],
+html[data-theme='dark'][data-ui-style='stripe'] {
+  --background: #060b18;
+  --foreground: #f0f5ff;
+  --card: #0e162b;
+  --card-foreground: #f0f5ff;
+  --popover: #14203b;
+  --popover-foreground: #f0f5ff;
+  --primary: #7a73ff;
+  --primary-foreground: #ffffff;
+  --brand: #7a73ff;
+  --secondary: #14203b;
+  --secondary-foreground: #f0f5ff;
+  --muted: #14203b;
+  --muted-foreground: #9fb1d3;
+  --accent: #1b2a4d;
+  --accent-foreground: #f0f5ff;
+  --border: #233357;
+  --border-strong: #324878;
+  --input: #324878;
+  --ring: #7a73ff;
+  --sidebar: #091021;
+  --sidebar-foreground: #f0f5ff;
+  --sidebar-border: #233357;
+  --surface-row: #0e162b;
+  --surface-header: #14203b;
+}
+
+/* ---------- Radius & Density Axes ---------- */
+html[data-radius='sharp'] {
+  --radius: 4px;
+  --radius-card: 6px;
+}
+
+html[data-radius='medium'] {
+  --radius: 6px;
+  --radius-card: 8px;
+}
+
+html[data-radius='round'] {
+  --radius: 10px;
+  --radius-card: 12px;
+}
+
+html[data-density='compact'] {
+  --control-h: 28px;
+  --cell-py: 8px;
+  --cell-px: 12px;
+}
+
+html[data-density='comfortable'] {
+  --control-h: 32px;
+  --cell-py: 12px;
+  --cell-px: 16px;
+}
+
+html[data-density='spacious'] {
+  --control-h: 36px;
+  --cell-py: 14px;
+  --cell-px: 18px;
+}
+
+/* Base document sync */
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

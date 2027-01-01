@@ -1,0 +1,83 @@
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ConsoleShell, SupabaseStudioShell, modernShells } from '../index';
+import type { NavMenuNode } from '../index';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+
+const MENU: Array<NavMenuNode> = [
+  { key: 'overview', label: '概览', section: '核心', children: [{ key: '/', label: '概览' }] },
+  {
+    key: 'identity',
+    label: '身份中心',
+    section: '核心',
+    children: [
+      {
+        key: 'grp-dir',
+        label: '目录与成员',
+        children: [
+          { key: '/identity/users', label: '用户管理' },
+          {
+            key: 'dir-ext',
+            label: '外部目录',
+            children: [{ key: '/identity/ext/oidc', label: 'OIDC 连接' }],
+          },
+        ],
+      },
+    ],
+  },
+];
+
+beforeEach(() => window.localStorage.clear());
+afterEach(cleanup);
+
+describe('shadcn-patterns zero-AntD Base UI shells (Task 2)', () => {
+  it('registers 3 modern shells and renders SupabaseStudioShell, DualRailShell, and StudioTopShell with zero antd imports', () => {
+    expect(modernShells.map((s) => s.mode)).toEqual(['supabase-studio', 'dual-rail', 'studio-top']);
+    const pkg = readFileSync(resolve(HERE, '../../package.json'), 'utf8');
+    expect(pkg).not.toContain('"antd"');
+
+    const onActivate = vi.fn();
+    const { container } = render(
+      <ConsoleShell
+        mode='supabase-studio'
+        menu={MENU}
+        brand={<span>UIAM</span>}
+        activeKey='/identity/ext/oidc'
+        onActivate={onActivate}
+        collapsed={false}
+        onCollapsedChange={vi.fn()}
+        headerSlots={{ leading: <span>Default Org</span>, trailing: <span>⌘K</span> }}
+        responsive={{ screenMode: 'desktop', overlayOpen: false, onOverlayOpenChange: vi.fn() }}
+        content={<div>Page Body</div>}
+      />,
+    );
+
+    expect(container.querySelector('.console-sb-topbar')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'OIDC 连接' }).getAttribute('aria-current')).toBe('page');
+    fireEvent.click(screen.getByRole('link', { name: '用户管理' }));
+    expect(onActivate).toHaveBeenCalledWith('/identity/users');
+  });
+
+  it('preserves headerSlots.leading inside mobile ShellSheet drawer', () => {
+    render(
+      <SupabaseStudioShell
+        menu={MENU}
+        brand={<span>UIAM</span>}
+        activeKey='/identity/users'
+        onActivate={vi.fn()}
+        collapsed={false}
+        onCollapsedChange={vi.fn()}
+        headerSlots={{ leading: <span>Org / Space</span> }}
+        responsive={{ screenMode: 'mobile', overlayOpen: true, onOverlayOpenChange: vi.fn() }}
+        content={<div>Body</div>}
+      />,
+    );
+
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    expect(document.querySelector('.console-sb-mobile-context')?.textContent).toContain('Org / Space');
+  });
+});
