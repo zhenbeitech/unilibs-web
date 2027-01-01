@@ -9,6 +9,64 @@
 
 import type { ThemePack, UiStyleId } from './schema';
 
+/** Supabase Studio：零饱和纯中性灰阶 + 标志翠绿 + 锐利 1px 细边框（亮/暗双模式 1:1 还原） */
+export const SUPABASE_THEME_PACK: ThemePack = {
+  schemaVersion: 1,
+  id: 'supabase',
+  name: 'Supabase Studio',
+  description: '零饱和纯中性灰阶、标志翠绿描边按钮与等宽工程级排版',
+  cssScope: 'supabase',
+  defaults: {
+    colorPrimary: '#3ecf8e',
+    density: 'comfortable',
+    radiusPreset: 'medium',
+    surfaceStyle: 'bordered',
+    colorSuccess: '#3ecf8e',
+    colorWarning: '#db8e00',
+    colorError: '#e54d2e',
+  },
+  light: {
+    bgLayout: '#f8f8f8',
+    bgContainer: '#ffffff',
+    bgElevated: '#ffffff',
+    border: '#dfdfdf',
+    borderSecondary: '#ededed',
+    split: '#dfdfdf',
+    textHeading: '#171717',
+    text: '#171717',
+    textSecondary: '#525252',
+    textTertiary: '#707070',
+    tableHeaderBg: '#f3f3f3',
+    tableHeaderColor: '#707070',
+    tableRowHoverBg: '#f3f3f3',
+    sidebarBg: '#fcfcfc',
+  },
+  dark: {
+    bgLayout: '#121212',
+    bgContainer: '#1f1f1f',
+    bgElevated: '#242424',
+    border: '#2e2e2e',
+    borderSecondary: '#242424',
+    split: '#2e2e2e',
+    textHeading: '#fafafa',
+    text: '#fafafa',
+    textSecondary: '#b4b4b4',
+    textTertiary: '#898989',
+    tableHeaderBg: '#1f1f1f',
+    tableHeaderColor: '#898989',
+    tableRowHoverBg: '#242424',
+    sidebarBg: '#171717',
+  },
+  chartPalette: {
+    light: ['#3ecf8e', '#097c4f', '#2563eb', '#dc7618', '#e54d2e'],
+    dark: ['#3ecf8e', '#2ea67a', '#60a5fa', '#db8e00', '#f16a50'],
+  },
+  preview: {
+    light: { canvas: '#f8f8f8', surface: '#ffffff', sidebar: '#fcfcfc', accent: '#3ecf8e' },
+    dark: { canvas: '#121212', surface: '#1f1f1f', sidebar: '#171717', accent: '#3ecf8e' },
+  },
+};
+
 /** Modern Unilibs Design：柔和微灰外框 + 圆角纯净主画布（Inset 层次）+ 电光紫主色 */
 export const CLERK_THEME_PACK: ThemePack = {
   schemaVersion: 1,
@@ -318,7 +376,13 @@ export const CLASSIC_THEME_PACK: ThemePack = {
   },
 };
 
-export const BUILTIN_THEME_PACKS: ReadonlyArray<ThemePack> = [CLERK_THEME_PACK, LINEAR_THEME_PACK, STRIPE_THEME_PACK, CLASSIC_THEME_PACK];
+export const BUILTIN_THEME_PACKS: ReadonlyArray<ThemePack> = [
+  SUPABASE_THEME_PACK,
+  CLERK_THEME_PACK,
+  LINEAR_THEME_PACK,
+  STRIPE_THEME_PACK,
+  CLASSIC_THEME_PACK,
+];
 
 export function findThemePack(packs: ReadonlyArray<ThemePack>, id?: UiStyleId): ThemePack | undefined {
   if (!id) {

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { MODERN_COLOR_PRESETS, UI_STYLE_PRESETS, createDefaultSettings } from './schema';
-import { BUILTIN_THEME_PACKS, findThemePack } from './theme-packs';
+import { BUILTIN_THEME_PACKS, SUPABASE_THEME_PACK, findThemePack } from './theme-packs';
 import { exportThemeProfile, parseThemeProfile } from './profile-serialization';
 
 describe('BUILTIN_THEME_PACKS', () => {
-  it('exposes 4 curated theme packs in canonical order', () => {
-    expect(BUILTIN_THEME_PACKS.map((p) => p.id)).toEqual(['clerk', 'linear', 'stripe', 'classic']);
+  it('exposes 5 curated theme packs in canonical order with supabase first', () => {
+    expect(BUILTIN_THEME_PACKS.map((p) => p.id)).toEqual(['supabase', 'clerk', 'linear', 'stripe', 'classic']);
     for (const pack of BUILTIN_THEME_PACKS) {
       expect(pack.schemaVersion).toBe(1);
       expect(pack.name.length).toBeGreaterThan(0);
@@ -14,6 +14,33 @@ describe('BUILTIN_THEME_PACKS', () => {
       expect(pack.preview.light.canvas).toMatch(/^#/);
       expect(pack.preview.dark.canvas).toMatch(/^#/);
     }
+  });
+
+  it('defines supabase pack with exact neutral dark/light palettes and emerald primary', () => {
+    const supabase = findThemePack(BUILTIN_THEME_PACKS, 'supabase');
+    expect(supabase).toBe(SUPABASE_THEME_PACK);
+    expect(supabase?.defaults).toMatchObject({
+      colorPrimary: '#3ecf8e',
+      density: 'comfortable',
+      radiusPreset: 'medium',
+      surfaceStyle: 'bordered',
+    });
+    expect(supabase?.dark).toMatchObject({
+      bgLayout: '#121212',
+      sidebarBg: '#171717',
+      bgContainer: '#1f1f1f',
+      border: '#2e2e2e',
+      textHeading: '#fafafa',
+      tableHeaderBg: '#1f1f1f',
+    });
+    expect(supabase?.light).toMatchObject({
+      bgLayout: '#f8f8f8',
+      sidebarBg: '#fcfcfc',
+      bgContainer: '#ffffff',
+      border: '#dfdfdf',
+      textHeading: '#171717',
+      tableHeaderBg: '#f3f3f3',
+    });
   });
 
   it('defines clerk pack with inset zinc outer chrome + crisp white workspace and violet primary', () => {
@@ -30,10 +57,10 @@ describe('BUILTIN_THEME_PACKS', () => {
     expect(clerk?.dark?.bgContainer).toBe('#111114');
   });
 
-  it('keeps legacy UI_STYLE_PRESETS strictly classic + airy and provides 10 modern color presets', () => {
+  it('keeps legacy UI_STYLE_PRESETS strictly classic + airy and provides 11 modern color presets with emerald first', () => {
     expect(UI_STYLE_PRESETS.map((p) => p.id)).toEqual(['classic', 'airy']);
-    expect(MODERN_COLOR_PRESETS).toHaveLength(10);
-    expect(MODERN_COLOR_PRESETS[0].color).toBe('#6c47ff');
+    expect(MODERN_COLOR_PRESETS).toHaveLength(11);
+    expect(MODERN_COLOR_PRESETS[0].color).toBe('#3ecf8e');
   });
 });
 
