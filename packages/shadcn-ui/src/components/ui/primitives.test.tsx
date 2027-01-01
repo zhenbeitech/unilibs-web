@@ -197,6 +197,8 @@ describe('@zhenbei/unilibs-shadcn-ui lean Base UI primitives (Task 1)', () => {
   it('uses consistent text-sm on Input/Textarea and aligns SegmentedControl heights to h-8 / h-7', () => {
     const { container } = render(
       <>
+        <Button>默认按钮</Button>
+        <Button size='sm'>小按钮</Button>
         <Input aria-label='输入框' />
         <Textarea aria-label='多行框' />
         <SegmentedControl
@@ -218,6 +220,9 @@ describe('@zhenbei/unilibs-shadcn-ui lean Base UI primitives (Task 1)', () => {
       </>,
     );
 
+    expect(screen.getByRole('button', { name: '默认按钮' }).getAttribute('data-size')).toBe('default');
+    expect(screen.getByRole('button', { name: '小按钮' }).getAttribute('data-size')).toBe('sm');
+
     const input = screen.getByLabelText('输入框');
     expect(input.className).toContain('text-sm');
     expect(input.className).not.toContain('text-base');
@@ -230,6 +235,8 @@ describe('@zhenbei/unilibs-shadcn-ui lean Base UI primitives (Task 1)', () => {
 
     const segs = container.querySelectorAll('[data-slot="segmented-control"]');
     expect(segs[0]?.className).toContain('h-8');
+    expect(segs[0]?.getAttribute('data-size')).toBe('default');
     expect(segs[1]?.className).toContain('h-7');
+    expect(segs[1]?.getAttribute('data-size')).toBe('sm');
   });
 });

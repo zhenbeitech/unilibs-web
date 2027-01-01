@@ -131,11 +131,20 @@ describe('shadcn-patterns Supabase Studio patterns & workbench (Task 4)', () => 
     );
 
     expect(container.querySelector('[data-slot="detail-page-shell"]')?.getAttribute('data-page-container')).toBe('true');
+    expect(container.querySelector('[data-slot="page-section-header"]')).toBeTruthy();
+    expect(container.querySelector('[data-slot="page-section-body"]')).toBeTruthy();
 
     expect(screen.getByText('身份资料')).toBeTruthy();
     expect(screen.getByText('42')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '返回' }));
     expect(onBack).toHaveBeenCalled();
+
+    rerender(
+      <PageSection title='无内边距' noPadding>
+        <div>内容</div>
+      </PageSection>,
+    );
+    expect(container.querySelector('[data-slot="page-section-body"]')?.getAttribute('data-no-padding')).toBe('true');
 
     rerender(
       <div>

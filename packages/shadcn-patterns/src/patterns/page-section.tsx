@@ -34,7 +34,10 @@ export function PageSection({
       )}
     >
       {hasHeader ? (
-        <div className='flex flex-wrap items-center justify-between gap-3 border-b border-border bg-muted/20 px-5 py-3.5'>
+        <div
+          data-slot='page-section-header'
+          className='flex flex-wrap items-center justify-between gap-3 border-b border-border bg-muted/20 px-5 py-3.5'
+        >
           <div className='flex min-w-0 flex-1 items-center gap-2.5'>
             {icon ? <span className='shrink-0 text-muted-foreground'>{icon}</span> : null}
             <div className='min-w-0'>
@@ -45,9 +48,18 @@ export function PageSection({
           {actions ? <div className='flex shrink-0 items-center gap-2'>{actions}</div> : null}
         </div>
       ) : null}
-      <div className={cn(!noPadding && 'p-5', bodyClassName)}>{children}</div>
+      <div
+        data-slot='page-section-body'
+        data-no-padding={noPadding || undefined}
+        className={cn(!noPadding && 'p-5', bodyClassName)}
+      >
+        {children}
+      </div>
       {footer ? (
-        <div className='flex items-center justify-end gap-2 border-t border-border bg-muted/20 px-5 py-3'>
+        <div
+          data-slot='page-section-footer'
+          className='flex items-center justify-end gap-2 border-t border-border bg-muted/20 px-5 py-3'
+        >
           {footer}
         </div>
       ) : null}

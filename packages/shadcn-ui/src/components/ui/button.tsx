@@ -46,6 +46,7 @@ function Button({ className, variant = 'default', size = 'default', loading = fa
   return (
     <ButtonPrimitive
       data-slot='button'
+      data-size={size}
       data-loading={loading || undefined}
       aria-busy={loading || undefined}
       disabled={disabled || loading}

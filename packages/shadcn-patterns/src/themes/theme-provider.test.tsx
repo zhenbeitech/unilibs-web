@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -114,5 +117,21 @@ describe('shadcn-patterns pure CSS ThemeProvider & ConfirmProvider (Task 2)', ()
     fireEvent.click(screen.getByRole('button', { name: '删除' }));
     fireEvent.click(screen.getByRole('button', { name: '取消' }));
     await waitFor(() => expect(results).toEqual([true, false]));
+  });
+
+  it('defines full compact/comfortable/spacious density variables and wires controls, tables, cards, and pages in themes.css', () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const css = readFileSync(resolve(here, './themes.css'), 'utf8');
+
+    for (const density of ['compact', 'comfortable', 'spacious']) {
+      expect(css).toContain(`html[data-density='${density}']`);
+    }
+    for (const token of ['--density-font-size', '--control-h', '--control-h-sm', '--cell-py', '--cell-px', '--section-pad', '--card-pad', '--metric-pad', '--page-gap', '--page-pad-y', '--topbar-h', '--nav-item-h']) {
+      expect(css).toContain(token);
+    }
+    for (const slot of ['input', 'textarea', 'button', 'segmented-control', 'data-table', 'table-cell', 'page-section-body', 'card', 'metric-card']) {
+      expect(css).toContain(`data-slot='${slot}'`);
+    }
+    expect(css).toContain("html[data-density] [data-page-container='true']");
   });
 });

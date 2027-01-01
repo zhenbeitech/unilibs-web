@@ -44,9 +44,35 @@ html[data-ui-style='supabase'] {
   --surface-header: #f3f3f3;
   --radius: 6px;
   --radius-card: 8px;
+  --density-font-size: 14px;
   --control-h: 32px;
-  --cell-py: 12px;
-  --cell-px: 16px;
+  --control-h-sm: 28px;
+  --textarea-py: 8px;
+  --textarea-min-h: 80px;
+  --cell-py: 11px;
+  --cell-px: 14px;
+  --cell-head-py: 10px;
+  --table-head-h: 38px;
+  --table-footer-py: 10px;
+  --section-pad: 20px;
+  --section-head-py: 13px;
+  --section-head-px: 20px;
+  --card-pad: 16px;
+  --card-pad-sm: 12px;
+  --metric-pad: 16px;
+  --metric-gap: 8px;
+  --page-gap: 22px;
+  --page-pad-y: 20px;
+  --page-pad-x: 24px;
+  --page-pad-bottom: 40px;
+  --page-title-size: 24px;
+  --form-gap: 16px;
+  --desc-gap-y: 16px;
+  --desc-gap-x: 24px;
+  --toolbar-gap: 10px;
+  --nav-item-h: 32px;
+  --nav-subitem-h: 30px;
+  --topbar-h: 48px;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Bridge --sb-* tokens consumed by shell.css */
@@ -318,21 +344,99 @@ html[data-radius='round'] {
 }
 
 html[data-density='compact'] {
+  --density-font-size: 13px;
   --control-h: 28px;
-  --cell-py: 8px;
-  --cell-px: 12px;
+  --control-h-sm: 24px;
+  --textarea-py: 5px;
+  --textarea-min-h: 64px;
+  --cell-py: 5px;
+  --cell-px: 10px;
+  --cell-head-py: 6px;
+  --table-head-h: 32px;
+  --table-footer-py: 6px;
+  --section-pad: 12px;
+  --section-head-py: 8px;
+  --section-head-px: 12px;
+  --card-pad: 12px;
+  --card-pad-sm: 10px;
+  --metric-pad: 12px;
+  --metric-gap: 4px;
+  --page-gap: 12px;
+  --page-pad-y: 12px;
+  --page-pad-x: 16px;
+  --page-pad-bottom: 24px;
+  --page-title-size: 20px;
+  --form-gap: 10px;
+  --desc-gap-y: 8px;
+  --desc-gap-x: 16px;
+  --toolbar-gap: 6px;
+  --nav-item-h: 28px;
+  --nav-subitem-h: 26px;
+  --topbar-h: 44px;
 }
 
 html[data-density='comfortable'] {
+  --density-font-size: 14px;
   --control-h: 32px;
-  --cell-py: 12px;
-  --cell-px: 16px;
+  --control-h-sm: 28px;
+  --textarea-py: 8px;
+  --textarea-min-h: 80px;
+  --cell-py: 11px;
+  --cell-px: 14px;
+  --cell-head-py: 10px;
+  --table-head-h: 38px;
+  --table-footer-py: 10px;
+  --section-pad: 20px;
+  --section-head-py: 13px;
+  --section-head-px: 20px;
+  --card-pad: 16px;
+  --card-pad-sm: 12px;
+  --metric-pad: 16px;
+  --metric-gap: 8px;
+  --page-gap: 22px;
+  --page-pad-y: 20px;
+  --page-pad-x: 24px;
+  --page-pad-bottom: 40px;
+  --page-title-size: 24px;
+  --form-gap: 16px;
+  --desc-gap-y: 16px;
+  --desc-gap-x: 24px;
+  --toolbar-gap: 10px;
+  --nav-item-h: 32px;
+  --nav-subitem-h: 30px;
+  --topbar-h: 48px;
 }
 
 html[data-density='spacious'] {
-  --control-h: 36px;
-  --cell-py: 14px;
-  --cell-px: 18px;
+  --density-font-size: 15px;
+  --control-h: 38px;
+  --control-h-sm: 32px;
+  --textarea-py: 11px;
+  --textarea-min-h: 104px;
+  --cell-py: 16px;
+  --cell-px: 20px;
+  --cell-head-py: 14px;
+  --table-head-h: 46px;
+  --table-footer-py: 14px;
+  --section-pad: 28px;
+  --section-head-py: 18px;
+  --section-head-px: 28px;
+  --card-pad: 24px;
+  --card-pad-sm: 18px;
+  --metric-pad: 24px;
+  --metric-gap: 12px;
+  --page-gap: 32px;
+  --page-pad-y: 30px;
+  --page-pad-x: 32px;
+  --page-pad-bottom: 56px;
+  --page-title-size: 28px;
+  --form-gap: 24px;
+  --desc-gap-y: 22px;
+  --desc-gap-x: 32px;
+  --toolbar-gap: 14px;
+  --nav-item-h: 38px;
+  --nav-subitem-h: 36px;
+  --topbar-h: 56px;
 }
 
 /* Base document sync */
@@ -362,4 +466,129 @@ body {
 [data-slot='form-dialog'],
 [data-slot='alert-dialog-content'] {
   z-index: var(--z-modal, 1050);
+}
+
+/* ---------- System-Wide Density Wiring (beats layer(components) cleanly) ---------- */
+html[data-density] [data-slot='input'] {
+  height: var(--control-h);
+  font-size: var(--density-font-size);
+}
+
+html[data-density] [data-slot='textarea'] {
+  font-size: var(--density-font-size);
+  padding-block: var(--textarea-py);
+  min-height: var(--textarea-min-h);
+}
+
+html[data-density] [data-slot='combobox-trigger'] {
+  min-height: var(--control-h);
+  font-size: var(--density-font-size);
+}
+
+html[data-density] [data-slot='number-field'] > div {
+  height: var(--control-h);
+}
+
+html[data-density] [data-slot='select-trigger'][data-size='default'] {
+  height: var(--control-h);
+  font-size: var(--density-font-size);
+}
+
+html[data-density] [data-slot='select-trigger'][data-size='sm'] {
+  height: var(--control-h-sm);
+}
+
+html[data-density] [data-slot='button'][data-size='default'] {
+  height: var(--control-h);
+  font-size: var(--density-font-size);
+}
+
+html[data-density] [data-slot='button'][data-size='sm'] {
+  height: var(--control-h-sm);
+}
+
+html[data-density] [data-slot='button'][data-size='icon'] {
+  width: var(--control-h);
+  height: var(--control-h);
+}
+
+html[data-density] [data-slot='button'][data-size='icon-sm'] {
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+}
+
+html[data-density] [data-slot='segmented-control'][data-size='default'] {
+  height: var(--control-h);
+}
+
+html[data-density] [data-slot='segmented-control'][data-size='sm'] {
+  height: var(--control-h-sm);
+}
+
+/* Tables */
+html[data-density] [data-slot='data-table'] thead th {
+  padding: var(--cell-head-py) var(--cell-px);
+}
+
+html[data-density] [data-slot='data-table'] tbody td:not([colspan]) {
+  padding: var(--cell-py) var(--cell-px);
+  font-size: var(--density-font-size);
+}
+
+html[data-density] [data-slot='data-table-pagination'] {
+  padding: var(--table-footer-py) var(--cell-px);
+}
+
+html[data-density] [data-slot='table-head'] {
+  height: var(--table-head-h);
+  padding-inline: var(--cell-px);
+}
+
+html[data-density] [data-slot='table-cell'] {
+  padding: var(--cell-py) var(--cell-px);
+  font-size: var(--density-font-size);
+}
+
+/* Sections, Cards, Metrics, Descriptions, Toolbars, Page Containers & Forms */
+html[data-density] [data-slot='page-section-header'],
+html[data-density] [data-slot='page-section-footer'] {
+  padding: var(--section-head-py) var(--section-head-px);
+}
+
+html[data-density] [data-slot='page-section-body']:not([data-no-padding='true']) {
+  padding: var(--section-pad);
+}
+
+html[data-density] [data-slot='card'] {
+  --card-spacing: var(--card-pad);
+}
+
+html[data-density] [data-slot='card'][data-size='sm'] {
+  --card-spacing: var(--card-pad-sm);
+}
+
+html[data-density] [data-slot='metric-card'] {
+  padding: var(--metric-pad);
+  gap: var(--metric-gap);
+}
+
+html[data-density] [data-slot='descriptions'] {
+  row-gap: var(--desc-gap-y);
+  column-gap: var(--desc-gap-x);
+}
+
+html[data-density] [data-slot='filter-bar'] {
+  gap: var(--toolbar-gap);
+}
+
+html[data-density] [data-page-container='true'] > :not(:last-child) {
+  margin-block-end: var(--page-gap);
+}
+
+html[data-density] :is([data-slot='page-header'], [data-slot='detail-page-shell']) h1 {
+  font-size: var(--page-title-size);
+}
+
+html[data-density] :is([data-slot='page-section-body'], [data-slot='form-sheet'], [data-slot='form-dialog']) :is(form, .space-y-4) > :not(:last-child) {
+  margin-block-end: var(--form-gap);
 }

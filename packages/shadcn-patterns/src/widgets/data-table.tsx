@@ -180,7 +180,7 @@ export function DataTable<TData>({
                       data-sticky={pinRight ? 'right' : undefined}
                       style={meta?.width ? { width: meta.width } : undefined}
                       className={cn(
-                        'px-4 py-2.5 font-mono text-[11px] font-medium tracking-[0.06em] whitespace-nowrap text-muted-foreground uppercase',
+                        'px-[var(--cell-px,14px)] py-[var(--cell-head-py,10px)] font-mono text-[11px] font-medium tracking-[0.06em] whitespace-nowrap text-muted-foreground uppercase',
                         meta?.align === 'right' && 'text-right',
                         meta?.align === 'center' && 'text-center',
                         pinRight && 'sticky right-0 z-10 border-l border-border bg-[var(--surface-header)]',
@@ -256,7 +256,10 @@ export function DataTable<TData>({
       </div>
 
       {pagination && onPaginationChange ? (
-        <div className='border-t border-border bg-card px-4 py-3'>
+        <div
+          data-slot='data-table-pagination'
+          className='border-t border-border bg-card px-[var(--cell-px,14px)] py-[var(--table-footer-py,10px)]'
+        >
           <Pagination
             page={pagination.page}
             pageSize={pagination.pageSize}

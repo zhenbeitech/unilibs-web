@@ -20,6 +20,7 @@ function SegmentedControl<T extends string = string>({ options, value, onChange,
   return (
     <div
       data-slot='segmented-control'
+      data-size={size}
       role='radiogroup'
       className={cn(
         'inline-flex items-center gap-0.5 rounded-lg border border-border bg-card p-0.5',
