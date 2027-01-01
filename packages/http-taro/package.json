@@ -1,6 +1,6 @@
 {
   "name": "@zhenbei/unilibs-http-taro",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "type": "module",
   "main": "./src/index.ts",
   "scripts": {
@@ -8,8 +8,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@zhenbei/unilibs-http": "0.11.0",
-    "@zhenbei/unilibs-base": "0.11.0"
+    "@zhenbei/unilibs-http": "0.12.0",
+    "@zhenbei/unilibs-base": "0.12.0"
   },
   "devDependencies": {
     "@types/node": "catalog:",

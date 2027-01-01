@@ -339,8 +339,8 @@ importers:
         specifier: workspace:*
         version: link:../icons
       '@zhenbei/unilibs-rest-client':
-        specifier: 0.11.0
-        version: 0.11.0
+        specifier: 0.12.0
+        version: 0.12.0
       '@zhenbei/unilibs-web-utils':
         specifier: workspace:*
         version: link:../web-utils
@@ -388,11 +388,11 @@ importers:
   packages/antd-ui:
     dependencies:
       '@zhenbei/unilibs-base':
-        specifier: 0.11.0
-        version: 0.11.0
+        specifier: 0.12.0
+        version: 0.12.0
       '@zhenbei/unilibs-design-tokens':
-        specifier: 0.11.0
-        version: 0.11.0
+        specifier: 0.12.0
+        version: 0.12.0
       '@zhenbei/unilibs-icons':
         specifier: workspace:*
         version: link:../icons
@@ -516,11 +516,11 @@ importers:
   packages/dvml-renderer:
     dependencies:
       '@zhenbei/unilibs-dvml-core':
-        specifier: 0.11.0
-        version: 0.11.0
+        specifier: 0.12.0
+        version: 0.12.0
       '@zhenbei/unilibs-dvml-schema':
-        specifier: 0.11.0
-        version: 0.11.0
+        specifier: 0.12.0
+        version: 0.12.0
     devDependencies:
       '@testing-library/react':
         specifier: 'catalog:'
@@ -550,8 +550,8 @@ importers:
   packages/form-designer-antd:
     dependencies:
       '@zhenbei/unilibs-form-schema':
-        specifier: 0.11.0
-        version: 0.11.0
+        specifier: 0.12.0
+        version: 0.12.0
       '@zhenbei/unilibs-icons':
         specifier: workspace:*
         version: link:../icons
@@ -593,8 +593,8 @@ importers:
   packages/form-renderer:
     dependencies:
       '@zhenbei/unilibs-form-schema':
-        specifier: 0.11.0
-        version: 0.11.0
+        specifier: 0.12.0
+        version: 0.12.0
     devDependencies:
       '@testing-library/react':
         specifier: 'catalog:'
@@ -624,11 +624,11 @@ importers:
   packages/http-taro:
     dependencies:
       '@zhenbei/unilibs-base':
-        specifier: 0.11.0
-        version: 0.11.0
+        specifier: 0.12.0
+        version: 0.12.0
       '@zhenbei/unilibs-http':
-        specifier: 0.11.0
-        version: 0.11.0
+        specifier: 0.12.0
+        version: 0.12.0
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
@@ -890,11 +890,11 @@ importers:
   packages/tanstack-kit:
     dependencies:
       '@zhenbei/unilibs-base':
-        specifier: 0.11.0
-        version: 0.11.0
+        specifier: 0.12.0
+        version: 0.12.0
       '@zhenbei/unilibs-http':
-        specifier: 0.11.0
-        version: 0.11.0
+        specifier: 0.12.0
+        version: 0.12.0
       '@zhenbei/unilibs-react-runtime':
         specifier: workspace:*
         version: link:../react-runtime
@@ -976,8 +976,8 @@ importers:
         specifier: 4.0.0-beta.6
         version: 4.0.0-beta.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(supports-color@5.5.0)
       '@zhenbei/unilibs-design-tokens':
-        specifier: 0.11.0
-        version: 0.11.0
+        specifier: 0.12.0
+        version: 0.12.0
     devDependencies:
       '@testing-library/react':
         specifier: 'catalog:'
@@ -1007,11 +1007,11 @@ importers:
   packages/web-utils:
     dependencies:
       '@zhenbei/unilibs-base':
-        specifier: 0.11.0
-        version: 0.11.0
+        specifier: 0.12.0
+        version: 0.12.0
       '@zhenbei/unilibs-http':
-        specifier: 0.11.0
-        version: 0.11.0
+        specifier: 0.12.0
+        version: 0.12.0
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -2772,36 +2772,36 @@ packages:
   '@vitest/spy@5.0.0':
     resolution: {integrity: sha512-uy+luWBAPw9XfthoHi5AkfHUnuPYEESjl0p/r+meoBnU8bxg5GDQ3Ey8MjcJ6sqahkL4PFyrvfMJJBw7LbU06g==}
 
-  '@zhenbei/unilibs-base@0.11.0':
-    resolution: {integrity: sha512-8T94El0W0qSajzPxqWqWVSKyIjAnJwH7O1r/zIARse+/j0iYqGyZgqI4Q9dB+VWidHKsG5N2gGNNNzGR/GAB3w==}
+  '@zhenbei/unilibs-base@0.12.0':
+    resolution: {integrity: sha512-4lbTeolKnROhtemf8Kx1WAFqFTMJvfrUFwU0xxStdrLPUEfWTuZp4eQo6KmBH3bCkebQuUN5joKrhRrgQgTEug==}
     engines: {node: '>=22'}
 
-  '@zhenbei/unilibs-design-tokens@0.11.0':
-    resolution: {integrity: sha512-t8qTg1IN/BXTWEBf08I5VM2pR8ZUJOuUy6xu8gnQlBICD8kD9sZH4BzC4MBTLiXOXWvTkXyp65LTQHTgCqAy0A==}
+  '@zhenbei/unilibs-design-tokens@0.12.0':
+    resolution: {integrity: sha512-ZXVEks8s3fgjrETcHIm7r4slOfjTB2a4gUkVBcT1GNCigBr6hO5HHow5tb1wQ6g6FVKNRG/B7qWdRU1VNK57TA==}
     engines: {node: '>=22'}
 
-  '@zhenbei/unilibs-dvml-core@0.11.0':
-    resolution: {integrity: sha512-n4En5cjCjawl0oriGBjPqzF2L79BS4dxv51cJ5pc1dH6h6JQwHR8fJGVv7C175gVowW2VjJtRf9pjCpvIcRbPg==}
+  '@zhenbei/unilibs-dvml-core@0.12.0':
+    resolution: {integrity: sha512-+xJGurX8ENpqINvAx5Lpi1r8z+jSl8hwWog30GUixGn5Fb5Hqr7CrMV3l1P5N/8PXwsg9Hi+0N5gjyI6lVHqDw==}
     engines: {node: '>=22'}
 
-  '@zhenbei/unilibs-dvml-schema@0.11.0':
-    resolution: {integrity: sha512-QqI3hctwcuqFbSljPOzCRptQV/vmjmf9e1rfuo2MtttLcrBd/Y1ZumZmCA1f4IdlJvhUWzN0/OEFLMMnizfzHg==}
+  '@zhenbei/unilibs-dvml-schema@0.12.0':
+    resolution: {integrity: sha512-OwcgZ+A5t+agrJ+7cOZE83gIRFfyohk+7UMwlIPNHQ1D6X2qy8KAbhv8Nskys4Nw65ER2T3ubELJ5VbozgKTNg==}
     engines: {node: '>=22'}
 
-  '@zhenbei/unilibs-form-schema@0.11.0':
-    resolution: {integrity: sha512-pC8d60YORas0JcgeCbZzjKeLmM0p2D7rKzqkOXbyr+PzcRqsyRFRrCuFpWDCSdhrpYlmCctLTZPujyQPBSriNw==}
+  '@zhenbei/unilibs-form-schema@0.12.0':
+    resolution: {integrity: sha512-iM3VQNJnknHu+BlSTnT1WzMIFxnDadjOxrN6NHR+00UpTvUEwpcEkNbWc5XRkrApa4LgSBZvfQ/lZtGkgPrCsw==}
     engines: {node: '>=22'}
 
-  '@zhenbei/unilibs-http@0.11.0':
-    resolution: {integrity: sha512-P0eBAggcNsxCVmfZ8Gde9qcvvGAb9Caij5194K/3rI148nYsc6QVvPM2xeaiaGpmcFQTx5cuKTP7iNRhjiMz5g==}
+  '@zhenbei/unilibs-http@0.12.0':
+    resolution: {integrity: sha512-CaMM+MZxAFfeDaTD6pUjViRCdgI7jf2dR9JXz0rpS0JI2+MuV8tgaV+JAVNxqWskDhcBaDxrOB+yBoaFaPfoIw==}
     engines: {node: '>=22'}
 
-  '@zhenbei/unilibs-rest-client@0.11.0':
-    resolution: {integrity: sha512-pFieK9ZDnbRW+xPQDsh04YtG60/VWkLbpCoVa9bTROP8nK/3vNDKBJeca42esfAK8PiaU9QXrQLoNHMUIICbPg==}
+  '@zhenbei/unilibs-rest-client@0.12.0':
+    resolution: {integrity: sha512-2pzAL+V4sCLvRa83TEf9+6ccG2lBZzDWoPimKM531+mBI17DrWVnOkHkQ2Bgb15z8KgAK/4UJDloOSyaQyZCyQ==}
     engines: {node: '>=22'}
 
-  '@zhenbei/unilibs-rest@0.11.0':
-    resolution: {integrity: sha512-q6hE26hj2uf924yq3P5EbxN6V0TOYLSCrQdiSW+dGHysGchpB0DgsosfH6xktnkaLsQZisfHReUWpmd/PCXVuw==}
+  '@zhenbei/unilibs-rest@0.12.0':
+    resolution: {integrity: sha512-mQt3OJHEu49VN4/7BLM6RSjNJAFaDnAbuqm/n498n7oI14buFMasEK8GHxrMGRQ094Tt2Co5DBCvZbmF+cQnHw==}
     engines: {node: '>=22'}
 
   agent-base@4.3.0:
@@ -6592,29 +6592,29 @@ snapshots:
 
   '@vitest/spy@5.0.0': {}
 
-  '@zhenbei/unilibs-base@0.11.0': {}
+  '@zhenbei/unilibs-base@0.12.0': {}
 
-  '@zhenbei/unilibs-design-tokens@0.11.0': {}
+  '@zhenbei/unilibs-design-tokens@0.12.0': {}
 
-  '@zhenbei/unilibs-dvml-core@0.11.0':
+  '@zhenbei/unilibs-dvml-core@0.12.0':
     dependencies:
-      '@zhenbei/unilibs-dvml-schema': 0.11.0
+      '@zhenbei/unilibs-dvml-schema': 0.12.0
 
-  '@zhenbei/unilibs-dvml-schema@0.11.0':
-    dependencies:
-      ajv: 8.20.0
-
-  '@zhenbei/unilibs-form-schema@0.11.0':
+  '@zhenbei/unilibs-dvml-schema@0.12.0':
     dependencies:
       ajv: 8.20.0
 
-  '@zhenbei/unilibs-http@0.11.0': {}
-
-  '@zhenbei/unilibs-rest-client@0.11.0':
+  '@zhenbei/unilibs-form-schema@0.12.0':
     dependencies:
-      '@zhenbei/unilibs-rest': 0.11.0
+      ajv: 8.20.0
 
-  '@zhenbei/unilibs-rest@0.11.0': {}
+  '@zhenbei/unilibs-http@0.12.0': {}
+
+  '@zhenbei/unilibs-rest-client@0.12.0':
+    dependencies:
+      '@zhenbei/unilibs-rest': 0.12.0
+
+  '@zhenbei/unilibs-rest@0.12.0': {}
 
   agent-base@4.3.0:
     dependencies:

@@ -1,6 +1,6 @@
 {
   "name": "@zhenbei/unilibs-react-runtime",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "UI-independent React sessions, access policies, navigation metadata and feedback ports",
   "license": "Apache-2.0",
   "repository": {
