@@ -29,7 +29,8 @@ for (const [name, forbidden] of Object.entries({
   'antd-patterns': /unilibs-console-kit$/,
   'taro-ui': /^(antd$|@tanstack\/|react-dom$)/,
   'shadcn-ui': /^(antd$|@ant-design\/)/,
-  'console-kit': /unilibs-(portal-kit|shadcn-ui|taro-kit|taro-ui)$/,
+  'shadcn-patterns': /^(antd$|@ant-design\/|@zhenbei\/unilibs-(antd-ui|antd-patterns|console-kit|portal-kit|taro-kit|taro-ui)$)/,
+  'console-kit': /unilibs-(portal-kit|shadcn-ui|shadcn-patterns|taro-kit|taro-ui)$/,
   'portal-kit': /^(virtual:taro|@tarojs\/|antd$|react-dom$|@zhenbei\/unilibs-(console-kit|taro-kit|taro-ui|http-taro)$)/,
   'taro-kit': /^(antd$|react-dom$|@nutui\/|@zhenbei\/unilibs-(console-kit|taro-ui)$)/,
 })) {

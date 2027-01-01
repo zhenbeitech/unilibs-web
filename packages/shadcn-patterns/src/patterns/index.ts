@@ -14,6 +14,7 @@ export * from './page-header';
 export * from './page-section';
 export * from './page-state';
 export * from './permission-action-button';
+export * from './permission-guard';
 export * from './query-params';
 export * from './social-login-qr';
 export * from './table-actions';
