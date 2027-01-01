@@ -123,7 +123,7 @@ export function AppearanceControls({ theme, compact = false }: AppearanceControl
           <h3 className='text-sm font-medium text-foreground'>导航与壳层布局</h3>
           <p className='text-xs text-muted-foreground'>全部基于 Base UI 原语构建</p>
         </div>
-        <div className='grid grid-cols-1 gap-2 sm:grid-cols-3'>
+        <div className={cn('grid grid-cols-1 gap-2', !compact && 'sm:grid-cols-3')}>
           {modernShells.map((shell) => {
             const selected = settings.navLayout === shell.mode;
             return (

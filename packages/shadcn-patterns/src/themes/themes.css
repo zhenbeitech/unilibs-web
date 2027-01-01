@@ -342,3 +342,24 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+/* Guarantee modal sheets/dialogs stack above their own blurred backdrop even with custom data-slot overrides */
+[data-slot='sheet-overlay'],
+[data-slot='dialog-overlay'],
+[data-slot='alert-dialog-overlay'] {
+  z-index: var(--z-modal-backdrop, 1040);
+}
+
+[data-slot='sheet-overlay'] ~ [role='dialog'],
+[data-slot='dialog-overlay'] ~ [role='dialog'],
+[data-slot='alert-dialog-overlay'] ~ [role='alertdialog'],
+[data-slot='alert-dialog-overlay'] ~ [role='dialog'],
+[data-slot='sheet-content'],
+[data-slot='settings-drawer'],
+[data-slot='form-sheet'],
+[data-slot='user-drawer'],
+[data-slot='dialog-content'],
+[data-slot='form-dialog'],
+[data-slot='alert-dialog-content'] {
+  z-index: var(--z-modal, 1050);
+}
