@@ -19,7 +19,7 @@ const SHELL_DESCRIPTIONS: Record<ShadcnNavLayoutMode, string> = {
   'supabase-studio': '全宽顶栏 + 可展开主导航 + 分组二级栏',
   'classic-sidebar': '经典分组单侧栏，全菜单一屏直达',
   'dual-rail': '紧凑图标轨 + 独立二级上下文栏',
-  'studio-top': '全宽顶栏 + 水平模块条，最大化画布宽度',
+  'studio-top': '单行顶栏导航，省去双行高度，最大化画布空间',
 };
 
 function LayoutThumbnail({ mode }: { mode: ShadcnNavLayoutMode }) {
@@ -46,8 +46,8 @@ function LayoutThumbnail({ mode }: { mode: ShadcnNavLayoutMode }) {
         </>
       ) : (
         <>
-          <rect width='44' height='5' rx='1' opacity='0.8' />
-          <rect y='6' width='44' height='4' rx='1' opacity='0.25' />
+          <rect width='44' height='6' rx='1' opacity='0.8' />
+          <rect y='7' width='10' height='21' rx='1' opacity='0.22' />
         </>
       )}
     </svg>

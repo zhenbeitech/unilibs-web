@@ -244,7 +244,7 @@ describe('shadcn-patterns zero-AntD Base UI shells (Task 2)', () => {
     for (const Shell of [DualRailShell, StudioTopShell]) {
       const onActivate = vi.fn();
       const onCollapsedChange = vi.fn();
-      const { unmount } = render(
+      const { container, unmount } = render(
         <Shell
           menu={MENU}
           brand={<span>UIAM</span>}
@@ -256,6 +256,11 @@ describe('shadcn-patterns zero-AntD Base UI shells (Task 2)', () => {
           content={<div>Body</div>}
         />,
       );
+
+      if (Shell === StudioTopShell) {
+        expect(container.querySelector('.console-studio-row1 .console-domain-bar')).toBeTruthy();
+        expect(container.querySelector('.console-studio-row2')).toBeNull();
+      }
 
       const identityBtn = screen.getByRole('button', { name: '身份中心' });
       fireEvent.mouseEnter(identityBtn);

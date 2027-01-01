@@ -413,14 +413,35 @@ html[data-ui-style='classic'] .console-icon-rail .console-rail-btn[data-active='
 }
 
 .console-studio-row1 {
-  height: 54px;
+  height: 52px;
   max-width: var(--console-content-width, none);
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
+}
+
+.console-studio-row1 .console-studio-left {
+  flex-shrink: 0;
+}
+
+.console-studio-row1 .console-studio-center {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  justify-content: flex-start;
+  overflow: hidden;
+}
+
+.console-studio-row1 .console-studio-right {
+  flex-shrink: 0;
+}
+
+.console-studio-row1 .console-cmd-pill {
+  min-width: 120px;
+  max-width: 168px;
 }
 
 .console-studio-left {
@@ -632,13 +653,12 @@ html[data-ui-style='classic'] .console-icon-rail .console-rail-btn[data-active='
 }
 
 .console-domain-bar {
+  width: 100%;
   height: 100%;
-  max-width: var(--console-content-width, none);
-  margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 4px;
   display: flex;
   align-items: stretch;
-  gap: 4px;
+  gap: 2px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -651,12 +671,12 @@ html[data-ui-style='classic'] .console-icon-rail .console-rail-btn[data-active='
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 0 12px;
+  gap: 6px;
+  padding: 0 10px;
   border: 0;
   background: transparent;
   color: var(--console-text-secondary);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
@@ -713,8 +733,8 @@ html[data-ui-style='classic'] .console-icon-rail .console-rail-btn[data-active='
   width: 208px;
   flex-shrink: 0;
   position: sticky;
-  top: 122px;
-  max-height: calc(100vh - 144px);
+  top: 76px;
+  max-height: calc(100vh - 96px);
   overflow-y: auto;
   padding-right: 4px;
 }
@@ -1127,7 +1147,7 @@ html[data-content-width='fixed'] .console-shell-root {
 }
 .console-shell-root[data-shell-mode='studio-top'] main[data-nav-scroll-mode='viewport'] {
   overflow: auto;
-  height: calc(100dvh - 180px);
+  height: calc(100dvh - 134px);
 }
 
 .console-shell-root {

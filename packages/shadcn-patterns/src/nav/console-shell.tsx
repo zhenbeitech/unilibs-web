@@ -209,7 +209,7 @@ function ClassicModernShell({
         {(!desktop || !rail) && brand}
         {headerSlots?.leading}
       </div>
-      <div className='console-studio-center'>{headerSlots?.center ?? breadcrumb}</div>
+      <div className='console-studio-center'>{!rail && desktop ? modules : (headerSlots?.center ?? breadcrumb)}</div>
       <div className='console-studio-right'>{headerSlots?.trailing}</div>
     </div>
   );
@@ -257,7 +257,6 @@ function ClassicModernShell({
         <>
           <header className='console-studio-header' style={fixedHeader ? undefined : { position: 'static' }}>
             {row}
-            {desktop && <div className='console-studio-row2'>{modules}</div>}
           </header>
           <div className='console-studio-canvas'>
             <div className='console-canvas-split'>
