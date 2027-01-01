@@ -76,6 +76,74 @@ html[data-theme='dark'][data-ui-style='clerk'] .console-shell-root {
   );
 }
 
+html[data-ui-style='supabase'] .console-shell-root {
+  --console-bg: #f8f8f8;
+  --console-canvas-bg: none;
+  --console-surface: #ffffff;
+  --console-surface-subtle: #f3f3f3;
+  --console-surface-hover: #ededed;
+  --console-border: #dfdfdf;
+  --console-border-strong: #d4d4d4;
+  --console-text: #171717;
+  --console-text-secondary: #525252;
+  --console-text-muted: #666666;
+  --console-accent: var(--ant-color-primary, #3ecf8e);
+  --console-accent-fg: #171717;
+  --console-accent-soft: rgba(62, 207, 142, 0.12);
+  --console-accent-border: rgba(22, 182, 116, 0.55);
+  --console-success: #097c4f;
+  --console-success-soft: rgba(62, 207, 142, 0.12);
+  --console-warning: #9a4d08;
+  --console-warning-soft: rgba(220, 118, 24, 0.1);
+  --console-danger: #b8290f;
+  --console-danger-soft: rgba(229, 77, 46, 0.1);
+  --console-header-bg: #fcfcfc;
+  --console-rail-bg: #fcfcfc;
+  --console-shadow-xs: none;
+  --console-shadow-sm: none;
+  --console-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --console-hero-glow: none;
+  --console-radius-hero: var(--ant-border-radius-lg, 8px);
+  --console-radius-card: var(--ant-border-radius-lg, 8px);
+  --console-radius-inner: var(--ant-border-radius, 6px);
+  --console-radius-control: var(--ant-border-radius, 6px);
+  --console-card-pad: 16px 20px;
+  --console-hero-pad: 20px 24px;
+  --console-cell-pad: 12px 16px;
+  --console-grid-gap: 14px;
+  --console-stack-gap: 20px;
+}
+
+html[data-theme='dark'][data-ui-style='supabase'] .console-shell-root,
+.dark[data-ui-style='supabase'] .console-shell-root {
+  --console-bg: #121212;
+  --console-canvas-bg: none;
+  --console-surface: #1f1f1f;
+  --console-surface-subtle: #242424;
+  --console-surface-hover: #2e2e2e;
+  --console-border: #2e2e2e;
+  --console-border-strong: #363636;
+  --console-text: #fafafa;
+  --console-text-secondary: #b4b4b4;
+  --console-text-muted: #898989;
+  --console-accent: var(--ant-color-primary, #3ecf8e);
+  --console-accent-fg: #fafafa;
+  --console-accent-soft: rgba(62, 207, 142, 0.12);
+  --console-accent-border: rgba(62, 207, 142, 0.35);
+  --console-success: #85e0b7;
+  --console-success-soft: rgba(62, 207, 142, 0.12);
+  --console-warning: #db8e00;
+  --console-warning-soft: rgba(219, 142, 0, 0.14);
+  --console-danger: #f16a50;
+  --console-danger-soft: rgba(229, 77, 46, 0.14);
+  --console-header-bg: #171717;
+  --console-rail-bg: #171717;
+  --console-shadow-xs: none;
+  --console-shadow-sm: none;
+  --console-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.38);
+  --console-hero-glow: none;
+}
+
 html[data-ui-style='linear'] .console-shell-root {
   --console-bg: #ffffff;
   --console-canvas-bg: none;
@@ -1441,6 +1509,15 @@ html[data-content-width='fixed'] .console-shell-root {
   padding: 16px 20px;
   font-size: 12px;
   color: var(--sb-fg-lighter, var(--ant-color-text-tertiary, #707070));
+}
+
+.console-sb-mobile-context {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--sb-border-default, var(--ant-color-border-secondary, #dfdfdf));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
 /* Main Content Area + Supabase Scaffold Container */

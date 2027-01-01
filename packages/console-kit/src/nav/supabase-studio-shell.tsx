@@ -59,12 +59,14 @@ function countLeaves(nodes: ReadonlyArray<NavMenuNode>): number {
 function collectAncestorKeys(nodes: ReadonlyArray<NavMenuNode>, activeKey: string | undefined): Array<string> {
   if (!activeKey) return [];
   for (const node of nodes) {
-    if (node.key === activeKey) return [node.key];
     if (node.children?.length) {
       const childPath = collectAncestorKeys(node.children, activeKey);
       if (childPath.length > 0) {
         return [node.key, ...childPath];
       }
+      if (node.key === activeKey) return [node.key];
+    } else if (isLinkActive(node.key, activeKey)) {
+      return [node.key];
     }
   }
   return [];
@@ -260,6 +262,8 @@ export function SupabaseStudioShell({
   const [uncontrolledBehavior, setUncontrolledBehavior] = useState<SidebarBehavior>(() => readStoredBehavior(sidebarBehaviorStorageKey));
   const behavior = controlledBehavior ?? uncontrolledBehavior;
   const [hoverExpanded, setHoverExpanded] = useState(false);
+  const [focusExpanded, setFocusExpanded] = useState(false);
+  const [behaviorMenuOpen, setBehaviorMenuOpen] = useState(false);
   const [filterText, setFilterText] = useState('');
   const [manualToggleOverrides, setManualToggleOverrides] = useState<Record<string, boolean>>({});
 
@@ -271,6 +275,7 @@ export function SupabaseStudioShell({
       }
       if (next !== 'expandable') {
         setHoverExpanded(false);
+        setFocusExpanded(false);
       }
       onSidebarBehaviorChange?.(next);
     },
@@ -291,6 +296,23 @@ export function SupabaseStudioShell({
   }, [activeModule?.key]);
 
   const activeAncestors = useMemo(() => new Set(collectAncestorKeys(activeChildren, activeKey)), [activeChildren, activeKey]);
+
+  // Clear stale manual-collapse overrides for active ancestors whenever route changes
+  useEffect(() => {
+    if (activeAncestors.size === 0) return;
+    setManualToggleOverrides((prev) => {
+      let changed = false;
+      const next: Record<string, boolean> = {};
+      for (const [key, value] of Object.entries(prev)) {
+        if (activeAncestors.has(key) && value === false) {
+          changed = true;
+          continue;
+        }
+        next[key] = value;
+      }
+      return changed ? next : prev;
+    });
+  }, [activeKey, activeAncestors]);
 
   const expandedFolders = useMemo(() => {
     const next = new Set<string>(activeAncestors);
@@ -341,7 +363,7 @@ export function SupabaseStudioShell({
     return groups;
   }, [filteredChildren]);
 
-  const isPrimaryOpen = behavior === 'expanded' || (behavior === 'expandable' && hoverExpanded);
+  const isPrimaryOpen = behavior === 'expanded' || (behavior === 'expandable' && (hoverExpanded || focusExpanded || behaviorMenuOpen));
   const closeMobile = () => onOverlayOpenChange(false);
 
   const behaviorMenuItems: MenuProps['items'] = [
@@ -356,6 +378,7 @@ export function SupabaseStudioShell({
     <div className='console-sb-shell' data-sidebar-behavior={behavior}>
       {!desktop ? (
         <NavOverlayDrawer open={overlayOpen} onClose={closeMobile} themeConfig={navRegionsTheme?.sidebar} brand={brand}>
+          {headerSlots?.leading ? <div className='console-sb-mobile-context'>{headerSlots.leading}</div> : null}
           {fallback ?? (
             <NavMenu
               nodes={menu}
@@ -415,6 +438,14 @@ export function SupabaseStudioShell({
               onMouseLeave={() => {
                 if (behavior === 'expandable') setHoverExpanded(false);
               }}
+              onFocus={() => {
+                if (behavior === 'expandable') setFocusExpanded(true);
+              }}
+              onBlur={(event) => {
+                if (behavior === 'expandable' && !event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                  setFocusExpanded(false);
+                }
+              }}
             >
               <nav className='console-sb-primary-nav'>
                 {fallback ??
@@ -459,7 +490,13 @@ export function SupabaseStudioShell({
               </nav>
 
               <div className='console-sb-primary-footer'>
-                <Dropdown menu={{ items: behaviorMenuItems }} trigger={['click']} placement='topLeft'>
+                <Dropdown
+                  menu={{ items: behaviorMenuItems }}
+                  trigger={['click']}
+                  placement='topLeft'
+                  open={behaviorMenuOpen}
+                  onOpenChange={setBehaviorMenuOpen}
+                >
                   <button
                     type='button'
                     className='console-sb-icon-btn'

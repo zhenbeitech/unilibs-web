@@ -194,5 +194,41 @@ describe('SupabaseStudioShell', () => {
     expect(container.querySelector('.console-sb-primary')).toBeNull();
     expect(container.querySelector('.console-sb-secondary')).toBeNull();
     expect(screen.getByRole('link', { name: '用户管理' })).toBeTruthy();
+    // C2: Mobile drawer preserves headerSlots.leading context switchers
+    const drawerCtx = document.querySelector('.console-sb-mobile-context');
+    expect(drawerCtx?.textContent).toContain('Default Org / main');
+  });
+
+  it('auto-expands 3-level ancestor folder on prefix sub-routes and after returning from manual collapse (I1)', () => {
+    const { rerender } = render(<SupabaseStudioShell {...createProps({ activeKey: '/identity/sources/oidc/detail-42' })} />);
+    expect(screen.getByRole('link', { name: 'OIDC 身份源' }).getAttribute('aria-current')).toBe('page');
+
+    // Manually collapse the folder
+    fireEvent.click(screen.getByRole('button', { name: '外部连接器' }));
+    expect(screen.queryByRole('link', { name: 'OIDC 身份源' })).toBeNull();
+
+    // Navigate away and then back into the folder -> must auto-expand again
+    rerender(<SupabaseStudioShell {...createProps({ activeKey: '/identity/users' })} />);
+    rerender(<SupabaseStudioShell {...createProps({ activeKey: '/identity/sources/ldap' })} />);
+    expect(screen.getByRole('link', { name: 'LDAP 目录' }).getAttribute('aria-current')).toBe('page');
+  });
+
+  it('keeps expandable sidebar open while mode dropdown is open or keyboard focus is inside (I3)', () => {
+    const { container } = render(<SupabaseStudioShell {...createProps({ sidebarBehavior: 'expandable' })} />);
+    const primary = container.querySelector('.console-sb-primary')!;
+    expect(primary.getAttribute('data-sidebar-open')).toBe('false');
+
+    // Keyboard focus inside primary sidebar expands it; blur outside closes it
+    const firstLink = container.querySelector('.console-sb-primary-item')!;
+    fireEvent.focus(firstLink);
+    expect(primary.getAttribute('data-sidebar-open')).toBe('true');
+    fireEvent.blur(primary, { relatedTarget: document.body });
+    expect(primary.getAttribute('data-sidebar-open')).toBe('false');
+
+    // Opening dropdown keeps sidebar open even after mouseLeave
+    fireEvent.mouseEnter(primary);
+    fireEvent.click(screen.getByLabelText('侧栏显示模式'));
+    fireEvent.mouseLeave(primary);
+    expect(primary.getAttribute('data-sidebar-open')).toBe('true');
   });
 });

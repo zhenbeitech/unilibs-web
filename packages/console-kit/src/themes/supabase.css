@@ -29,8 +29,9 @@ html[data-ui-style='supabase'] {
   --sb-border-stronger: #8f8f8f;
   --sb-fg-default: #171717;
   --sb-fg-light: #525252;
-  --sb-fg-lighter: #707070;
+  --sb-fg-lighter: #666666;
   --sb-fg-muted: #8f8f8f;
+  --sb-table-header-bg: #f3f3f3;
   --sb-brand: #3ecf8e;
   --sb-brand-500: #16b674;
   --sb-brand-600: #097c4f;
@@ -42,17 +43,19 @@ html[data-ui-style='supabase'] {
   --sb-primary-fg: #171717;
   --sb-default-btn-bg: #fcfcfc;
   --sb-default-btn-bg-hover: #f3f3f3;
-  --sb-warning: #dc7618;
+  --sb-warning: #9a4d08;
   --sb-warning-soft: rgba(220, 118, 24, 0.1);
   --sb-warning-border: rgba(220, 118, 24, 0.45);
-  --sb-danger: #ca3214;
+  --sb-danger: #b8290f;
+  --sb-danger-btn-fg: #a9250e;
+  --sb-danger-btn-fg-hover: #9b1f09;
   --sb-danger-bg: #fff0ee;
   --sb-danger-bg-hover: #ffe1dc;
   --sb-danger-border: #f3ae9f;
   --sb-danger-soft: rgba(229, 77, 46, 0.1);
   --sb-radius-sm: 4px;
-  --sb-radius-control: 6px;
-  --sb-radius-card: 8px;
+  --sb-radius-control: var(--ant-border-radius, 6px);
+  --sb-radius-card: var(--ant-border-radius-lg, 8px);
   --sb-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
@@ -76,6 +79,7 @@ html[data-theme='dark'][data-ui-style='supabase'],
   --sb-fg-light: #b4b4b4;
   --sb-fg-lighter: #898989;
   --sb-fg-muted: #6e6e6e;
+  --sb-table-header-bg: #1f1f1f;
   --sb-brand: #3ecf8e;
   --sb-brand-500: #006239;
   --sb-brand-600: #85e0b7;
@@ -91,6 +95,8 @@ html[data-theme='dark'][data-ui-style='supabase'],
   --sb-warning-soft: rgba(219, 142, 0, 0.14);
   --sb-warning-border: rgba(219, 142, 0, 0.45);
   --sb-danger: #f16a50;
+  --sb-danger-btn-fg: #fafafa;
+  --sb-danger-btn-fg-hover: #fafafa;
   --sb-danger-bg: #541b15;
   --sb-danger-bg-hover: #6d231b;
   --sb-danger-border: #8c2d23;
@@ -202,12 +208,13 @@ html[data-ui-style='supabase'] .ant-btn-link:not(:disabled):not(.ant-btn-dangero
 html[data-ui-style='supabase'] .ant-btn-dangerous:not(.ant-btn-text):not(.ant-btn-link):not(:disabled) {
   background: var(--sb-danger-bg);
   border: 1px solid var(--sb-danger-border);
-  color: var(--sb-danger);
+  color: var(--sb-danger-btn-fg);
 }
 
 html[data-ui-style='supabase'] .ant-btn-dangerous:not(.ant-btn-text):not(.ant-btn-link):not(:disabled):hover {
   background: var(--sb-danger-bg-hover);
   border-color: var(--sb-danger);
+  color: var(--sb-danger-btn-fg-hover);
 }
 
 html[data-ui-style='supabase'] .unilibs-table-actions-more {
@@ -376,7 +383,7 @@ html[data-ui-style='supabase'] .ant-table-wrapper .ant-table {
 html[data-ui-style='supabase'] .ant-table-wrapper .ant-table-thead > tr > th,
 html[data-ui-style='supabase'] .ant-table-wrapper .ant-table-thead > tr > th.ant-table-cell-fix-left,
 html[data-ui-style='supabase'] .ant-table-wrapper .ant-table-thead > tr > th.ant-table-cell-fix-right {
-  background: var(--sb-surface-100) !important;
+  background: var(--sb-table-header-bg) !important;
   color: var(--sb-fg-lighter) !important;
   font-family: var(--sb-font-mono);
   font-size: 11px !important;
@@ -394,7 +401,6 @@ html[data-ui-style='supabase'] .ant-table-wrapper .ant-table-thead > tr > th::be
 html[data-ui-style='supabase'] .ant-table-wrapper .ant-table-tbody > tr:not(.ant-table-measure-row) > td {
   background: var(--sb-surface-75);
   border-bottom: 1px solid var(--sb-border-default) !important;
-  padding: 12px 16px !important;
   color: var(--sb-fg-default);
   transition: background-color 120ms ease;
 }

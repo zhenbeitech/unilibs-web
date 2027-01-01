@@ -98,5 +98,28 @@ describe('Supabase Studio scoped skin & shell CSS', () => {
     ]) {
       expect(shellCss).toContain(cls);
     }
+    // C3: shell.css defines supabase scope for ConsoleShell so it never falls back to clerk violet
+    expect(shellCss).toContain("html[data-ui-style='supabase'] .console-shell-root");
+    expect(shellCss).toContain("html[data-theme='dark'][data-ui-style='supabase'] .console-shell-root");
+  });
+
+  it('meets WCAG AA contrast on warning tags & danger buttons, preserves dynamic radii/table padding, and prevents theme-packs.css cascade clobbering (C1/C3/I4)', () => {
+    const sbCss = readFileSync(resolve(HERE, './supabase.css'), 'utf8');
+    const themePacksCss = readFileSync(resolve(HERE, './theme-packs.css'), 'utf8');
+
+    // C1: Dark danger buttons use #fafafa text; Light warning uses AA-compliant #9a4d08
+    expect(sbCss).toContain('--sb-danger-btn-fg: #fafafa;');
+    expect(sbCss).toContain('--sb-warning: #9a4d08;');
+
+    // I4: Radii wire dynamically to AntD CSS vars, table cell padding is not !important hardcoded, light table header uses #f3f3f3 with #666666 text
+    expect(sbCss).toContain('--sb-radius-control: var(--ant-border-radius, 6px);');
+    expect(sbCss).toContain('--sb-radius-card: var(--ant-border-radius-lg, 8px);');
+    expect(sbCss).not.toMatch(/\.ant-table-tbody[^{]*>\s*td\s*\{[^}]*padding:\s*12px 16px !important/);
+    expect(sbCss).toContain('--sb-table-header-bg: #f3f3f3;');
+    expect(sbCss).toContain('--sb-fg-lighter: #666666;');
+
+    // C3: theme-packs.css surface rules do not clobber supabase card borders or table header letter-spacing
+    expect(themePacksCss).toContain("html[data-surface-style='bordered']:not([data-ui-style='supabase']) .ant-card");
+    expect(themePacksCss).toContain("html[data-surface-style]:not([data-ui-style='supabase']) .ant-table-wrapper .ant-table-thead > tr > th");
   });
 });
